@@ -196,9 +196,9 @@ function draw(){chips();["House","Wheel","Play"].forEach(n=>$("#m"+n).setAttribu
 // ---------- games: match the animated scenes with their words ----------
 const G={game:"match",scope:"verb",m:null,q:null};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function pool(scope){const out=[],seen=new Set();
+function pool(scope){const out=[],seen=new Set(),pics=new Set();
   (scope==="verb"?[ST.verb]:[...V.keys()]).forEach(v=>{const e=V.get(v);if(!e)return;e.by.forEach((parts,key)=>parts.forEach((ms,part)=>{const phrase=v+" "+part;if(seen.has(phrase))return;
-    for(const m of ms){const svg=Scenes.exact(phrase,m.meaning);if(svg){seen.add(phrase);out.push({phrase,verb:v,key,meaning:m.meaning,ar:m.ar,example:m.example,svg});break;}}}));});return out;}
+    for(const m of ms){const svg=Scenes.exact(phrase,m.meaning);if(svg&&!pics.has(svg)){pics.add(svg);seen.add(phrase);out.push({phrase,verb:v,key,meaning:m.meaning,ar:m.ar,example:m.example,svg});break;}}}));});return out;}
 const stars=n=>"⭐".repeat(n)+"☆".repeat(3-n);
 function saveRes(activity,score,total,answers){try{App.saveAttempt({activity,units:[],word_list:"Verb home",score,total,answers}).then(r=>{if(r&&!r.error&&r.id)App.status("Result saved",true);});}catch(e){}}
 function newGame(){let P=pool(G.scope),note="";if(G.scope==="verb"&&P.length<4){P=pool("all");note=`“${ST.verb}” has only ${pool("verb").length} pictures so far, so this round mixes verbs.`;}
