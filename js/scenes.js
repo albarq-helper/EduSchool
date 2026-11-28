@@ -5,10 +5,12 @@
 .sc .t{transform-box:fill-box;transform-origin:var(--ox,50%) var(--oy,50%);animation:sct var(--d,3s) ease-in-out var(--dl,0s) infinite var(--dir,alternate)}
 @keyframes sct{0%,12%{transform:translate(var(--x0,0px),var(--y0,0px)) rotate(var(--r0,0deg)) scale(var(--s0,1));opacity:var(--o0,1)}88%,100%{transform:translate(var(--x1,0px),var(--y1,0px)) rotate(var(--r1,0deg)) scale(var(--s1,1));opacity:var(--o1,1)}}
 @media (prefers-reduced-motion:reduce){.sc .t{animation:none}}`;
-  const num = (k, v) => (v == null ? "" : `--${k}:${v}${/^[xy]/.test(k) ? "px" : /^r/.test(k) ? "deg" : ""};`);
+  // every group sets ALL its variables: custom properties inherit, so a moving person must not move its own arms twice
+  const DEF = { x0: "0px", y0: "0px", x1: "0px", y1: "0px", r0: "0deg", r1: "0deg", s0: "1", s1: "1", o0: "1", o1: "1" };
+  const unit = (k, v) => (/^[xy]/.test(k) ? v + "px" : /^r/.test(k) ? v + "deg" : String(v));
   // T: animate a group between a start and an end state (x/y px, r deg, s scale, o opacity)
-  function T(inner, o) { o = o || {}; let st = ""; for (const k of ["x0", "y0", "x1", "y1", "r0", "r1", "s0", "s1", "o0", "o1"]) st += num(k, o[k]);
-    if (o.d) st += `--d:${o.d}s;`; if (o.dl) st += `--dl:${o.dl}s;`; if (o.dir) st += `--dir:${o.dir};`; if (o.ox) st += `--ox:${o.ox};`; if (o.oy) st += `--oy:${o.oy};`;
+  function T(inner, o) { o = o || {}; let st = ""; for (const k in DEF) st += `--${k}:${o[k] != null ? unit(k, o[k]) : DEF[k]};`;
+    st += `--d:${o.d || 3}s;--dl:${o.dl || 0}s;--dir:${o.dir || "alternate"};--ox:${o.ox || "50%"};--oy:${o.oy || "50%"};`;
     return `<g class="t" style="${st}">${inner}</g>`; }
   const E = (e, x, y, s, a) => { const t = `<text x="${x}" y="${y}" font-size="${s || 28}">${e}</text>`; return a ? T(t, a) : t; };
   const FE = (e, x, y, s, a) => { const t = `<g transform="translate(${x},${y}) scale(-1,1)"><text x="0" y="0" font-size="${s || 28}">${e}</text></g>`; return a ? T(t, a) : t; };
