@@ -39,7 +39,7 @@ select{font:inherit;padding:7px 10px;border:1px solid var(--rule);border-radius:
   <header>
     <span class="eyebrow" id="setEyebrow">&nbsp;</span><a href="games.html" id="backG" style="font-size:.85rem;font-weight:700">← Games</a>
     <h1>🥚 Guess the egg</h1>
-    <p class="sub">Watch the little scene. Which word is it? Some are idioms, so you will also say what they mean!</p>
+    <p class="sub">Watch the little weather and feeling scenes. Which word is it?</p>
   </header><script>document.getElementById("backG").href="games.html"+location.search;</script>
   <div class="bar"><div><label for="nSel" class="eyebrow">Eggs</label> <select id="nSel"><option>5</option><option selected>8</option><option>12</option></select></div><button class="btn" id="newRound" type="button">New round</button></div>
   <main id="game"></main>
@@ -54,7 +54,7 @@ const IDIOMS={"spill the beans":["To tell a secret.","يفشي السر"],"let t
 let ALL=[],G=null;
 async function prep(){try{if(Weather.load)await Weather.load();}catch(e){}
   const have=new Set((window.WORDS||[]).map(v=>String(v.w||"").toLowerCase())),groups=new Map();
-  Object.keys(Weather.R||{}).forEach(k=>{const r=Weather.R[k];if(!r||!Weather.boxable(r))return;if(!groups.has(r))groups.set(r,[]);groups.get(r).push(k);});
+  Object.keys(Weather.R||{}).forEach(k=>{const r=Weather.R[k];if(!r||!Weather.boxable(r)||r.capture)return;if(!groups.has(r))groups.set(r,[]);groups.get(r).push(k);});
   ALL=[];groups.forEach((ks,r)=>{const idk=ks.find(k=>IDIOMS[k]);if(!idk&&ks.includes("temperature"))return;   // the temperature toy shows its own answer
     const label=idk?r.name:(ks.find(k=>have.has(k))||ks[0]);ALL.push({r,key:idk||ks[0],label,idiom:idk?IDIOMS[idk]:null,e:r.e});});}
 function newRound(){const n=+$("#nSel").value,eggs=shuffle(ALL.filter(x=>x.idiom)).slice(0,Math.min(2,Math.floor(n/3))),rest=shuffle(ALL.filter(x=>!x.idiom)).slice(0,n-eggs.length);

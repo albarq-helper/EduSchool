@@ -257,5 +257,5 @@ $("#vmore").addEventListener("change",e=>{if(e.target.value)pickVerb(e.target.va
 (async()=>{await loadAll();verbs=[...V.entries()].filter(([,e])=>e.by.size>=2).sort((a,b)=>b[1].n-a[1].n).map(([v])=>v);
 if(!verbs.length){$("#stage").innerHTML=`<div class="empty">No phrasal verbs to put in a house yet.</div>`;return;}
 const want=new URLSearchParams(location.search).get("verb");ST.verb=verbs.includes(want)?want:(verbs.includes("make")?"make":verbs[0]);
-const r0=new URLSearchParams(location.search).get("room");draw();if(r0&&V.get(ST.verb).by.has(r0))pickRoom(r0);})();
+const r0=new URLSearchParams(location.search).get("room");if(new URLSearchParams(location.search).get("play")){ST.mode="play";G.scope="all";}draw();if(r0&&V.get(ST.verb).by.has(r0))pickRoom(r0);})();
 </script><script>Sets.boot({min:4})</script></body></html>
