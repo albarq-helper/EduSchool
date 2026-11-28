@@ -63,7 +63,7 @@ function newRound(){const n=+$("#nSel").value,eggs=shuffle(ALL.filter(x=>x.idiom
     return {x,opts:shuffle([x,...d].map(y=>y.label)),got:null,mean,gotM:null};});
   $("#game").innerHTML="";delete $("#game").dataset.i;G={qs,i:0,pts:0,max:qs.reduce((a,q)=>a+(q.x.idiom?2:1),0),missed:[],finished:false};draw();}
 function play(){const q=G.qs[G.i],box=$("#xbox");if(!box)return;try{Weather.stop();}catch(e){}
-  const ph=box.querySelector(".ph");if(ph)ph.remove();Weather.play(q.x.key,{force:1,box,rank:[-5,-3,0,3,5][Math.floor(Math.random()*5)]});}
+  const ph=box.querySelector(".ph");if(ph)ph.remove();box.style.scrollMarginTop="130px";box.scrollIntoView({block:"start"});Weather.play(q.x.key,{force:1,box,rank:[-5,-3,0,3,5][Math.floor(Math.random()*5)]});}
 function draw(){const m=$("#game");if(!G){m.innerHTML="";return;}
   if(G.finished){try{Weather.stop();}catch(e){}const n=G.pts>=G.max?3:G.pts>=G.max*.6?2:1;
     m.innerHTML=`<div class="done"><h3>${stars(n)} ${G.pts} of ${G.max}</h3>${G.missed.length?`<b style="color:var(--bad)">Look again at these:</b><ul>${G.missed.map(x=>`<li><button class="round" data-say="${esc(x.label)}">🔊</button><span style="font-size:1.4rem">${x.e}</span><b>${esc(x.label)}</b>${x.idiom?`<span>${esc(x.idiom[0])}</span>`:""}</li>`).join("")}</ul>`:`<p style="margin:0">Every egg right!</p>`}
