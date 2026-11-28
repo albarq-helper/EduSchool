@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Guess the egg · Helper Academy</title><link rel="icon" href="assets/icons/brilliant.png"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/syn.js?v=20261128f"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script></head><body><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Naskh+Arabic:wght@600&display=swap">
+<style>
+:root{--paper:#F7F8FB;--sheet:#FFFFFF;--ink:#1B2333;--muted:#5E6A80;--rule:#DCE1EA;--accent:#2347C5;--accent-soft:#E6ECFB;--good:#1E7F4F;--good-soft:#E3F4EA;--bad:#B8322A;--bad-soft:#FBE7E5;--sun:#FFC94D;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;--f-body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;--f-ar:"Noto Naskh Arabic","Geeza Pro",Arial,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#11141B;--sheet:#181C25;--ink:#E7EAF1;--muted:#9AA4B8;--rule:#2B3140;--accent:#7D9BFF;--accent-soft:#1F2846;--good:#5FD196;--good-soft:#173326;--bad:#FF8A80;--bad-soft:#3A1D1B;color-scheme:dark}}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--f-body);padding-inline:16px;padding-block:20px 56px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font:800 clamp(1.6rem,4.5vw,2.2rem)/1.1 var(--f-display);margin:0}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+header{display:flex;flex-direction:column;gap:6px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.sub{margin:0;color:var(--muted)}
+.bar{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+select{font:inherit;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--ink)}
+.btn{font:800 .95rem var(--f-body);border-radius:999px;padding:9px 18px;cursor:pointer;border:2px solid var(--accent);background:transparent;color:var(--accent)}
+.btn.p{background:var(--accent);color:#fff}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.score{font:800 1rem var(--f-display);display:flex;gap:14px;flex-wrap:wrap}
+#xbox{position:relative;aspect-ratio:4/3;border:3px solid var(--ink);border-radius:18px;background:#fff;overflow:hidden}
+#xbox .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4rem}
+.again{align-self:center}
+.q{font:800 1.15rem var(--f-display);text-align:center;margin:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{font:800 1.05rem var(--f-display);padding:15px 10px;border-radius:14px;border:2.5px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer;min-height:58px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.ok{border-color:var(--good);background:var(--good-soft)}.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.mean{font:700 .95rem/1.3 var(--f-body);text-align:left;grid-column:1/-1}
+.fb{background:var(--accent-soft);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.fb p{margin:0}.fb .ar{font:700 1.05rem var(--f-ar);direction:rtl;text-align:right}
+.done{background:var(--sheet);border:2px solid var(--ink);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.done h3{font:800 1.5rem var(--f-display);margin:0}
+.done ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.done li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.done li b{font-family:var(--f-display)}
+.round{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--rule);background:var(--sheet);cursor:pointer;padding:0}
+.hint{color:var(--muted);font-size:.93rem;margin:0;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<div class="wrap">
+  <header>
+    <span class="eyebrow" id="setEyebrow">&nbsp;</span><a href="games.html" id="backG" style="font-size:.85rem;font-weight:700">← Games</a>
+    <h1>🥚 Guess the egg</h1>
+    <p class="sub">Watch the little scene. Which word is it? Some are idioms, so you will also say what they mean!</p>
+  </header><script>document.getElementById("backG").href="games.html"+location.search;</script>
+  <div class="bar"><div><label for="nSel" class="eyebrow">Eggs</label> <select id="nSel"><option>5</option><option selected>8</option><option>12</option></select></div><button class="btn" id="newRound" type="button">New round</button></div>
+  <main id="game"></main>
+</div>
+<script type="text/x-app">
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const stars=n=>"⭐".repeat(n)+"☆".repeat(3-n);
+// the idiom eggs, with what they really mean
+const IDIOMS={"spill the beans":["To tell a secret.","يفشي السر"],"let the cat out of the bag":["To tell a secret by accident.","يكشف السر بالخطأ"],"break the ice":["To start a friendly chat when people do not know each other.","يكسر الجمود بين الناس"],"sour grapes":["Saying you do not want something because you cannot have it.","يقول إنه لا يريد ما لا يستطيع الحصول عليه"],"piece of cake":["Something very easy.","شيء سهل جداً"]};
+let ALL=[],G=null;
+async function prep(){try{if(Weather.load)await Weather.load();}catch(e){}
+  const have=new Set((window.WORDS||[]).map(v=>String(v.w||"").toLowerCase())),groups=new Map();
+  Object.keys(Weather.R||{}).forEach(k=>{const r=Weather.R[k];if(!r||!Weather.boxable(r))return;if(!groups.has(r))groups.set(r,[]);groups.get(r).push(k);});
+  ALL=[];groups.forEach((ks,r)=>{const idk=ks.find(k=>IDIOMS[k]);if(!idk&&ks.includes("temperature"))return;   // the temperature toy shows its own answer
+    const label=idk?r.name:(ks.find(k=>have.has(k))||ks[0]);ALL.push({r,key:idk||ks[0],label,idiom:idk?IDIOMS[idk]:null,e:r.e});});}
+function newRound(){const n=+$("#nSel").value,eggs=shuffle(ALL.filter(x=>x.idiom)).slice(0,Math.min(2,Math.floor(n/3))),rest=shuffle(ALL.filter(x=>!x.idiom)).slice(0,n-eggs.length);
+  const qs=shuffle([...eggs,...rest]).map(x=>{const pool=shuffle(ALL.filter(y=>y.label.toLowerCase()!==x.label.toLowerCase())),d=[];pool.forEach(y=>{if(d.length<3&&!d.some(z=>z.label.toLowerCase()===y.label.toLowerCase()))d.push(y);});
+    const mean=x.idiom?shuffle([x.idiom[0],...shuffle(Object.values(IDIOMS).map(v=>v[0]).filter(m=>m!==x.idiom[0])).slice(0,2)]):null;
+    return {x,opts:shuffle([x,...d].map(y=>y.label)),got:null,mean,gotM:null};});
+  $("#game").innerHTML="";delete $("#game").dataset.i;G={qs,i:0,pts:0,max:qs.reduce((a,q)=>a+(q.x.idiom?2:1),0),missed:[],finished:false};draw();}
+function play(){const q=G.qs[G.i],box=$("#xbox");if(!box)return;try{Weather.stop();}catch(e){}
+  const ph=box.querySelector(".ph");if(ph)ph.remove();Weather.play(q.x.key,{force:1,box,rank:[-5,-3,0,3,5][Math.floor(Math.random()*5)]});}
+function draw(){const m=$("#game");if(!G){m.innerHTML="";return;}
+  if(G.finished){try{Weather.stop();}catch(e){}const n=G.pts>=G.max?3:G.pts>=G.max*.6?2:1;
+    m.innerHTML=`<div class="done"><h3>${stars(n)} ${G.pts} of ${G.max}</h3>${G.missed.length?`<b style="color:var(--bad)">Look again at these:</b><ul>${G.missed.map(x=>`<li><button class="round" data-say="${esc(x.label)}">🔊</button><span style="font-size:1.4rem">${x.e}</span><b>${esc(x.label)}</b>${x.idiom?`<span>${esc(x.idiom[0])}</span>`:""}</li>`).join("")}</ul>`:`<p style="margin:0">Every egg right!</p>`}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" data-act="again">🔁 New round</button></div></div>`;return;}
+  const q=G.qs[G.i],x=q.x,step=q.got===null?1:(x.idiom&&q.got===x.label&&q.gotM===null?2:3),first=!$("#xbox")||m.dataset.i!==String(G.i);
+  let box=`<div id="xbox"><div class="ph">${first?"🥚":""}</div></div>`;if(!first){box=null;}
+  const head=`<div class="bar"><span class="score"><span>Egg ${G.i+1} of ${G.qs.length}</span><span>Points: ${G.pts}</span></span></div>`;
+  let body="";
+  if(step===1)body=`<p class="q">Which word is it?</p><div class="opts">${q.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  else if(step===2)body=`<div class="fb"><p>🎉 <b>${esc(x.label)}</b>!</p></div><p class="q">What does it really mean?</p><div class="opts">${q.mean.map(o=>`<button class="opt mean" data-m="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  else{const ok=q.got===x.label;body=`<div class="opts">${q.opts.map(o=>`<button class="opt${o===x.label?" ok":(o===q.got?" bad":"")}" disabled>${esc(o)}</button>`).join("")}</div><div class="fb"><p>${ok?"🎉":"👀"} <b>${esc(x.e)} ${esc(x.label)}</b></p>${x.idiom?`<p>${esc(x.idiom[0])}</p><p class="ar" lang="ar">${esc(x.idiom[1])}</p>`:""}${x.idiom&&q.gotM!==null?`<p>${q.gotM===x.idiom[0]?"🎉 Right!":"👀 It means: "+esc(x.idiom[0])}</p>`:""}</div><div style="text-align:center"><button class="btn p" data-act="next">${G.i+1<G.qs.length?"Next egg ➜":"See my score"}</button></div>`;}
+  if(first){m.dataset.i=G.i;m.innerHTML=`${head}${box}<button class="btn again" data-act="watch" type="button">▶ Watch again</button><div id="qa">${body}</div>`;setTimeout(play,150);}
+  else{m.querySelector(".bar").outerHTML=head;$("#qa").innerHTML=body;}}
+function finish(){G.finished=true;try{App.saveAttempt({activity:"picture-match",units:[],word_list:"Guess the egg",score:G.pts,total:G.max,answers:G.missed.map(x=>x.label)}).then(r=>{if(r&&!r.error&&r.id)App.status("Result saved",true);});}catch(e){}draw();}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t||!G)return;
+  if(t.dataset.say){Sets.speak(t.dataset.say);return;}
+  if(t.id==="newRound"||t.dataset.act==="again"){newRound();return;}
+  if(G.finished)return;const q=G.qs[G.i],x=q.x;
+  if(t.dataset.act==="watch"){play();}
+  else if(t.dataset.o!=null&&q.got===null){q.got=t.dataset.o;if(q.got===x.label){G.pts++;Sets.speak(x.label);}else{G.missed.push(x);}if(!(x.idiom&&q.got===x.label)){q.gotM=q.gotM;}draw();}
+  else if(t.dataset.m!=null&&q.gotM===null){q.gotM=t.dataset.m;if(q.gotM===x.idiom[0])G.pts++;else if(!G.missed.includes(x))G.missed.push(x);draw();}
+  else if(t.dataset.act==="next"){if(G.i+1<G.qs.length){G.i++;draw();}else finish();}});
+(async()=>{await prep();if(!ALL.length){$("#game").innerHTML=`<p class="hint">No effects to play yet.</p>`;return;}newRound();})();
+</script><script>Sets.boot({min:0})</script></body></html>

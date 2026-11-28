@@ -462,6 +462,7 @@ async function setupNewGames(){
   Object.keys(NG).forEach(k=>{const n=k==="meter"?meterQs(mine,2).length:GEN[k](mine,2).length;if(n<1)return;
     tabs.insertAdjacentHTML("beforeend",`<button class="tab" role="tab" data-g="${k}" aria-selected="false">${esc(NG[k])}</button>`);});
   if(mine.length>=4)tabs.insertAdjacentHTML("beforeend",`<button class="tab" role="tab" data-href="table.html" aria-selected="false">🌍 Around the table</button>`);
+  if(mine.length>=1)tabs.insertAdjacentHTML("beforeend",`<button class="tab" role="tab" data-href="egg.html" aria-selected="false">🥚 Guess the egg</button>`);
   if(mine.filter(i=>/\s/.test(nm(i))).length>mine.length/2){const u=document.querySelector('[data-g="uns"]');if(u)u.hidden=true;}
   const want=new URLSearchParams(location.search).get("game");const t=want&&document.querySelector(`.tab[data-g="${want}"]`);if(t)t.click();}
 /* ---------- shell ---------- */
