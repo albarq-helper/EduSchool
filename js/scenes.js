@@ -174,5 +174,7 @@
   function get(phrase, meaning, particle) { css(); const k = String(phrase || "").toLowerCase().trim(), list = SP[k];
     if (list) { const hit = list.find(x => x.m && x.m.test(meaning || "")) || list.find(x => !x.m); if (hit) return hit.f(); }
     const f = PS[particle || k.split(/\s+/)[1]]; return f ? f() : generic(k.replace(/[<>&]/g, "")); }
-  window.Scenes = { get, has: k => !!SP[String(k).toLowerCase()] };
+  // only a scene made for this phrase and meaning (null when it would fall back to the little-word scene)
+  function exact(phrase, meaning) { css(); const list = SP[String(phrase || "").toLowerCase().trim()]; if (!list) return null; const hit = list.find(x => x.m && x.m.test(meaning || "")) || list.find(x => !x.m); return hit ? hit.f() : null; }
+  window.Scenes = { get, exact, has: k => !!SP[String(k).toLowerCase()] };
 })();
