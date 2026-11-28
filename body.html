@@ -23,6 +23,15 @@ button{font:inherit;cursor:pointer}
 .bodycard{position:sticky;top:8px}
 @media (max-width:760px){.bodycard{position:static}}
 svg#fig{width:100%;max-height:520px;display:block}
+#view3d{position:relative;width:100%;height:540px;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#f4f6fa 0%,#dfe4ec 70%,#cfd6e1 100%);touch-action:none}
+@media (prefers-color-scheme:dark){#view3d{background:radial-gradient(ellipse at 50% 35%,#2a3040 0%,#1b202b 80%)}}
+@media (max-width:760px){#view3d{height:430px}}
+#view3d canvas{width:100%;height:100%;display:block;outline:none}
+#pend{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;background:rgba(235,239,246,.93);color:#1B2333}
+#pend[hidden]{display:none}#pend b{font:800 1.1rem var(--f-display)}#pend span{font-size:.9rem;max-width:280px}
+#vlbl{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none;font:800 .8rem var(--f-body);color:#5E6A80}
+#vload{position:absolute;inset:auto 0 50% 0;text-align:center;font-weight:700;color:#5E6A80}
+.cap{margin-top:8px;font-size:.8rem;color:var(--muted)}.cap ul{margin:4px 0 0;padding-left:0;list-style:none}.cap li{padding:2px 0}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .stat{background:var(--paper);border-radius:9px;padding:6px 9px;font-size:.82rem;color:var(--muted)}
 .stat b{display:block;font:800 1.05rem var(--f-display);color:var(--ink)}
@@ -81,8 +90,11 @@ th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 </div>
 <div class="grid">
  <div class="card bodycard">
-  <div id="figs" style="display:flex;gap:4px"><div id="f0w" style="flex:1;display:none"><div class="src" style="text-align:center">Typical (before)</div><svg id="fig0" viewBox="0 0 240 440" style="width:100%;display:block" role="img" aria-label="Typical body for comparison"></svg></div><div style="flex:1"><div class="src" id="f1c" style="text-align:center;display:none">Now</div><svg id="fig" viewBox="0 0 240 440" role="img" aria-label="Body that changes with the hormone levels"></svg></div></div>
-  <div class="row2"><button class="btn" id="inside" aria-pressed="false">🔍 See inside</button><button class="btn" id="speak">🔊 Hear the voice</button></div>
+  <div id="view3d" aria-label="3D human body. Drag to rotate, scroll or pinch to zoom."><canvas></canvas><div id="pend" hidden><b>Adult female model: pending</b><span>This first version has one professional adult male model. The female model will be added next. The sliders, lab report and analysis already work for a woman.</span></div><div id="vlbl"></div><div id="vload">Loading 3D model…</div></div>
+  <div class="row2" id="views"><button class="btn" data-v="front">Front</button><button class="btn" data-v="side">Side</button><button class="btn" data-v="back">Back</button><button class="btn" data-v="face">Face</button></div>
+  <div id="figs" style="display:none;gap:4px"><div id="f0w" style="flex:1;display:none"><div class="src" style="text-align:center">Typical (before)</div><svg id="fig0" viewBox="0 0 240 440" style="width:100%;display:block" role="img"></svg></div><div style="flex:1"><div class="src" id="f1c" style="text-align:center;display:none">Now</div><svg id="fig" viewBox="0 0 240 440" role="img" aria-label="Fallback 2D body"></svg></div></div>
+  <div class="cap" id="cap"></div>
+  <div class="row2"><button class="btn" id="inside" aria-pressed="false" disabled title="Organ model pending">🔍 Inside: pending</button><button class="btn" id="speak">🔊 Hear the voice</button></div>
   <div class="row2" style="align-items:center"><label for="tm" style="font-weight:800;font-size:.85rem">⏳ Time with these levels: <span id="tml">1 year</span></label></div>
   <input id="tm" type="range" min="0" max="6" step="1" value="4" style="width:100%" aria-label="Time with these levels">
   <div class="row2"><button class="btn" id="cmp" aria-pressed="false">↔ Compare with typical</button></div>
@@ -236,10 +248,7 @@ function draw(m=model(),mount="#fig"){
  s+=`<text x="120" y="438" text-anchor="middle" font-size="8" fill="currentColor" opacity=".4">simplified diagram</text>`;
  $(mount).innerHTML=s;
  if(mount!=="#fig")return;
- const bse=m.base,vc=m.pitch>=190?"higher":m.pitch>=150?"in the middle":m.pitch>=115?"lower":"deep",fd=m.fat-bse.fat,hrw=m.hr<60?"slow":m.hr>100?"fast":"typical",tp=m.temp>37.3?"warmer":m.temp<36.5?"cooler":"typical";
- const diff=Math.max(Math.abs(m.muscle-bse.muscle),Math.abs(m.fat-bse.fat)*2,Math.abs(m.breast-bse.breast),Math.abs(m.hair-bse.hair),Math.abs(m.face-bse.face),Math.abs(m.acne-bse.acne),m.jaundice,Math.abs(m.hips-bse.hips),Math.abs(m.goit),Math.abs(m.hr-bse.hr)/60);
- $("#stats").innerHTML=[["🗣️ Voice",vc],["💪 Muscle",(d=>d<-0.2?"much less than typical":d<-0.07?"less than typical":d>0.2?"much more than typical":d>0.07?"more than typical":"typical")(m.muscle-bse.muscle)],["🧈 Body fat",Math.abs(fd)<0.03?"typical":fd>0?"higher than typical":"lower than typical"],["💓 Heart",hrw],["🌡️ Warmth",tp],["👁️ Skin & eyes",m.jaundice>0.25?"yellowish":"normal colour"]].map(a=>`<div class="stat">${a[0]}<b>${a[1]}</b></div>`).join("");
- $("#vis").innerHTML=diff<0.06?"<b>Little or no visible change.</b> Many lab changes cause nothing you can see. That is why doctors use blood tests."+(MON[S.ti][0]<3?" Try a longer time too.":""):"After <b>"+MON[S.ti][1]+"</b> the body shows these changes. Pictures are illustrations, not exact predictions."
+ if(mount==="#fig")updateStats(m);
 }
 /* ---------- voice ---------- */
 let ac;function speak(){const m=model();ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter();o.type="sawtooth";o.frequency.value=m.pitch;f1.type="bandpass";f1.frequency.value=700;f1.Q.value=4;f2.type="bandpass";f2.frequency.value=1200;f2.Q.value=5;const sum=ac.createGain();o.connect(f1);o.connect(f2);f1.connect(sum);f2.connect(sum);sum.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.9,ac.currentTime+.05);g.gain.linearRampToValueAtTime(0,ac.currentTime+1.2);
@@ -327,7 +336,15 @@ function setSex(x,keep){S.sex=x;if(x==="F"&&!S.ph)S.ph="fol";$("#sM").setAttribu
  if(!keep)typical();render()}
 function phases(){$("#phases").innerHTML=PH.map(p=>`<button data-p="${p[0]}" aria-pressed="${S.ph===p[0]}">${p[1]}</button>`).join("")}
 function render(){phases();paint();pane()}
-function paint(){draw();const on=S.cmp;$("#f0w").style.display=on?"block":"none";$("#f1c").style.display=on?"block":"none";if(on)draw(Object.assign({},raw(typicalVals()),{base:raw(typicalVals()),goit:0}),"#fig0");$("#tml").textContent=MON[S.ti][1]}
+function updateStats(m){
+ const bse=m.base,vc=m.pitch>=190?"higher":m.pitch>=150?"in the middle":m.pitch>=115?"lower":"deep",fd=m.fat-bse.fat,hrw=m.hr<60?"slow":m.hr>100?"fast":"typical",tp=m.temp>37.3?"warmer":m.temp<36.5?"cooler":"typical";
+ const diff=Math.max(Math.abs(m.muscle-bse.muscle),Math.abs(m.fat-bse.fat)*2,Math.abs(m.breast-bse.breast),Math.abs(m.hair-bse.hair),Math.abs(m.face-bse.face),Math.abs(m.acne-bse.acne),m.jaundice,Math.abs(m.hips-bse.hips),Math.abs(m.goit),Math.abs(m.hr-bse.hr)/60);
+ $("#stats").innerHTML=[["🗣️ Voice",vc],["💪 Muscle",(d=>d<-0.2?"much less than typical":d<-0.07?"less than typical":d>0.2?"much more than typical":d>0.07?"more than typical":"typical")(m.muscle-bse.muscle)],["🧈 Body fat",Math.abs(fd)<0.03?"typical":fd>0?"higher than typical":"lower than typical"],["💓 Heart",hrw],["🌡️ Warmth",tp],["👁️ Skin & eyes",m.jaundice>0.25?"yellowish":"normal colour"]].map(a=>`<div class="stat">${a[0]}<b>${a[1]}</b></div>`).join("");
+ $("#vis").innerHTML=diff<0.06?"<b>Little or no visible change.</b> Many lab changes cause nothing you can see. That is why doctors use blood tests."+(MON[S.ti][0]<3?" Try a longer time too.":""):"After <b>"+MON[S.ti][1]+"</b> the body shows these changes. Pictures are illustrations, not exact predictions."
+}
+function capList(m){const ok=(t,d)=>`<li>✅ <b>${t}</b>: ${d}</li>`,no=(t,d)=>`<li>⏳ <b>${t}</b>: ${d}</li>`;$("#cap").innerHTML="<b>What this 3D model can show now</b><ul>"+ok("Muscle volume","driven by testosterone through the model's real body-shape targets (muscle min and max)")+no("Body fat / weight","the model has these shapes; not connected yet")+no("Breast development","needs the female model's breast targets")+no("Facial and body hair, acne","need hair and skin texture assets")+no("Internal organs, thyroid swelling","need a separate organ asset")+"</ul>"}
+function paint(){const m=model();if(window.NO3D){$("#view3d").style.display="none";$("#views").style.display="none";$("#figs").style.display="flex";$("#cap").style.display="none";$("#inside").disabled=false;$("#inside").textContent="🔍 See inside";draw(m)}else{updateStats(m);if(window.Body3D)window.Body3D.update(m,{cmp:S.cmp,female:S.sex==="F"});}
+ const on=S.cmp;if(window.NO3D){$("#f0w").style.display=on?"block":"none";$("#f1c").style.display=on?"block":"none";if(on)draw(Object.assign({},raw(typicalVals()),{base:raw(typicalVals()),goit:0}),"#fig0");}$("#tml").textContent=MON[S.ti][1];capList(m)}
 function sliderVal(h,pos){const m=smax(h);return h.pow===2?m*Math.pow(pos/1000,2):m*pos/1000}
 function slidePos(h,v){const m=smax(h);return Math.round(1000*(h.pow===2?Math.sqrt(clamp(v/m)):clamp(v/m)))}
 function pane(){
@@ -367,4 +384,7 @@ $("#tm").oninput=e=>{S.ti=+e.target.value;paint()};
 $("#cmp").onclick=e=>{S.cmp=!S.cmp;e.currentTarget.setAttribute("aria-pressed",S.cmp);e.currentTarget.classList.toggle("on",S.cmp);paint()};
 const q=new URLSearchParams(location.search);if(q.get("sex")==="F")S.sex="F";
 typical();$("#sM").setAttribute("aria-pressed",S.sex==="M");$("#sF").setAttribute("aria-pressed",S.sex==="F");$("#phases").hidden=S.sex!=="F";render();
-</script></body></html>
+</script>
+<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js","three/addons/":"./js/vendor/three/jsm/"}}</script>
+<script type="module" src="js/body3d.js?v=1"></script>
+</body></html>
