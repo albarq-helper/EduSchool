@@ -81,7 +81,7 @@ th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 </div>
 <div class="grid">
  <div class="card bodycard">
-  <svg id="fig" viewBox="0 0 240 450" role="img" aria-label="Body that changes with the hormone levels"></svg>
+  <svg id="fig" viewBox="0 0 240 440" role="img" aria-label="Body that changes with the hormone levels"></svg>
   <div class="row2"><button class="btn" id="inside" aria-pressed="false">🔍 See inside</button><button class="btn" id="speak">🔊 Hear the voice</button></div>
   <div class="stats" id="stats"></div>
  </div>
@@ -135,15 +135,14 @@ function model(){
  const estro=clamp(Math.log(E+3)/Math.log(300));
  const thy=clamp((t4-0.8)/1.0,-1,2);               // -?..: normal ~0..1
  const liverX=Math.max(alt/(S.sex==="M"?55:45),ast/40); // times upper limit
- const balance=clamp((E/100)*(1-clamp(T/800)*0.75)+(F?0:0)); // breast tissue drive
- const breast=clamp(balance*1.5+(F?0.1*clamp(E/150):0)-(androHi*0.15));
+  const breast=clamp(Math.log(1+Math.min(E,150)/20)/Math.log(8.5)/(1+T/(F?200:900))+(F?0.2:0));
  const muscle=clamp(0.12+0.78*andro+0.15*androHi-0.12*clamp((tsh-4)/10));
- const hair=clamp(0.04+0.9*clamp((T-60)/700));
- const face=clamp(0.02+0.95*clamp((T-120)/600));
+ const hair=F?clamp(0.03+(T-45)/150):clamp(0.04+0.9*clamp((T-60)/700));
+ const face=F?clamp((T-60)/160):clamp(0.02+0.95*clamp((T-120)/600));
  const pitch=Math.round(clamp(232-112*clamp((T-20)/630),100,240));
  const fatBase=(F?0.30:0.19)+0.10*(estro-0.55)-0.06*(andro-(F?0.2:0.8))+0.07*clamp((tsh-3)/8)-0.05*clamp(thy-1,0,1);
  const fat=clamp(fatBase,0.08,0.5);
- const hips=clamp(estro*0.85+0.2*clamp((fat-0.2)/0.2)-0.2*andro+0.1);
+ const hips=clamp(estro*0.9-andro*0.5+0.1+0.2*clamp((fatBase-0.25)/0.2));
  const hr=Math.round(clamp(72+30*(t4-1.3)/1.0-6*Math.min(tsh-2,6)/2,45,150));
  const temp=36.9+0.25*(t4-1.3)-0.04*Math.min(tsh-2,6);
  const jaundice=clamp((liverX-4)/8);
@@ -154,74 +153,77 @@ function model(){
 /* ---------- drawing ---------- */
 function mix(a,b,t){a=a.match(/\w\w/g).map(x=>parseInt(x,16));b=b.match(/\w\w/g).map(x=>parseInt(x,16));return"#"+a.map((x,i)=>Math.round(x+(b[i]-x)*t).toString(16).padStart(2,"0")).join("")}
 function draw(){
- const m=model(),F=m.F,sk=mix("F1C7A3","F0D58A",m.jaundice),skd=mix("D9A57F","D8B863",m.jaundice);
- const sw=34+m.muscle*26+(F?-2:4)-m.estro*3, wa=26+m.fat*34+m.muscle*3, hp=30+m.hips*26+m.fat*18;
- const cx=120, sy=108, wy=222, hy=262;
- const arm=7+m.muscle*9+m.fat*3, leg=11+m.fat*14+m.muscle*7+m.hips*5;
- let s=`<defs><radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>`;
- s+=`<ellipse cx="120" cy="440" rx="70" ry="6" fill="#000" opacity=".12"/>`;
- // legs
- s+=`<g stroke="${sk}" stroke-linecap="round" fill="none"><path d="M${cx-hp*0.42} ${hy} L${cx-hp*0.5} 415" stroke-width="${leg}"/><path d="M${cx+hp*0.42} ${hy} L${cx+hp*0.5} 415" stroke-width="${leg}"/></g>`;
- s+=`<path d="M${cx-hp*0.5-9} 420 q9 10 18 0 z M${cx+hp*0.5-9} 420 q9 10 18 0 z" fill="${skd}" stroke="${skd}" stroke-width="6" stroke-linejoin="round"/>`;
- // arms
- const ax=sw+arm*0.4;
- s+=`<g stroke="${sk}" stroke-linecap="round" fill="none"><path d="M${cx-ax} ${sy+8} Q${cx-ax-14} ${sy+60} ${cx-ax-8} ${wy+30}" stroke-width="${arm}"/><path d="M${cx+ax} ${sy+8} Q${cx+ax+14} ${sy+60} ${cx+ax+8} ${wy+30}" stroke-width="${arm}"/></g>`;
- if(m.muscle>0.55) s+=`<g fill="${skd}" opacity="${(m.muscle-0.5)*0.9}"><ellipse cx="${cx-ax-8}" cy="${sy+34}" rx="${arm*0.35}" ry="${arm*0.7}"/><ellipse cx="${cx+ax+8}" cy="${sy+34}" rx="${arm*0.35}" ry="${arm*0.7}"/></g>`;
- // torso
- const torso=`M${cx-sw} ${sy} Q${cx} ${sy-10} ${cx+sw} ${sy} Q${cx+sw+2} ${sy+55} ${cx+wa} ${wy} Q${cx+hp+3} ${hy-18} ${cx+hp} ${hy+4} L${cx-hp} ${hy+4} Q${cx-hp-3} ${hy-18} ${cx-wa} ${wy} Q${cx-sw-2} ${sy+55} ${cx-sw} ${sy} Z`;
- s+=`<path d="${torso}" fill="${sk}" stroke="${skd}" stroke-width="1.5"/>`;
- // clothes (shorts) for modesty
- s+=`<path d="M${cx-hp} ${hy-12} L${cx+hp} ${hy-12} L${cx+hp} ${hy+30} L${cx+3} ${hy+30} L${cx} ${hy+14} L${cx-3} ${hy+30} L${cx-hp} ${hy+30} Z" fill="#3E5BA9"/>`;
- // belly / fat fold
- if(m.fat>0.27) s+=`<ellipse cx="${cx}" cy="${wy-6}" rx="${wa*0.8}" ry="${14+ (m.fat-0.27)*60}" fill="${skd}" opacity=".25"/>`;
- // muscle definition
- if(m.muscle>0.45 && m.breast<0.35) s+=`<g stroke="${skd}" stroke-width="2" fill="none" opacity="${clamp((m.muscle-0.4)*1.4)}"><path d="M${cx} ${sy+8} L${cx} ${wy-10}"/><path d="M${cx-sw*0.7} ${sy+26} Q${cx-sw*0.3} ${sy+42} ${cx-3} ${sy+30}"/><path d="M${cx+sw*0.7} ${sy+26} Q${cx+sw*0.3} ${sy+42} ${cx+3} ${sy+30}"/><path d="M${cx-wa*0.6} ${wy-34} h${wa*1.2}"/><path d="M${cx-wa*0.6} ${wy-18} h${wa*1.2}"/></g>`;
- // breasts (soft shape under the skin, simple)
- const br=3+m.breast*17;
- if(m.breast>0.12) s+=`<g fill="${sk}" stroke="${skd}" stroke-width="1.4"><ellipse cx="${cx-sw*0.42}" cy="${sy+30+br*0.2}" rx="${br}" ry="${br*0.9}"/><ellipse cx="${cx+sw*0.42}" cy="${sy+30+br*0.2}" rx="${br}" ry="${br*0.9}"/></g>`;
- // chest/body hair
- const hn=Math.round(m.hair*34);
- let hr="";for(let i=0;i<hn;i++){const a=(i*137.5)%360,r=((i*53)%100)/100;const x=cx+(Math.cos(a)*r*sw*0.6),y=sy+24+Math.abs(Math.sin(a))*r*(wy-sy-40)*0.8;hr+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} l2 3"/>`}
- s+=`<g stroke="#4B3424" stroke-width="1.2" opacity=".75" fill="none">${hr}</g>`;
- // leg hair
- const lh=Math.round(m.hair*16);let lg="";for(let i=0;i<lh;i++){const y=292+((i*37)%110);const side=i%2?1:-1;lg+=`<path d="M${cx+side*hp*0.46-2+(i%3)} ${y} l3 3"/>`}
- s+=`<g stroke="#4B3424" stroke-width="1.2" opacity=".7" fill="none">${lg}</g>`;
- // inside view
+ const m=model(),F=m.F,mu=m.muscle,fat=m.fat,cx=120,d2=[-1,1];
+ const sk=mix("EDBE98","EFD27A",m.jaundice),sh=mix("B88562","BFA14A",m.jaundice),skl=mix("F7D9BC","F7E7A6",m.jaundice),HC="#3B2A20";
+ const sw=40+m.andro*10+mu*12, cw=sw*0.74+(F?0:2), ww=22+fat*24+mu*3, hp=ww+6+m.hips*22, nk=9+mu*3;
+ const lc=hp*0.52, tw=13+fat*12+m.hips*6+mu*4, inner=Math.max(1.5,lc-tw);
+ const X=(d,o)=>(cx+d*o).toFixed(1);
+ const fw=F?21:23.5, jw=F?11:15;
+ const arm=d=>{const os=sw-4,oe=sw+4,ow=sw+10,ot=sw+13,au=9+mu*6+fat*3,ae=7.5+mu*2.5+fat*2,af=8+mu*3.5,aw=5,hw=6.5;
+  return `<path d="M${X(d,os+au)} 100 C${X(d,os+au+3)} 130 ${X(d,oe+ae+1)} 160 ${X(d,oe+ae)} 192 C${X(d,oe+ae+1)} 220 ${X(d,ow+af+1)} 235 ${X(d,ow+aw)} 266 C${X(d,ow+aw+2)} 280 ${X(d,ot+hw)} 296 ${X(d,ot+1)} 308 Q${X(d,ot-3)} 313 ${X(d,ot-hw)} 300 C${X(d,ow-aw-1)} 288 ${X(d,ow-aw)} 276 ${X(d,ow-aw)} 266 C${X(d,ow-af-2)} 236 ${X(d,oe-ae-1)} 220 ${X(d,oe-ae)} 192 C${X(d,oe-ae-2)} 160 ${X(d,os-au+2)} 140 ${X(d,os-au+4)} 128 L${X(d,os-au+6)} 110Z"/>`};
+ const kn=9+fat*4+mu*2, cf=10+mu*3+fat*4, an=5.5;
+ const leg=d=>`<path d="M${X(d,lc+tw)} 216 C${X(d,lc+tw+1)} 250 ${X(d,lc+kn+2)} 280 ${X(d,lc+kn)} 306 C${X(d,lc+kn+1)} 316 ${X(d,lc+cf+1)} 326 ${X(d,lc+cf)} 344 C${X(d,lc+cf-1)} 366 ${X(d,lc+an+1)} 384 ${X(d,lc+an)} 402 L${X(d,lc+an+3)} 416 Q${X(d,lc+an+9)} 425 ${X(d,lc+an-2)} 427 L${X(d,lc-an-1)} 427 Q${X(d,lc-an-2)} 416 ${X(d,lc-an)} 402 C${X(d,lc-an-1)} 384 ${X(d,lc-cf+1)} 366 ${X(d,lc-cf)} 346 C${X(d,lc-cf-1)} 326 ${X(d,lc-kn-1)} 316 ${X(d,lc-kn)} 306 C${X(d,lc-kn-1)} 280 ${X(d,inner+1)} 246 ${X(d,inner)} 222Z"/>`;
+ const torso=`<path d="M${cx-nk} 88 C${cx-nk-14} 92 ${cx-sw+6} 94 ${cx-sw} 104 C${cx-sw-2} 116 ${cx-cw-2} 126 ${cx-cw} 138 C${cx-cw+1} 160 ${cx-ww-3} 172 ${cx-ww} 186 C${cx-ww-4} 200 ${cx-hp} 208 ${cx-hp} 232 L${cx+hp} 232 C${cx+hp} 208 ${cx+ww+4} 200 ${cx+ww} 186 C${cx+ww+3} 172 ${cx+cw-1} 160 ${cx+cw} 138 C${cx+cw+2} 126 ${cx+sw+2} 116 ${cx+sw} 104 C${cx+sw-6} 94 ${cx+nk+14} 92 ${cx+nk} 88Z"/>`;
+ const neck=`<path d="M${cx-nk} 58 L${cx-nk-1} 94 L${cx+nk+1} 94 L${cx+nk} 58Z"/>`;
+ const head=`<path d="M${cx-fw} 38 C${cx-fw} 18 ${cx-fw*0.6} 12 ${cx} 12 C${cx+fw*0.6} 12 ${cx+fw} 18 ${cx+fw} 38 C${cx+fw} 54 ${cx+jw} 66 ${cx} 70 C${cx-jw} 66 ${cx-fw} 54 ${cx-fw} 38Z"/><ellipse cx="${cx-fw}" cy="40" rx="3.5" ry="7"/><ellipse cx="${cx+fw}" cy="40" rx="3.5" ry="7"/>`;
+ const P=head+neck+torso+arm(-1)+arm(1)+leg(-1)+leg(1);
+ let s=`<defs><linearGradient id="shd" x1="0" x2="1"><stop offset="0" stop-color="#5a3320" stop-opacity=".30"/><stop offset=".32" stop-color="#5a3320" stop-opacity="0"/><stop offset=".68" stop-color="#5a3320" stop-opacity="0"/><stop offset="1" stop-color="#5a3320" stop-opacity=".30"/></linearGradient></defs>`;
+ s+=`<ellipse cx="120" cy="430" rx="62" ry="5" fill="#000" opacity=".13"/>`;
+ s+=`<g opacity="${S.inside?.4:1}">`;
+ if(F) s+=`<path d="M${cx-fw-2} 28 C${cx-fw-9} 68 ${cx-fw-5} 100 ${cx-fw+3} 116 L${cx+fw-3} 116 C${cx+fw+5} 100 ${cx+fw+9} 68 ${cx+fw+2} 28Z" fill="${HC}"/>`;
+ s+=`<g fill="${sh}" stroke="${sh}" stroke-width="3" stroke-linejoin="round">${P}</g><g fill="${sk}">${P}</g><g fill="url(#shd)">${P}</g>`;
+ // detail
+ const md=clamp((mu-0.35)/0.5), ml=`stroke="#8A5A3C" fill="none" stroke-linecap="round"`;
+ let det=`<g ${ml} stroke-width="1.3" opacity=".4"><path d="M${cx-nk} 97 C${cx-22} 92 ${cx-sw+12} 96 ${cx-sw+5} 102"/><path d="M${cx+nk} 97 C${cx+22} 92 ${cx+sw-12} 96 ${cx+sw-5} 102"/></g>`;
+ det+=`<ellipse cx="${cx}" cy="183" rx="1.8" ry="2.6" fill="${sh}" opacity=".7"/>`;
+ // pecs and abs
+ const bs=clamp((m.breast-0.25)/0.5);
+ if(md>0&&bs<0.35){det+=`<g ${ml} stroke-width="1.6" opacity="${md*0.6}"><path d="M${cx-2} 106 L${cx-2} 150"/><path d="M${cx+2} 106 L${cx+2} 150"/><path d="M${cx-3} 130 C${cx-14} 142 ${cx-cw+6} 138 ${cx-cw+2} 120"/><path d="M${cx+3} 130 C${cx+14} 142 ${cx+cw-6} 138 ${cx+cw-2} 120"/></g>`;}
+ if(md>0.15&&fat<0.26){det+=`<g ${ml} stroke-width="1.4" opacity="${md*0.55}"><path d="M${cx} 150 L${cx} 204"/>${[158,172,186].map(y=>`<path d="M${cx-ww*0.55} ${y} Q${cx} ${y+3} ${cx+ww*0.55} ${y}"/>`).join("")}<path d="M${cx-cw+4} 140 q-3 16 ${cx-cw>0?4:4} 28"/><path d="M${cx+cw-4} 140 q3 16 -4 28"/></g>`;}
+ if(md>0){det+=d2.map(d=>`<path d="M${X(d,sw+2)} 104 C${X(d,sw-5)} 116 ${X(d,sw-9)} 126 ${X(d,sw-10)} 136" ${ml} stroke-width="1.5" opacity="${md*0.5}"/><ellipse cx="${X(d,sw+1)}" cy="152" rx="${3+mu*3}" ry="16" fill="#fff" opacity="${md*0.16}"/><ellipse cx="${X(d,lc)}" cy="268" rx="${5+mu*4}" ry="26" fill="#fff" opacity="${md*0.13}"/><path d="M${X(d,lc+3)} 240 C${X(d,lc+6)} 262 ${X(d,lc+4)} 284 ${X(d,lc)} 298" ${ml} stroke-width="1.3" opacity="${md*0.4}"/>`).join("");}
+ // belly fat
+ if(fat>0.26) det+=`<ellipse cx="${cx}" cy="196" rx="${ww+2}" ry="${12+(fat-0.26)*70}" fill="${sh}" opacity="${clamp((fat-0.26)*3)*0.28}"/>`;
+ // breasts
+ if(bs>0.03){const r=6+bs*13;det+=d2.map(d=>{const x=cx+d*cw*0.5,y=127+r*0.35;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${sk}"/><path d="M${(x-r).toFixed(1)} ${y.toFixed(1)} A${r.toFixed(1)} ${(r*0.95).toFixed(1)} 0 0 0 ${(x+r).toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="#8A5A3C" stroke-width="1.6" opacity=".55"/><ellipse cx="${(x-d*r*0.25).toFixed(1)}" cy="${(y-r*0.35).toFixed(1)}" rx="${(r*0.45).toFixed(1)}" ry="${(r*0.3).toFixed(1)}" fill="#fff" opacity=".2"/>`}).join("");}
+ // body hair
+ const hn=Math.round(m.hair*40);let hh="";for(let i=0;i<hn;i++){const a=i*2.399,r=((i*53)%100)/100;const x=cx+Math.cos(a)*r*cw*0.62,y=112+Math.abs(Math.sin(a*1.3))*r*66;hh+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} l1.6 2.6"/>`}
+ det+=`<g stroke="#3B2A20" stroke-width="1" opacity=".6" fill="none">${hh}</g>`;
+ let lg="";const ln=Math.round(m.hair*22);for(let i=0;i<ln;i++){const y=250+((i*29)%130),d=i%2?1:-1;lg+=`<path d="M${X(d,lc-6+(i%5)*3)} ${y} l1.5 2.8"/>`;if(i%3==0)lg+=`<path d="M${X(d,sw+6+(i%3))} ${150+(i*11)%110} l1 3"/>`}
+ det+=`<g stroke="#3B2A20" stroke-width="1" opacity=".55" fill="none">${lg}</g>`;
+ // underwear
+ det+=`<path d="M${cx-hp+1} 206 L${cx+hp-1} 206 L${X(1,lc+tw+2)} 262 Q${cx+hp*0.4} 268 ${cx+3} 264 L${cx} 246 L${cx-3} 264 Q${cx-hp*0.4} 268 ${X(-1,lc+tw+2)} 262Z" fill="#34508F"/><path d="M${cx-hp+1} 206 L${cx+hp-1} 206" stroke="#273C6E" stroke-width="4"/>`;
+ // thyroid bulge outside
+ const goit=clamp((S.v.TSH-4)/8);
+ if(goit>0.05) det+=`<ellipse cx="${cx}" cy="86" rx="${nk+goit*7}" ry="${4+goit*6}" fill="${sh}" opacity=".5"/>`;
+ if(m.andro>0.6) det+=`<ellipse cx="${cx}" cy="82" rx="2" ry="3" fill="${sh}" opacity=".5"/>`;
+ det+=`<ellipse cx="${cx}" cy="76" rx="${nk+3}" ry="4" fill="${sh}" opacity=".3"/>`;
+ // face
+ const sc=mix("FFFFFF","F3D44A",m.jaundice),br=F?1.5:2.4;
+ let fc="";
+ if(F) fc+=d2.map(d=>`<circle cx="${cx+d*13}" cy="50" r="6" fill="#E88A8A" opacity=".22"/>`).join("");
+ fc+=d2.map(d=>{const x=cx+d*9.5;return `<path d="M${x-5.5} 38 Q${x} 33.5 ${x+5.5} 38 Q${x} 41.5 ${x-5.5} 38Z" fill="${sc}" stroke="#5A4030" stroke-width=".9"/><circle cx="${x}" cy="37.6" r="2.5" fill="#4A3426"/><circle cx="${x}" cy="37.6" r="1" fill="#111"/><path d="M${x-6.5} 30.5 Q${x} ${F?27.5:28.5} ${x+6.5} ${F?31:30.5}" stroke="${HC}" stroke-width="${br}" fill="none" stroke-linecap="round"/>`}).join("");
+ fc+=`<path d="M${cx} 38 L${cx-1.5} 50 Q${cx} 53 ${cx+3} 50" stroke="#8A5A3C" stroke-width="1.1" fill="none" opacity=".6"/>`;
+ if(m.face>0.12) fc+=`<path d="M${cx-fw+1} 40 C${cx-fw} 58 ${cx-jw} 66 ${cx} 71 C${cx+jw} 66 ${cx+fw} 58 ${cx+fw-1} 40 C${cx+fw-3} 52 ${cx+10} 55 ${cx+8} 54 Q${cx} 52 ${cx-8} 54 C${cx-10} 55 ${cx-fw+3} 52 ${cx-fw+1} 40Z" fill="${HC}" opacity="${clamp(m.face*0.9)}"/>`;
+ fc+=F?`<path d="M${cx-7} 58 Q${cx-3} 55.5 ${cx} 57 Q${cx+3} 55.5 ${cx+7} 58 Q${cx} 63.5 ${cx-7} 58Z" fill="#C8606A"/>`:`<path d="M${cx-6} 59 Q${cx} ${m.face>0.5?60:61.5} ${cx+6} 59" stroke="#9A5446" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+ const nac=Math.round(m.acne*9);for(let i=0;i<nac;i++)fc+=`<circle cx="${cx-fw*0.75+(i*7)%(fw*1.5)}" cy="${42+(i*5)%16}" r="1.4" fill="#D9573F"/>`;
+ // hair
+ fc+=F?`<path d="M${cx-fw-2} 40 C${cx-fw-4} 8 ${cx+fw+4} 8 ${cx+fw+2} 40 C${cx+fw} 26 ${cx+6} 20 ${cx-4} 18 C${cx-12} 24 ${cx-fw+2} 30 ${cx-fw-2} 40Z" fill="${HC}"/>`:`<path d="M${cx-fw-1} 36 C${cx-fw-4} 5 ${cx+fw+4} 5 ${cx+fw+1} 36 C${cx+fw-1} 27 ${cx+fw-6} 21 ${cx+6} 19 C${cx-4} 22 ${cx-fw+4} 22 ${cx-fw-1} 36Z" fill="${HC}"/>`;
+ det+=fc+`</g>`;
+ s+=det;
+ // inside view: organs on top
  if(S.inside){
-  const lv=mix("A8503F","D8B84A",m.liverTint*0.9),lvd=mix("A8503F","6A3A25",clamp(m.liverX/12)*0.7);
-  const ls=1+clamp((m.liverX-1)/8)*0.35;
-  s+=`<g opacity=".93"><path d="M${cx-sw+4} ${sy+4} Q${cx} ${sy-6} ${cx+sw-4} ${sy+4} L${cx+wa} ${wy-4} L${cx-wa} ${wy-4} Z" fill="#fff" opacity=".35"/>`;
-  s+=`<g transform="translate(${cx-14} ${sy+62}) scale(${ls})"><path d="M-34 0 Q-6 -16 28 -2 Q38 4 26 18 Q4 30 -24 20 Q-40 12 -34 0Z" fill="${m.liverX>3?lvd:lv}" stroke="#6A2F20" stroke-width="1.5"/><text x="-8" y="10" font-size="10" fill="#fff" font-weight="800">liver</text></g>`;
-  const bt=60/m.hr*1; const hs=1+0.06;
-  s+=`<g transform="translate(${cx+14} ${sy+40})"><g><animateTransform attributeName="transform" type="scale" values="1;${hs};1" dur="${(60/m.hr).toFixed(2)}s" repeatCount="indefinite" additive="sum"/><path d="M0 14 C-18 0 -10 -14 0 -6 C10 -14 18 0 0 14Z" fill="#C73648"/></g></g>`;
-  // stomach + intestine hint
-  s+=`<path d="M${cx-wa*0.6} ${wy-30} q${wa*0.6} 24 ${wa*1.2} 0" stroke="#D88" fill="none" stroke-width="5" stroke-linecap="round" opacity=".5"/></g>`;
+  const lv=mix("A8503F","D8B84A",m.liverTint*0.9),lvd=mix("A8503F","5A3020",clamp(m.liverX/12)*0.8),ls=1+clamp((m.liverX-1)/8)*0.3,g2=clamp((S.v.TSH-4)/8);
+  const t4=S.v.FT4,tg=t4>1.8?"#E8452C":t4<0.8?"#5B8BD6":"#E98B96";
+  s+=`<g><path d="M${cx-3} 100 L${cx-3} 214" stroke="#E8E0D0" stroke-width="4" opacity=".7"/>${[108,118,128,138,148].map((y,i)=>`<path d="M${cx-4} ${y} Q${cx-cw*0.7} ${y-4} ${cx-cw+4+i} ${y+14}M${cx+4} ${y} Q${cx+cw*0.7} ${y-4} ${cx+cw-4-i} ${y+14}" stroke="#E8E0D0" stroke-width="2" fill="none" opacity=".6"/>`).join("")}
+  <path d="M${cx-8} 106 Q${cx-cw*0.8} 104 ${cx-cw*0.7} 148 Q${cx-8} 152 ${cx-8} 106Z" fill="#9CC4E8" opacity=".6"/><path d="M${cx+8} 106 Q${cx+cw*0.8} 104 ${cx+cw*0.7} 148 Q${cx+8} 152 ${cx+8} 106Z" fill="#9CC4E8" opacity=".6"/>
+  <g transform="translate(${cx+6} 132)"><g><animateTransform attributeName="transform" type="scale" values="1;1.08;1" dur="${(60/m.hr).toFixed(2)}s" repeatCount="indefinite"/><path d="M0 14 C-16 2 -10 -12 0 -5 C10 -12 16 2 0 14Z" fill="#C73648"/></g></g>
+  <g transform="translate(${cx-ww*0.6-4} 166) scale(${ls})"><path d="M-26 0 Q-4 -14 26 -2 Q36 4 24 16 Q2 26 -18 18 Q-32 10 -26 0Z" fill="${m.liverX>3?lvd:lv}" stroke="#6A2F20" stroke-width="1.4"/><text x="-6" y="9" font-size="9" fill="#fff" font-weight="800">liver</text></g>
+  <path d="M${cx+ww*0.2} 168 q${ww*0.6} -6 ${ww*0.6} 14 q-4 14 -${ww*0.5} 8z" fill="#E9A5A0" stroke="#B66" stroke-width="1" opacity=".85"/>
+  <path d="M${cx-ww*0.5} 200 q${ww*0.5} -10 ${ww} 0 q-${ww*0.5} 14 -${ww} 0z" fill="none" stroke="#D88" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+  <g transform="translate(${cx} 88) scale(${1+g2*0.8})"><path d="M0 0 C-10 -6 -14 4 -6 8 L0 4 L6 8 C14 4 10 -6 0 0Z" fill="${tg}" stroke="#a33" stroke-width=".6"/></g></g>`;
  }
- // neck + thyroid
- s+=`<rect x="${cx-9}" y="${sy-30}" width="18" height="${34}" fill="${sk}"/>`;
- const goit=clamp((S.v.TSH-4)/8), tg=t4col();
- function t4col(){const t=S.v.FT4;return t>1.8?"#E8452C":t<0.8?"#5B8BD6":"#E98B96"}
- s+=`<g transform="translate(${cx} ${sy-12}) scale(${1+goit*0.9})"><path d="M0 0 C-10 -6 -14 4 -6 8 L0 4 L6 8 C14 4 10 -6 0 0Z" fill="${tg}" opacity="${S.inside?1:0.0}"/></g>`;
- if(goit>0.3 && !S.inside) s+=`<ellipse cx="${cx}" cy="${sy-8}" rx="${12+goit*8}" ry="${6+goit*5}" fill="${skd}" opacity=".45"/>`;
- // head
- const hy0=52, fw=24+ (m.fat-0.2)*14+(F?-1:1.5);
- s+=`<ellipse cx="${cx}" cy="${hy0}" rx="${fw}" ry="29" fill="${sk}" stroke="${skd}" stroke-width="1.4"/>`;
- // hair on head
- const long=F?1:0; s+=`<path d="M${cx-fw-2} ${hy0-6} Q${cx-fw} ${hy0-38} ${cx} ${hy0-36} Q${cx+fw} ${hy0-38} ${cx+fw+2} ${hy0-6} Q${cx+fw-4} ${hy0-22} ${cx} ${hy0-22} Q${cx-fw+4} ${hy0-22} ${cx-fw-2} ${hy0-6}Z" fill="#4B3424"/>`;
- if(long) s+=`<path d="M${cx-fw-2} ${hy0-6} q-4 40 4 54 M${cx+fw+2} ${hy0-6} q4 40 -4 54" stroke="#4B3424" stroke-width="7" fill="none" stroke-linecap="round"/>`;
- // beard/moustache
- if(m.face>0.12) s+=`<path d="M${cx-fw+3} ${hy0+8} Q${cx} ${hy0+8+8+m.face*26} ${cx+fw-3} ${hy0+8} Q${cx+fw-6} ${hy0+20} ${cx} ${hy0+16} Q${cx-fw+6} ${hy0+20} ${cx-fw+3} ${hy0+8}Z" fill="#4B3424" opacity="${clamp(m.face*1.1)}"/>`;
- // eyes
- const sc=mix("FFFFFF","F3D44A",m.jaundice);
- s+=`<ellipse cx="${cx-9}" cy="${hy0-3}" rx="4.6" ry="3.6" fill="${sc}" stroke="#555" stroke-width=".6"/><ellipse cx="${cx+9}" cy="${hy0-3}" rx="4.6" ry="3.6" fill="${sc}" stroke="#555" stroke-width=".6"/><circle cx="${cx-9}" cy="${hy0-3}" r="1.9" fill="#3A2A1E"/><circle cx="${cx+9}" cy="${hy0-3}" r="1.9" fill="#3A2A1E"/>`;
- s+=`<path d="M${cx-8} ${hy0+14} Q${cx} ${hy0+19} ${cx+8} ${hy0+14}" stroke="#A04A3A" stroke-width="2" fill="none" stroke-linecap="round"${m.face>0.5?' opacity=".0"':''}/>`;
- if(m.face>0.5) s+=`<path d="M${cx-6} ${hy0+16} h12" stroke="#A04A3A" stroke-width="2" stroke-linecap="round"/>`;
- // acne
- const an=Math.round(m.acne*8);for(let i=0;i<an;i++){s+=`<circle cx="${cx-fw*0.7+(i*7)%(fw*1.4)}" cy="${hy0+2+(i*5)%14}" r="1.5" fill="#D9573F"/>`}
- s+=`<text x="120" y="446" text-anchor="middle" font-size="9" fill="currentColor" opacity=".45">simplified diagram</text>`;
+ s+=`<text x="120" y="438" text-anchor="middle" font-size="8" fill="currentColor" opacity=".4">simplified diagram</text>`;
  $("#fig").innerHTML=s;
- // stats
- const mc=Math.round(22+m.muscle*26);
  $("#stats").innerHTML=[["🗣️ Voice pitch",m.pitch+" Hz"],["💪 Muscle",["very low","low","medium","strong","very strong"][Math.min(4,Math.floor(m.muscle*5))]],["🧈 Body fat",Math.round(m.fat*100)+" %"],["💓 Heart rate",m.hr+" beats/min"],["🌡️ Temperature",m.temp.toFixed(1)+" °C"],["👁️ Skin & eyes",m.jaundice>0.25?"yellowish":"normal colour"]].map(a=>`<div class="stat">${a[0]}<b>${a[1]}</b></div>`).join("");
 }
 /* ---------- voice ---------- */
