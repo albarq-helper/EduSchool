@@ -1,0 +1,350 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Human Body Lab · Helper Academy</title><link rel="icon" href="assets/icons/brilliant.png">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--paper:#F7F8FB;--sheet:#fff;--ink:#1B2333;--muted:#5E6A80;--rule:#DCE1EA;--accent:#2347C5;--soft:#E6ECFB;--ok:#1E9E5A;--okbg:#DDF3E7;--hi:#D9573F;--hibg:#FBE3DD;--lo:#2B7FD1;--lobg:#DDEBFA;--sun:#FFC94D;
+ --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;--f-body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--paper:#11141B;--sheet:#181C25;--ink:#E7EAF1;--muted:#9AA4B8;--rule:#2B3140;--accent:#7D9BFF;--soft:#1F2846;--okbg:#17372A;--hibg:#40201A;--lobg:#173049}}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--f-body);padding:16px 14px 60px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font:800 clamp(1.5rem,4.5vw,2.2rem)/1.1 var(--f-display);margin:0}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+header{display:flex;flex-direction:column;gap:4px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+header a{color:var(--accent);font-weight:700;text-decoration:none;font-size:.9rem}
+.note{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:.85rem;color:var(--ink)}
+button{font:inherit;cursor:pointer}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{font:800 .92rem var(--f-body);padding:7px 14px;border:0;background:var(--sheet);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.bar{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:16px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:12px}
+.bodycard{position:sticky;top:8px}
+@media (max-width:760px){.bodycard{position:static}}
+svg#fig{width:100%;max-height:520px;display:block}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.stat{background:var(--paper);border-radius:9px;padding:6px 9px;font-size:.82rem;color:var(--muted)}
+.stat b{display:block;font:800 1.05rem var(--f-display);color:var(--ink)}
+.row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btn{border:2px solid var(--ink);background:var(--sheet);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.85rem}
+.btn.on{background:var(--ink);color:var(--sheet)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{border:1px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:9px;padding:7px 12px;font-weight:800;font-size:.9rem}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sl{padding:9px 0;border-bottom:1px solid var(--rule)}
+.sl:last-child{border:0}
+.sl .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sl .nm{font:800 1rem var(--f-display)}
+.sl .nm small{font:600 .78rem var(--f-body);color:var(--muted);margin-left:6px}
+.sl .val{font:800 1.05rem var(--f-display)}
+.flag{display:inline-block;font:800 .72rem var(--f-body);padding:2px 8px;border-radius:999px;margin-left:6px}
+.flag.N{background:var(--okbg);color:var(--ok)}.flag.H{background:var(--hibg);color:var(--hi)}.flag.L{background:var(--lobg);color:var(--lo)}
+.rng{font-size:.8rem;color:var(--muted)}
+.trk{position:relative;height:30px;margin-top:4px}
+.trk .band{position:absolute;top:11px;height:8px;border-radius:4px;background:var(--okbg);outline:1px solid var(--ok)}
+.trk .base{position:absolute;left:0;right:0;top:13px;height:4px;border-radius:2px;background:var(--rule)}
+.trk input{position:absolute;inset:0;width:100%;margin:0;background:transparent;-webkit-appearance:none;appearance:none}
+.trk input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.trk input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--accent);border:3px solid #fff}
+.trk input::-webkit-slider-runnable-track{background:transparent}
+.trk input::-moz-range-track{background:transparent}
+.what{font-size:.84rem;color:var(--muted);margin:2px 0 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--rule);vertical-align:middle}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pos{position:relative;height:10px;background:var(--rule);border-radius:5px;min-width:90px}
+.pos i{position:absolute;top:0;bottom:0;background:var(--okbg);outline:1px solid var(--ok);border-radius:5px}
+.pos u{position:absolute;top:-3px;width:5px;height:16px;border-radius:3px;background:var(--ink);text-decoration:none}
+.cond{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--sheet)}
+.cond h3{margin:0 0 4px;font:800 1.08rem var(--f-display);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fit{font:800 .72rem var(--f-body);padding:2px 8px;border-radius:999px;background:var(--sun);color:#1B2333}
+.cond h4{margin:8px 0 2px;font:800 .78rem var(--f-body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.cond ul{margin:0;padding-left:20px;font-size:.92rem}
+.good{background:var(--okbg);border-color:var(--ok)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.case{text-align:left;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:12px;padding:10px}
+.case b{display:block;font:800 .98rem var(--f-display)}
+.case span{font-size:.82rem;color:var(--muted)}
+.story{background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.src{font-size:.78rem;color:var(--muted)}
+.src a{color:var(--accent)}
+.vh{position:absolute;left:-9999px}
+</style></head><body><div class="wrap">
+<header><a href="index.html">← Helper Academy</a><span class="eyebrow">Science · Human body</span><h1>Human Body Lab</h1>
+<p style="margin:0;color:var(--muted)">Move the hormone sliders and watch the body change. Compare real lab ranges for a man and a woman, then read the report and see what it could mean.</p></header>
+<div class="note"><b>Learning model, not medical advice.</b> Numbers are typical adult laboratory reference ranges (labs differ a little). The body pictures are simplified. Real health problems need a doctor, who looks at the whole person, never at one number.</div>
+<div class="bar">
+ <div class="seg" role="group" aria-label="Body"><button id="sM" aria-pressed="true">♂ Man</button><button id="sF" aria-pressed="false">♀ Woman</button></div>
+ <div class="seg" id="phases" role="group" aria-label="Cycle phase" hidden></div>
+ <button class="btn" id="reset">Reset to typical</button>
+</div>
+<div class="grid">
+ <div class="card bodycard">
+  <svg id="fig" viewBox="0 0 240 450" role="img" aria-label="Body that changes with the hormone levels"></svg>
+  <div class="row2"><button class="btn" id="inside" aria-pressed="false">🔍 See inside</button><button class="btn" id="speak">🔊 Hear the voice</button></div>
+  <div class="stats" id="stats"></div>
+ </div>
+ <div class="card">
+  <div class="tabs" role="tablist"><button role="tab" data-t="sl" aria-selected="true">🎚️ Sliders</button><button role="tab" data-t="lab" aria-selected="false">🧪 Lab report</button><button role="tab" data-t="an" aria-selected="false">🩺 Analysis</button><button role="tab" data-t="cs" aria-selected="false">🕵️ Cases</button></div>
+  <div id="pane"></div>
+ </div>
+</div>
+<p class="src">Reference ranges: Mayo Clinic Laboratories (testosterone), University of Michigan and Roche/NHS (estradiol), Quest/LabCorp style thyroid and liver ranges, UCLA Health (TSH), peer-reviewed liver-enzyme studies. Progesterone, LH and FSH are typical textbook ranges. Always compare with the range printed on a real lab report.</p>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+/* ---------- reference data ---------- */
+// hormone defs: id,name,unit,what(kid-friendly), per-sex/phase ranges [lo,hi], slider max, pow
+const PH=[["fol","Early cycle"],["ovu","Mid-cycle"],["lut","Late cycle"],["pst","After menopause"]];
+const H=[
+ {id:"T",name:"Testosterone",unit:"ng/dL",what:"The 'building' hormone: muscles, deeper voice, facial and body hair, and energy. Everyone makes it, men make about 10× more.",
+  M:[240,950],F:[8,60],maxM:1500,maxF:200,pow:1},
+ {id:"E2",name:"Estradiol",short:"main estrogen",unit:"pg/mL",what:"The main estrogen: breast growth, curvy hips, soft skin, strong bones, and the monthly cycle. Men make a small amount too.",
+  M:[10,44],F:{fol:[12,50],ovu:[120,375],lut:[50,260],pst:[1,20]},maxM:150,maxF:500,pow:1},
+ {id:"P",name:"Progesterone",unit:"ng/mL",what:"Rises after ovulation to prepare the womb. Low in men and in the first half of the cycle.",
+  M:[0.1,1.0],F:{fol:[0.1,0.9],ovu:[0.2,1.5],lut:[5,20],pst:[0.1,0.8]},maxM:5,maxF:30,pow:1},
+ {id:"LH",name:"LH",short:"luteinizing hormone",unit:"IU/L",what:"A message from the brain's pituitary gland. It tells the testes to make testosterone, and tells the ovary to release an egg.",
+  M:[1.7,8.6],F:{fol:[2,15],ovu:[25,60],lut:[1,7],pst:[7.7,58]},maxM:30,maxF:80,pow:1},
+ {id:"FSH",name:"FSH",short:"follicle-stimulating hormone",unit:"IU/L",what:"Another brain message. It helps eggs and sperm grow. It goes very high after menopause because the ovaries stop answering.",
+  M:[1.5,12.4],F:{fol:[3.5,12.5],ovu:[4.7,21.5],lut:[1.7,7.7],pst:[26,135]},maxM:40,maxF:150,pow:1},
+ {id:"TSH",name:"TSH",short:"thyroid-stimulating hormone",unit:"mIU/L",what:"The brain's 'speed up' message to the thyroid gland in the neck. When the thyroid is weak, TSH goes UP; when it is overactive, TSH goes DOWN.",
+  M:[0.4,4.0],F:[0.4,4.0],maxM:15,maxF:15,pow:2},
+ {id:"FT4",name:"Free T4",short:"thyroid hormone",unit:"ng/dL",what:"The thyroid's own hormone. It sets how fast the body's engine runs: heart rate, warmth, energy, weight.",
+  M:[0.8,1.8],F:[0.8,1.8],maxM:4,maxF:4,pow:1},
+ {id:"ALT",name:"ALT",short:"liver enzyme",unit:"U/L",what:"An enzyme that lives inside liver cells. A healthy liver keeps it inside. When liver cells are hurt it leaks into the blood, so a HIGH number is a warning.",
+  M:[7,55],F:[7,45],maxM:500,maxF:500,pow:2},
+ {id:"AST",name:"AST",short:"liver enzyme",unit:"U/L",what:"Another enzyme from the liver (also from muscles and the heart). Doctors compare ALT and AST to guess what is stressing the liver.",
+  M:[10,40],F:[10,40],maxM:500,maxF:500,pow:2}
+];
+const S={sex:"M",ph:"fol",v:{},inside:false,tab:"sl",case:null};
+const rng=(h,sex=S.sex,ph=S.ph)=>{const r=sex==="M"?h.M:h.F;return Array.isArray(r)?r:r[ph]};
+const smax=h=>S.sex==="M"?h.maxM:h.maxF;
+const mid=h=>{const [a,b]=rng(h);return +((a+b)/2).toPrecision(3)};
+function typical(){H.forEach(h=>S.v[h.id]=mid(h))}
+const level=(h,v=S.v[h.id])=>{const [a,b]=rng(h);return v<a?"L":v>b?"H":"N"};
+const fmt=v=>v>=100?Math.round(v):v>=10?(+v.toFixed(1)):(+v.toFixed(2));
+const LBL={L:"LOW",N:"normal",H:"HIGH"};
+/* ---------- body model ---------- */
+function model(){
+ const v=S.v,F=S.sex==="F",R=id=>rng(H.find(h=>h.id===id));
+ const T=v.T,E=v.E2,tsh=v.TSH,t4=v.FT4,alt=v.ALT,ast=v.AST;
+ const andro=clamp((Math.log(T+5)-Math.log(25))/(Math.log(900)-Math.log(25)));       // 0 low .. 1 male-typical .. >1 high
+ const androHi=clamp((T-700)/900);
+ const estro=clamp(Math.log(E+3)/Math.log(300));
+ const thy=clamp((t4-0.8)/1.0,-1,2);               // -?..: normal ~0..1
+ const liverX=Math.max(alt/(S.sex==="M"?55:45),ast/40); // times upper limit
+ const balance=clamp((E/100)*(1-clamp(T/800)*0.75)+(F?0:0)); // breast tissue drive
+ const breast=clamp(balance*1.5+(F?0.1*clamp(E/150):0)-(androHi*0.15));
+ const muscle=clamp(0.12+0.78*andro+0.15*androHi-0.12*clamp((tsh-4)/10));
+ const hair=clamp(0.04+0.9*clamp((T-60)/700));
+ const face=clamp(0.02+0.95*clamp((T-120)/600));
+ const pitch=Math.round(clamp(232-112*clamp((T-20)/630),100,240));
+ const fatBase=(F?0.30:0.19)+0.10*(estro-0.55)-0.06*(andro-(F?0.2:0.8))+0.07*clamp((tsh-3)/8)-0.05*clamp(thy-1,0,1);
+ const fat=clamp(fatBase,0.08,0.5);
+ const hips=clamp(estro*0.85+0.2*clamp((fat-0.2)/0.2)-0.2*andro+0.1);
+ const hr=Math.round(clamp(72+30*(t4-1.3)/1.0-6*Math.min(tsh-2,6)/2,45,150));
+ const temp=36.9+0.25*(t4-1.3)-0.04*Math.min(tsh-2,6);
+ const jaundice=clamp((liverX-4)/8);
+ const liverTint=clamp((liverX-1)/6);
+ const acne=clamp(0.9*clamp((T-(F?70:900))/(F?100:600)));
+ return {andro,estro,breast,muscle,hair,face,pitch,fat,hips,hr,temp,jaundice,liverTint,liverX,acne,thy,F};
+}
+/* ---------- drawing ---------- */
+function mix(a,b,t){a=a.match(/\w\w/g).map(x=>parseInt(x,16));b=b.match(/\w\w/g).map(x=>parseInt(x,16));return"#"+a.map((x,i)=>Math.round(x+(b[i]-x)*t).toString(16).padStart(2,"0")).join("")}
+function draw(){
+ const m=model(),F=m.F,sk=mix("F1C7A3","F0D58A",m.jaundice),skd=mix("D9A57F","D8B863",m.jaundice);
+ const sw=34+m.muscle*26+(F?-2:4)-m.estro*3, wa=26+m.fat*34+m.muscle*3, hp=30+m.hips*26+m.fat*18;
+ const cx=120, sy=108, wy=222, hy=262;
+ const arm=7+m.muscle*9+m.fat*3, leg=11+m.fat*14+m.muscle*7+m.hips*5;
+ let s=`<defs><radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>`;
+ s+=`<ellipse cx="120" cy="440" rx="70" ry="6" fill="#000" opacity=".12"/>`;
+ // legs
+ s+=`<g stroke="${sk}" stroke-linecap="round" fill="none"><path d="M${cx-hp*0.42} ${hy} L${cx-hp*0.5} 415" stroke-width="${leg}"/><path d="M${cx+hp*0.42} ${hy} L${cx+hp*0.5} 415" stroke-width="${leg}"/></g>`;
+ s+=`<path d="M${cx-hp*0.5-9} 420 q9 10 18 0 z M${cx+hp*0.5-9} 420 q9 10 18 0 z" fill="${skd}" stroke="${skd}" stroke-width="6" stroke-linejoin="round"/>`;
+ // arms
+ const ax=sw+arm*0.4;
+ s+=`<g stroke="${sk}" stroke-linecap="round" fill="none"><path d="M${cx-ax} ${sy+8} Q${cx-ax-14} ${sy+60} ${cx-ax-8} ${wy+30}" stroke-width="${arm}"/><path d="M${cx+ax} ${sy+8} Q${cx+ax+14} ${sy+60} ${cx+ax+8} ${wy+30}" stroke-width="${arm}"/></g>`;
+ if(m.muscle>0.55) s+=`<g fill="${skd}" opacity="${(m.muscle-0.5)*0.9}"><ellipse cx="${cx-ax-8}" cy="${sy+34}" rx="${arm*0.35}" ry="${arm*0.7}"/><ellipse cx="${cx+ax+8}" cy="${sy+34}" rx="${arm*0.35}" ry="${arm*0.7}"/></g>`;
+ // torso
+ const torso=`M${cx-sw} ${sy} Q${cx} ${sy-10} ${cx+sw} ${sy} Q${cx+sw+2} ${sy+55} ${cx+wa} ${wy} Q${cx+hp+3} ${hy-18} ${cx+hp} ${hy+4} L${cx-hp} ${hy+4} Q${cx-hp-3} ${hy-18} ${cx-wa} ${wy} Q${cx-sw-2} ${sy+55} ${cx-sw} ${sy} Z`;
+ s+=`<path d="${torso}" fill="${sk}" stroke="${skd}" stroke-width="1.5"/>`;
+ // clothes (shorts) for modesty
+ s+=`<path d="M${cx-hp} ${hy-12} L${cx+hp} ${hy-12} L${cx+hp} ${hy+30} L${cx+3} ${hy+30} L${cx} ${hy+14} L${cx-3} ${hy+30} L${cx-hp} ${hy+30} Z" fill="#3E5BA9"/>`;
+ // belly / fat fold
+ if(m.fat>0.27) s+=`<ellipse cx="${cx}" cy="${wy-6}" rx="${wa*0.8}" ry="${14+ (m.fat-0.27)*60}" fill="${skd}" opacity=".25"/>`;
+ // muscle definition
+ if(m.muscle>0.45 && m.breast<0.35) s+=`<g stroke="${skd}" stroke-width="2" fill="none" opacity="${clamp((m.muscle-0.4)*1.4)}"><path d="M${cx} ${sy+8} L${cx} ${wy-10}"/><path d="M${cx-sw*0.7} ${sy+26} Q${cx-sw*0.3} ${sy+42} ${cx-3} ${sy+30}"/><path d="M${cx+sw*0.7} ${sy+26} Q${cx+sw*0.3} ${sy+42} ${cx+3} ${sy+30}"/><path d="M${cx-wa*0.6} ${wy-34} h${wa*1.2}"/><path d="M${cx-wa*0.6} ${wy-18} h${wa*1.2}"/></g>`;
+ // breasts (soft shape under the skin, simple)
+ const br=3+m.breast*17;
+ if(m.breast>0.12) s+=`<g fill="${sk}" stroke="${skd}" stroke-width="1.4"><ellipse cx="${cx-sw*0.42}" cy="${sy+30+br*0.2}" rx="${br}" ry="${br*0.9}"/><ellipse cx="${cx+sw*0.42}" cy="${sy+30+br*0.2}" rx="${br}" ry="${br*0.9}"/></g>`;
+ // chest/body hair
+ const hn=Math.round(m.hair*34);
+ let hr="";for(let i=0;i<hn;i++){const a=(i*137.5)%360,r=((i*53)%100)/100;const x=cx+(Math.cos(a)*r*sw*0.6),y=sy+24+Math.abs(Math.sin(a))*r*(wy-sy-40)*0.8;hr+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} l2 3"/>`}
+ s+=`<g stroke="#4B3424" stroke-width="1.2" opacity=".75" fill="none">${hr}</g>`;
+ // leg hair
+ const lh=Math.round(m.hair*16);let lg="";for(let i=0;i<lh;i++){const y=292+((i*37)%110);const side=i%2?1:-1;lg+=`<path d="M${cx+side*hp*0.46-2+(i%3)} ${y} l3 3"/>`}
+ s+=`<g stroke="#4B3424" stroke-width="1.2" opacity=".7" fill="none">${lg}</g>`;
+ // inside view
+ if(S.inside){
+  const lv=mix("A8503F","D8B84A",m.liverTint*0.9),lvd=mix("A8503F","6A3A25",clamp(m.liverX/12)*0.7);
+  const ls=1+clamp((m.liverX-1)/8)*0.35;
+  s+=`<g opacity=".93"><path d="M${cx-sw+4} ${sy+4} Q${cx} ${sy-6} ${cx+sw-4} ${sy+4} L${cx+wa} ${wy-4} L${cx-wa} ${wy-4} Z" fill="#fff" opacity=".35"/>`;
+  s+=`<g transform="translate(${cx-14} ${sy+62}) scale(${ls})"><path d="M-34 0 Q-6 -16 28 -2 Q38 4 26 18 Q4 30 -24 20 Q-40 12 -34 0Z" fill="${m.liverX>3?lvd:lv}" stroke="#6A2F20" stroke-width="1.5"/><text x="-8" y="10" font-size="10" fill="#fff" font-weight="800">liver</text></g>`;
+  const bt=60/m.hr*1; const hs=1+0.06;
+  s+=`<g transform="translate(${cx+14} ${sy+40})"><g><animateTransform attributeName="transform" type="scale" values="1;${hs};1" dur="${(60/m.hr).toFixed(2)}s" repeatCount="indefinite" additive="sum"/><path d="M0 14 C-18 0 -10 -14 0 -6 C10 -14 18 0 0 14Z" fill="#C73648"/></g></g>`;
+  // stomach + intestine hint
+  s+=`<path d="M${cx-wa*0.6} ${wy-30} q${wa*0.6} 24 ${wa*1.2} 0" stroke="#D88" fill="none" stroke-width="5" stroke-linecap="round" opacity=".5"/></g>`;
+ }
+ // neck + thyroid
+ s+=`<rect x="${cx-9}" y="${sy-30}" width="18" height="${34}" fill="${sk}"/>`;
+ const goit=clamp((S.v.TSH-4)/8), tg=t4col();
+ function t4col(){const t=S.v.FT4;return t>1.8?"#E8452C":t<0.8?"#5B8BD6":"#E98B96"}
+ s+=`<g transform="translate(${cx} ${sy-12}) scale(${1+goit*0.9})"><path d="M0 0 C-10 -6 -14 4 -6 8 L0 4 L6 8 C14 4 10 -6 0 0Z" fill="${tg}" opacity="${S.inside?1:0.0}"/></g>`;
+ if(goit>0.3 && !S.inside) s+=`<ellipse cx="${cx}" cy="${sy-8}" rx="${12+goit*8}" ry="${6+goit*5}" fill="${skd}" opacity=".45"/>`;
+ // head
+ const hy0=52, fw=24+ (m.fat-0.2)*14+(F?-1:1.5);
+ s+=`<ellipse cx="${cx}" cy="${hy0}" rx="${fw}" ry="29" fill="${sk}" stroke="${skd}" stroke-width="1.4"/>`;
+ // hair on head
+ const long=F?1:0; s+=`<path d="M${cx-fw-2} ${hy0-6} Q${cx-fw} ${hy0-38} ${cx} ${hy0-36} Q${cx+fw} ${hy0-38} ${cx+fw+2} ${hy0-6} Q${cx+fw-4} ${hy0-22} ${cx} ${hy0-22} Q${cx-fw+4} ${hy0-22} ${cx-fw-2} ${hy0-6}Z" fill="#4B3424"/>`;
+ if(long) s+=`<path d="M${cx-fw-2} ${hy0-6} q-4 40 4 54 M${cx+fw+2} ${hy0-6} q4 40 -4 54" stroke="#4B3424" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+ // beard/moustache
+ if(m.face>0.12) s+=`<path d="M${cx-fw+3} ${hy0+8} Q${cx} ${hy0+8+8+m.face*26} ${cx+fw-3} ${hy0+8} Q${cx+fw-6} ${hy0+20} ${cx} ${hy0+16} Q${cx-fw+6} ${hy0+20} ${cx-fw+3} ${hy0+8}Z" fill="#4B3424" opacity="${clamp(m.face*1.1)}"/>`;
+ // eyes
+ const sc=mix("FFFFFF","F3D44A",m.jaundice);
+ s+=`<ellipse cx="${cx-9}" cy="${hy0-3}" rx="4.6" ry="3.6" fill="${sc}" stroke="#555" stroke-width=".6"/><ellipse cx="${cx+9}" cy="${hy0-3}" rx="4.6" ry="3.6" fill="${sc}" stroke="#555" stroke-width=".6"/><circle cx="${cx-9}" cy="${hy0-3}" r="1.9" fill="#3A2A1E"/><circle cx="${cx+9}" cy="${hy0-3}" r="1.9" fill="#3A2A1E"/>`;
+ s+=`<path d="M${cx-8} ${hy0+14} Q${cx} ${hy0+19} ${cx+8} ${hy0+14}" stroke="#A04A3A" stroke-width="2" fill="none" stroke-linecap="round"${m.face>0.5?' opacity=".0"':''}/>`;
+ if(m.face>0.5) s+=`<path d="M${cx-6} ${hy0+16} h12" stroke="#A04A3A" stroke-width="2" stroke-linecap="round"/>`;
+ // acne
+ const an=Math.round(m.acne*8);for(let i=0;i<an;i++){s+=`<circle cx="${cx-fw*0.7+(i*7)%(fw*1.4)}" cy="${hy0+2+(i*5)%14}" r="1.5" fill="#D9573F"/>`}
+ s+=`<text x="120" y="446" text-anchor="middle" font-size="9" fill="currentColor" opacity=".45">simplified diagram</text>`;
+ $("#fig").innerHTML=s;
+ // stats
+ const mc=Math.round(22+m.muscle*26);
+ $("#stats").innerHTML=[["🗣️ Voice pitch",m.pitch+" Hz"],["💪 Muscle",["very low","low","medium","strong","very strong"][Math.min(4,Math.floor(m.muscle*5))]],["🧈 Body fat",Math.round(m.fat*100)+" %"],["💓 Heart rate",m.hr+" beats/min"],["🌡️ Temperature",m.temp.toFixed(1)+" °C"],["👁️ Skin & eyes",m.jaundice>0.25?"yellowish":"normal colour"]].map(a=>`<div class="stat">${a[0]}<b>${a[1]}</b></div>`).join("");
+}
+/* ---------- voice ---------- */
+let ac;function speak(){const m=model();ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter();o.type="sawtooth";o.frequency.value=m.pitch;f1.type="bandpass";f1.frequency.value=700;f1.Q.value=4;f2.type="bandpass";f2.frequency.value=1200;f2.Q.value=5;const sum=ac.createGain();o.connect(f1);o.connect(f2);f1.connect(sum);f2.connect(sum);sum.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.9,ac.currentTime+.05);g.gain.linearRampToValueAtTime(0,ac.currentTime+1.2);
+ const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=5;lg.gain.value=3;lfo.connect(lg);lg.connect(o.frequency);lfo.start();o.start();o.stop(ac.currentTime+1.3);lfo.stop(ac.currentTime+1.3)}
+/* ---------- conditions ---------- */
+function analyse(){
+ const v=S.v,F=S.sex==="F",L=id=>level(H.find(h=>h.id===id)),out=[],ph=S.ph;
+ const add=(id,name,emoji,fit,why,body,side,next,tx)=>out.push({id,name,emoji,fit,why,body,side,next,tx});
+ const T=L("T"),E=L("E2"),P=L("P"),LH=L("LH"),FS=L("FSH"),TS=L("TSH"),F4=L("FT4"),AL=L("ALT"),AS=L("AST");
+ const altX=v.ALT/rng(H.find(h=>h.id==="ALT"))[1], astX=v.AST/40, liverX=Math.max(altX,astX);
+ // anabolic pattern
+ if((!F&&v.T>1200&&LH==="L")||(F&&v.T>150&&LH==="L")){
+  add("ana","Pattern like anabolic-steroid misuse","💉","strong",[`Testosterone is far above the range (${fmt(v.T)} ${F?"vs 8–60":"vs 240–950"} ng/dL)`,"LH is LOW: the brain has switched off the body's own hormone factory"],
+   ["Big muscles, oily skin and acne","Deeper voice and more hair (in women this can be permanent)","Breast tissue can grow (extra testosterone is turned into estrogen)"],
+   ["Natural hormone production and fertility shrink","Higher blood pressure and cholesterol, strain on the heart","Liver strain, especially from tablets","Mood swings and anger"],
+   ["Stopping safely needs a doctor: a sudden stop can cause a hormone crash","Blood tests for liver, cholesterol and red blood cells"],["Not a treatment. These drugs are risky without a medical reason."]);
+ } else if(F&&v.T>150){
+  add("vir","Very high testosterone in a woman","⚠️","strong",[`Testosterone ${fmt(v.T)} ng/dL is far above the female range`],["Strong hair growth, deeper voice, scalp hair thinning, muscle gain, periods stop"],["Often needs imaging of the ovaries and adrenal glands"],["Doctors check for a hormone-making tumour or an adrenal gland condition (CAH)"],["Treatment depends on the cause."]);
+ } else if(F&&ph!=="pst"&&T==="H"){
+  const strong=LH==="H"||v.LH/Math.max(v.FSH,0.1)>2;
+  add("pcos","Pattern like PCOS (polycystic ovary syndrome)","🥚",strong?"strong":"possible",["Testosterone is above the female range",strong?"LH is high compared with FSH, which is a typical PCOS clue":"LH and FSH look normal, so other causes are possible too"],
+   ["Extra hair on face and body, acne","Irregular or missing periods","Weight gain around the middle, thinning scalp hair"],
+   ["Linked to insulin resistance and type 2 diabetes later","Can make pregnancy harder"],["Doctors also do an ultrasound, check blood sugar and rule out other causes"],
+   ["Common treatments: the contraceptive pill (side effects: nausea, sore breasts, small clot risk), metformin (upset stomach), healthy-weight and exercise plans."]);
+ }
+ if(!F&&T==="L"){
+  const prim=LH==="H"||FS==="H";
+  add(prim?"hypo1":"hypo2","Low testosterone (hypogonadism)"+(prim?" — testes not answering":" — brain signal too weak"),"📉",(LH!=="N"||FS!=="N")?"strong":"possible",
+   [`Testosterone ${fmt(v.T)} ng/dL is below 240`,prim?"LH/FSH are HIGH: the brain is shouting but the testes can't answer (primary)":LH==="L"?"LH is LOW: the brain signal is weak (secondary)":"LH/FSH are not raised, so the brain signal is the likely problem (secondary)"],
+   ["Less muscle, more fat, less body hair","Tiredness, low mood, low drive","Voice and height are not changed in an adult, but bones can thin over time"],
+   ["Replacement testosterone can cause acne, swelling, thicker blood (extra red cells), lower sperm count and sore breasts"],
+   ["Repeat the blood test in the morning (testosterone is highest then)","Check LH, FSH, prolactin, thyroid, iron"],[]);
+ }
+ if(!F&&(E==="H"||(v.E2/Math.max(v.T,1)>0.12&&v.T<600))){
+  add("gyn","Extra breast tissue in a man (gynecomastia)","🫧",E==="H"?"strong":"possible",[E==="H"?`Estradiol ${fmt(v.E2)} pg/mL is above the male range`:"Estrogen is high compared with testosterone",liverX>1?"The liver is stressed — a sick liver cannot clear estrogen well":"Balance of estrogen to testosterone matters more than either alone"],
+   ["Breast tissue grows, softer skin, less hair","Fat settles on hips"],["Medicines, weight gain and liver or thyroid problems can all cause it"],["Check liver, thyroid, testosterone and the medicines list"],[]);
+ }
+ if(F&&ph!=="pst"&&E==="L"){
+  const hyp=LH==="L"&&FS==="L";
+  add(hyp?"hth":"poi",hyp?"Low estrogen with low brain signals (hypothalamic)":"Low estrogen with high FSH (ovaries not answering)","📉","possible",
+   [`Estradiol ${fmt(v.E2)} pg/mL is below the range for this phase`,hyp?"LH and FSH are low: the brain is quiet (stress, very low weight, heavy exercise)":FS==="H"?"FSH is high: the brain is calling, the ovaries are not answering":"Check the phase of the cycle"],
+   ["Periods become light or stop","Smaller breasts, dry skin","Hot flushes (when FSH is high)","Thinner bones over time"],["Treatment with estrogen can cause sore breasts, nausea and a small clot risk"],["Pregnancy test, thyroid, prolactin, bone density"],[]);
+ }
+ if(F&&ph==="pst"&&(E==="N"||E==="L")&&FS==="H"){
+  add("men","Menopause — the ovaries have finished their monthly work","🌙","strong",["Estradiol is low and FSH is high — this is the classic menopause pattern"],
+   ["Hot flushes, sleep trouble, mood changes","Dry skin, vaginal dryness","Bones thin faster; body fat moves to the middle"],["Hormone therapy helps symptoms but can bring breast tenderness, nausea and small clot and cancer risks, so doctors weigh the pros and cons"],["Bone density check, heart health"],[]);
+ }
+ if(F&&ph==="pst"&&E==="H"){add("pe","Estrogen too high after menopause","⚠️","possible",["Estradiol is higher than expected after menopause"],["Possible bleeding, breast tenderness"],["Needs a doctor to look for the cause (medicines, fat tissue, rarely a tumour)"],[],[]);}
+ if(F&&ph==="lut"&&v.P<5){add("anov","Ovulation may not have happened","🥚","possible",[`Progesterone ${fmt(v.P)} ng/mL is low for the late cycle`],["Irregular or heavy periods"],["Often linked to PCOS, thyroid problems, stress or breastfeeding"],["Repeat the test, check thyroid and prolactin"],[]);}
+ // thyroid
+ if(TS==="H"&&F4==="L") add("hyp","Underactive thyroid (hypothyroidism)","🐢","strong",["TSH is HIGH and Free T4 is LOW: the brain pushes, the thyroid is too slow"],["Slow heart, feeling cold, tired, dry skin, hair thinning","Weight gain, constipation, neck swelling (goitre)","Voice becomes a little deeper and hoarse"],["Levothyroxine tablets are the treatment; too much causes a racing heart, shaking and sleep trouble"],["Thyroid antibodies (Hashimoto's disease), cholesterol"],[]);
+ else if(TS==="H") add("hyps","Mild underactive thyroid (subclinical)","🐢","possible",["TSH is high but Free T4 is still normal: the thyroid is starting to struggle"],["Often no symptoms, or mild tiredness"],["Doctors usually repeat the test in 6–8 weeks before treating"],["Thyroid antibodies"],[]);
+ if(TS==="L"&&F4==="H") add("hyper","Overactive thyroid (hyperthyroidism)","🐇","strong",["TSH is LOW and Free T4 is HIGH: the thyroid is racing"],["Fast heart, sweating, shaking hands, weight loss, anxiety","Warm skin, trouble sleeping, bulging eyes in Graves' disease"],["Treatments (tablets, radioactive iodine, surgery) can leave the thyroid too slow afterwards, so doctors check regularly"],["Thyroid antibodies and a scan"],[]);
+ else if(TS==="L"&&F4==="N") add("hypers","Mild overactive thyroid (subclinical)","🐇","possible",["TSH is low but Free T4 is normal"],["Often no symptoms, sometimes a fast heartbeat"],["Can be caused by too much thyroid medicine"],["Repeat the test; check T3"],[]);
+ if(TS==="L"&&F4==="L") add("pit","Brain (pituitary) signal low","🧠","possible",["Both TSH and Free T4 are low — the thyroid is not getting its message"],["Tiredness, cold feelings"],["Needs a doctor to check the pituitary gland"],["Other pituitary hormones, MRI scan"],[]);
+ // liver
+ if(liverX>1){
+  const sev=liverX>5?"strong":"possible",ratio=v.AST/Math.max(v.ALT,1);
+  const pat=ratio>2?"AST is more than double ALT — a pattern often seen with alcohol damage":v.ALT>v.AST?"ALT is higher than AST — a pattern often seen with fatty liver and hepatitis":"AST and ALT are similar";
+  add("liv",liverX>5?"Strong liver injury":liverX>2?"Moderate liver stress":"Mildly raised liver enzymes","🟤",sev,[`ALT/AST are ${liverX.toFixed(1)}× the upper limit`,pat],
+   liverX>4?["Yellow skin and eyes (jaundice) can appear","Dark urine, pale stools, itching, belly pain, tiredness"]:["Often no symptoms at all"],
+   ["Common causes: fatty liver, viral hepatitis, alcohol, some medicines (including painkillers in overdose), muscle injury (raises AST)","A stressed liver clears estrogen badly, so breast tissue in men and spider-like skin spots can follow"],
+   ["Repeat tests, bilirubin, hepatitis tests, ultrasound","Review medicines and alcohol"],["Treatment is for the cause: weight loss and exercise for fatty liver, stopping the harmful drug or alcohol."]);
+ }
+ const allN=[T,E,P,LH,FS,TS,F4,AL,AS].every(x=>x==="N");
+ if(allN) add("ok","Everything is inside the typical range","✅","strong",["All values fall in the normal range for this body","Normal does not mean identical: real people sit at different spots inside the range"],["Body matches the typical picture"],[],["Keep sleeping, moving, eating well"],[]);
+ return out;
+}
+/* ---------- cases ---------- */
+const CASES=[
+ {t:"Healthy man",s:"A 30-year-old man, no complaints.",sex:"M",ph:"fol",set:{}},
+ {t:"Healthy woman",s:"A 28-year-old woman, regular periods.",sex:"F",ph:"fol",set:{}},
+ {t:"Ahmed, always tired",s:"Ahmed is 45. He feels tired, has lost muscle and gained fat, and his drive is low.",sex:"M",ph:"fol",set:{T:130,LH:3.2,FSH:3.0}},
+ {t:"Sara, extra hair and acne",s:"Sara is 24. Her periods are rare, she has acne and dark hair on her chin.",sex:"F",ph:"fol",set:{T:95,LH:22,FSH:5,P:0.2}},
+ {t:"Lina, hot flushes",s:"Lina is 53. Her periods stopped a year ago, she wakes up hot at night.",sex:"F",ph:"pst",set:{E2:8,FSH:78,LH:35}},
+ {t:"Omar, cold and slow",s:"Omar is 38. He feels cold all the time, gained weight and has dry skin.",sex:"M",ph:"fol",set:{TSH:9.5,FT4:0.5}},
+ {t:"Maya, racing heart",s:"Maya is 31. Her heart races, her hands shake and she lost weight without trying.",sex:"F",ph:"fol",set:{TSH:0.02,FT4:3.1}},
+ {t:"Khaled, yellow eyes",s:"Khaled is 50. His eyes look yellow and his belly is sore. His doctor asks about alcohol and medicines.",sex:"M",ph:"fol",set:{ALT:260,AST:620,E2:62}},
+ {t:"Faris, fatty liver",s:"Faris is 40, overweight, no symptoms. A routine blood test shows a surprise.",sex:"M",ph:"fol",set:{ALT:118,AST:66,T:280}},
+ {t:"Gym supplement misuse",s:"Adam is 22 and trains hard. Friends say he takes 'gym boosters'. He has acne and sore, swollen breasts.",sex:"M",ph:"fol",set:{T:1450,LH:0.4,FSH:0.5,E2:95,ALT:92,AST:70}}
+];
+/* ---------- UI ---------- */
+function setSex(x,keep){S.sex=x;if(x==="F"&&!S.ph)S.ph="fol";$("#sM").setAttribute("aria-pressed",x==="M");$("#sF").setAttribute("aria-pressed",x==="F");
+ $("#phases").hidden=x!=="F";
+ if(!keep)typical();render()}
+function phases(){$("#phases").innerHTML=PH.map(p=>`<button data-p="${p[0]}" aria-pressed="${S.ph===p[0]}">${p[1]}</button>`).join("")}
+function render(){phases();draw();pane()}
+function sliderVal(h,pos){const m=smax(h);return h.pow===2?m*Math.pow(pos/1000,2):m*pos/1000}
+function slidePos(h,v){const m=smax(h);return Math.round(1000*(h.pow===2?Math.sqrt(clamp(v/m)):clamp(v/m)))}
+function pane(){
+ const el=$("#pane");
+ if(S.tab==="sl"){
+  el.innerHTML=H.map(h=>{const [a,b]=rng(h),m=smax(h),pa=slidePos(h,a)/10,pb=slidePos(h,b)/10,l=level(h);
+   return `<div class="sl" data-h="${h.id}"><div class="h"><span class="nm">${h.name}<small>${h.short||""}</small></span><span><span class="val" data-v>${fmt(S.v[h.id])} ${h.unit}</span><span class="flag ${l}" data-f>${LBL[l]}</span></span></div>
+   <div class="rng">Typical for ${S.sex==="M"?"men":"women"}${S.sex==="F"?" ("+PH.find(p=>p[0]===S.ph)[1].toLowerCase()+")":""}: <b>${a} – ${b} ${h.unit}</b></div>
+   <div class="trk"><div class="base"></div><div class="band" style="left:${pa}%;width:${Math.max(pb-pa,1.2)}%"></div><input type="range" min="0" max="1000" value="${slidePos(h,S.v[h.id])}" aria-label="${h.name}"></div>
+   <p class="what">${h.what}</p></div>`}).join("");
+  el.querySelectorAll(".sl").forEach(d=>{const h=H.find(x=>x.id===d.dataset.h);d.querySelector("input").oninput=e=>{let v=sliderVal(h,+e.target.value);v=v>=100?Math.round(v):v>=10?+v.toFixed(1):+v.toFixed(2);S.v[h.id]=v;const l=level(h);d.querySelector("[data-v]").textContent=fmt(v)+" "+h.unit;const f=d.querySelector("[data-f]");f.className="flag "+l;f.textContent=LBL[l];S.case=S.case;draw()}});
+ } else if(S.tab==="lab"){
+  el.innerHTML=`<p class="src" style="margin-top:0">Lab report for the ${S.sex==="M"?"man":"woman"} on screen. The green zone is the typical range; the black mark is this result.</p><table><thead><tr><th>Test</th><th>Result</th><th></th><th>Typical</th><th>Flag</th></tr></thead><tbody>${H.map(h=>{const [a,b]=rng(h),m=smax(h),l=level(h),pa=slidePos(h,a)/10,pb=slidePos(h,b)/10,pv=slidePos(h,S.v[h.id])/10;
+   return `<tr><td><b>${h.name}</b></td><td>${fmt(S.v[h.id])} <small>${h.unit}</small></td><td><div class="pos"><i style="left:${pa}%;width:${Math.max(pb-pa,1.5)}%"></i><u style="left:calc(${pv}% - 2px)"></u></div></td><td>${a}–${b}</td><td><span class="flag ${l}">${LBL[l]}</span></td></tr>`}).join("")}</tbody></table>
+   <p class="src">Tip: a single result outside the range is a question, not an answer. Doctors look at patterns, for example high TSH <i>together with</i> low Free T4.</p>`;
+ } else if(S.tab==="an"){
+  const r=analyse();
+  el.innerHTML=(S.case!=null?`<div class="story"><b>${CASES[S.case].t}</b><br>${CASES[S.case].s}</div>`:"")+`<p class="src" style="margin-top:0">Patterns that fit these numbers. This is how a student practises reading a report, not a diagnosis.</p>`+r.map(c=>`<div class="cond ${c.id==="ok"?"good":""}"><h3>${c.emoji} ${c.name} <span class="fit">${c.fit==="strong"?"good fit":"possible fit"}</span></h3>
+   <h4>Why the numbers point here</h4><ul>${c.why.map(x=>`<li>${x}</li>`).join("")}</ul>
+   <h4>What happens in the body</h4><ul>${c.body.map(x=>`<li>${x}</li>`).join("")}</ul>
+   ${c.side.length?`<h4>Side effects & risks</h4><ul>${c.side.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
+   ${c.next.length?`<h4>What a doctor would check next</h4><ul>${c.next.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
+   ${c.tx.length?`<h4>Treatment idea</h4><ul>${c.tx.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>`).join("")||`<p>Move a slider outside the green zone to see which patterns fit.</p>`;
+ } else {
+  el.innerHTML=`<p class="src" style="margin-top:0">Pick a case. The sliders jump to that person's lab results. Read the story, look at the Lab report, guess, then open Analysis.</p><div class="cases">${CASES.map((c,i)=>`<button class="case" data-c="${i}"><b>${c.t}</b><span>${c.s}</span></button>`).join("")}</div>`;
+  el.querySelectorAll(".case").forEach(b=>b.onclick=()=>{const c=CASES[+b.dataset.c];S.case=+b.dataset.c;S.sex=c.sex;S.ph=c.ph;typical();Object.assign(S.v,c.set);$("#sM").setAttribute("aria-pressed",c.sex==="M");$("#sF").setAttribute("aria-pressed",c.sex==="F");$("#phases").hidden=c.sex!=="F";S.tab="lab";tabs();render();window.scrollTo({top:0,behavior:"smooth"})});
+ }
+}
+function tabs(){document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===S.tab))}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;tabs();pane()});
+$("#sM").onclick=()=>{S.case=null;setSex("M")};$("#sF").onclick=()=>{S.case=null;setSex("F")};
+$("#phases").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.ph=b.dataset.p;typical();render()};
+$("#reset").onclick=()=>{S.case=null;typical();render()};
+$("#inside").onclick=e=>{S.inside=!S.inside;e.currentTarget.setAttribute("aria-pressed",S.inside);e.currentTarget.classList.toggle("on",S.inside);draw()};
+$("#speak").onclick=speak;
+const q=new URLSearchParams(location.search);if(q.get("sex")==="F")S.sex="F";
+typical();$("#sM").setAttribute("aria-pressed",S.sex==="M");$("#sF").setAttribute("aria-pressed",S.sex==="F");$("#phases").hidden=S.sex!=="F";render();
+</script></body></html>
