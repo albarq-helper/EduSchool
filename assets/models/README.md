@@ -11,3 +11,7 @@ What was done: male macro target (young adult) applied to the base mesh; four mo
 high-poly eyes fitted with the MakeHuman proxy data. Not included: hair, eyebrows, skin textures, teeth, organs, breast targets.
 
 Viewer code uses three.js (MIT), in `js/vendor/three`.
+
+## v2 (professional-visual pass)
+Same CC0 MakeHuman base mesh and targets. Added: relaxed standing pose (arms lowered ~17 degrees, baked into base and all morph targets), four compound morph targets (muscle_min, muscle_max, weight_min, weight_max: macro + regional chest, back, arm, thigh, calf, fat targets), procedurally painted skin albedo and fine normal map, painted lips and eyebrows, a short scalp-hair shell, beard and body-hair overlay layers (opacity driven by androgen level), a fabric texture for the shorts. No third-party textures are used.
+Not included: male-breast shape keys, female model, modelled hair strands, skin-condition textures, internal organs.
