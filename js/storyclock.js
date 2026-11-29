@@ -186,6 +186,29 @@
 .ck-ed input[type=time]{font:700 .8rem var(--f-body,system-ui);border:1.5px solid #e0e7ff;border-radius:8px;padding:2px 5px}
 .ck-ed .res{font:800 .85rem var(--f-display,system-ui);color:#4338ca}.ck-ed .why{flex-basis:100%;color:#0f766e;font-size:.74rem}
 .ck-ed .clr{border:0;background:none;color:#94a3b8;cursor:pointer;font-weight:800}
+.ck2{display:grid;gap:14px;padding:18px 20px;font:500 .9rem var(--f-body,system-ui);color:#1e1b4b}
+.ck-top{display:flex;align-items:center;justify-content:space-between}.ck-top h3{margin:0;font:800 1.2rem var(--f-display,system-ui)}.ck-x2{border:0;background:none;font-size:1.1rem;cursor:pointer;color:#64748b}
+.ck-tl2{position:relative;height:34px;margin:0 6px}.ck-tl2 .ln{position:absolute;left:0;right:0;top:15px;height:3px;border-radius:3px;background:linear-gradient(90deg,#c7d2fe,#e0e7ff 50%,#bbf7d0)}
+.ck-tl2 .now{position:absolute;top:6px;width:2px;height:22px;background:#f59e0b}.ck-tl2 .dot{position:absolute;top:4px;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;border:2px solid #4338ca;background:#fff;color:#4338ca;font:800 .7rem var(--f-body,system-ui);cursor:pointer;padding:0}
+.ck-tl2 .dot.on{background:#4338ca;color:#fff}.ck-tl2 .dot.v{border-style:dashed}.ck-tl2 .e{position:absolute;top:22px;font:800 .58rem var(--f-body,system-ui);color:#94a3b8;text-transform:uppercase}.ck-tl2 .e.l{left:0}.ck-tl2 .e.r{right:0}
+.ck-pills,.ck-chips,.ck-seg{display:flex;flex-wrap:wrap;gap:6px}
+.ck-pills button,.ck-chips button{border:1.5px solid #e0e7ff;background:#fff;border-radius:999px;padding:6px 12px;font:700 .82rem var(--f-body,system-ui);color:#3730a3;cursor:pointer}
+.ck-chips button{padding:3px 10px;font-size:.74rem}
+.ck-pills button[aria-pressed=true],.ck-chips button[aria-pressed=true]{background:#4338ca;border-color:#4338ca;color:#fff}
+.ck-seg{display:inline-flex;border:1.5px solid #e0e7ff;border-radius:12px;overflow:hidden;gap:0}.ck-seg button{border:0;background:#fff;padding:6px 10px;font:700 .78rem var(--f-body,system-ui);color:#3730a3;cursor:pointer}.ck-seg button+button{border-left:1.5px solid #e0e7ff}.ck-seg button[aria-pressed=true]{background:#4338ca;color:#fff}
+.ck-main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start}@media (max-width:640px){.ck-main{grid-template-columns:1fr}}
+.ck-side{display:grid;gap:14px;align-content:start}.ck-lab{font:800 .7rem var(--f-body,system-ui);text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin-bottom:6px}
+.ck-hr{display:flex;align-items:center;gap:6px;margin-bottom:6px}.ck2 .tp{width:7.5em;font:700 .88rem var(--f-body,system-ui);border:1.5px solid #e0e7ff;border-radius:10px;padding:6px 9px;color:#1e1b4b;background:#fff;cursor:pointer}.ck2 .tp.wide{width:12.5em}.ck2 .ar{color:#94a3b8;font-weight:800}
+.ck-prev{border-radius:14px;background:#eef2ff;padding:10px 12px;display:grid;gap:3px}.ck-prev b{font:800 1.02rem var(--f-display,system-ui)}
+.ck-more summary{cursor:pointer;font:800 .85rem var(--f-body,system-ui);color:#3730a3}.ck-ws{display:grid;gap:8px;margin-top:10px}
+.ck-w{display:grid;grid-template-columns:90px auto auto auto 24px minmax(0,1fr);gap:6px;align-items:center}.ck-w>b{font:800 .88rem var(--f-display,system-ui);overflow:hidden;text-overflow:ellipsis}
+.ck-w .res{font:800 .85rem var(--f-display,system-ui);color:#4338ca}.ck-w .why{grid-column:2 / -1;color:#0f766e;font:600 .74rem var(--f-body,system-ui)}.ck-w .clr{border:0;background:none;color:#94a3b8;cursor:pointer;font-weight:800}
+@media (max-width:640px){.ck-w{grid-template-columns:1fr auto auto auto}.ck-w .res,.ck-w .why{grid-column:1 / -1}}
+.ck-ft2{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1.5px solid #f1f5f9;padding-top:12px}
+.ck-calbox .flatpickr-calendar{box-shadow:none;border:1.5px solid #e0e7ff;border-radius:14px}
+.flatpickr-day.ck-today{border-color:#f59e0b}.flatpickr-day.ck-has::after{content:"";position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#7c3aed}
+.flatpickr-day.selected,.flatpickr-day.selected:hover{background:#4338ca;border-color:#4338ca}
+.flatpickr-calendar{z-index:100000}.ck2 .flatpickr-calendar.noCalendar{width:220px!important}.ck2 .flatpickr-calendar.noCalendar .flatpickr-time{border-radius:10px}.ck2 .flatpickr-wrapper{display:inline-block}
 .ck-x{position:absolute;right:14px;top:12px;border:0;background:none;font-size:1.1rem;cursor:pointer;color:#64748b}`;
   const addCss = () => { if (window.Tense && Tense.css) Tense.css(); if (!document.getElementById("clock-css")) { const s = document.createElement("style"); s.id = "clock-css"; s.textContent = css; document.head.appendChild(s); } };
 
@@ -198,109 +221,83 @@
     return ` <button type="button" class="clk on" data-clk="${n}" title="When this scene happens">📅 ${esc(t.d ? short(t.d) : VAGUE[t.v][0])} · ${ico} ${Z === "now" ? "now" : Z}${said ? ` · 🗣️ “${esc(said)}, …”` : ""}</button>`;
   }
 
-  // ---- the calendar window ----
-  let S = null;   // { st, n, view: "YYYY-MM", onChange, verb }
+  // ---- the window: a ready-made date & time picker (flatpickr), a few clear choices, and an optional list of word times ----
+  let S = null;   // { st, n, view: "YYYY-MM", onChange, verb, words: open? }
+  const FP = [];  // live pickers, removed before each redraw
   function open(st, n, o) {
     addCss(); o = o || {};
     let dlg = document.getElementById("clkDlg");
     if (!dlg) { dlg = document.createElement("dialog"); dlg.id = "clkDlg"; document.body.appendChild(dlg); dlg.addEventListener("click", click); dlg.addEventListener("change", change); }
-    const t = timeOf(st, n), base = t && t.d ? t.d : today(st);
-    S = { st, n, view: base.slice(0, 7), onChange: o.onChange || (() => {}), verb: o.verb || (() => null) };
+    const t = timeOf(st, n);
+    S = { st, n, view: (t && t.d ? t.d : today(st)).slice(0, 7), onChange: o.onChange || (() => {}), verb: o.verb || (() => null), words: S && S.words };
     draw(); if (!dlg.open) dlg.showModal();
   }
   function timeline() {
-    const st = S.st, T = today(st), N = count(st), P = phrases(st), ds = [T];
-    for (let n = 1; n <= N; n++) { const t = timeOf(st, n); if (t && t.d) ds.push(t.d); }
+    const st = S.st, T = today(st), N = count(st), ds = [T], tl = [];
+    for (let n = 1; n <= N; n++) { const t = timeOf(st, n); if (t) tl.push([n, t]); if (t && t.d) ds.push(t.d); }
+    if (tl.length < 2) return "";
     const far = Math.max(365, ...ds.map(d => Math.abs(days(T, d)))), L = Math.log(1 + far);
-    const X = d => { const n = days(T, d); return 50 + Math.sign(n) * 42 * Math.log(1 + Math.abs(n)) / L; }, nowX = 50;
-    const vx = { long: 5, past: 30, now: 50, future: 70 };
-    const dots = [];
-    for (let n = 1; n <= N; n++) { const t = timeOf(st, n); if (!t) continue;
-      const x = t.d ? X(t.d) : vx[t.v]; dots.push(`<button type="button" class="dot${n === S.n ? " on" : ""}${t.v ? " v" : ""}" style="left:${x}%" data-ckn="${n}" title="Scene ${n}: ${esc(t.d ? nice(t.d) : VAGUE[t.v][0])}">${n}</button>`); }
-    return `<div class="ck-tl" aria-label="Your story on a time line"><div class="ln"></div><div class="now" style="left:${nowX}%"></div><span class="nowl" style="left:${nowX}%">NOW · ${esc(short(T))}</span>${dots.join("")}
-      <span class="ends" style="left:0">⏮ PAST</span><span class="ends" style="right:0">FUTURE ⏭</span></div>
-      ${dots.length ? "" : `<p class="mut" style="text-align:center;margin:0">Give a scene a time and it appears on the line.</p>`}`;
+    const X = d => { const k = days(T, d); return 50 + Math.sign(k) * 44 * Math.log(1 + Math.abs(k)) / L; }, vx = { long: 4, past: 30, now: 50, future: 70 };
+    return `<div class="ck-tl2"><span class="ln"></span><span class="now" style="left:50%" title="The story's now"></span>${tl.map(([n, t]) => `<button type="button" class="dot${n === S.n ? " on" : ""}${t.v ? " v" : ""}" style="left:${t.d ? X(t.d) : vx[t.v]}%" data-ckn="${n}" title="Scene ${n}: ${esc(t.d ? nice(t.d) : VAGUE[t.v][0])}">${n}</button>`).join("")}<span class="e l">past</span><span class="e r">future</span></div>`;
   }
-  // the scene's hours (optional): from … to …, or a part of the day
-  const PARTS = [["morning", "🌅 Morning", "08:00", "12:00"], ["afternoon", "☀️ Afternoon", "13:00", "17:00"], ["evening", "🌆 Evening", "17:00", "21:00"], ["night", "🌙 Night", "21:00", "23:59"]];
-  function hours() {
-    const t = timeOf(S.st, S.n); if (!t) return "";
-    return `<div class="ck-hrs"><span class="ck-sec" style="margin:0">🕐 Hours</span><label>from <input type="time" step="900" data-ckf value="${esc(t.from || "")}"></label><label>to <input type="time" step="900" data-ckt value="${esc(t.to || "")}"></label>
-      ${PARTS.map(([k, l, a, b]) => `<button type="button" data-ckpart="${k}" aria-pressed="${t.from === a && t.to === b}">${l}</button>`).join("")}<button type="button" data-ckpart="" aria-pressed="${!t.from}">All day</button></div>`;
-  }
-  // hour by hour: every doing word in the scene on one strip; overlaps show why a word becomes -ing or had …
-  function dayStrip() {
-    const st = S.st, t = timeOf(st, S.n); if (!t) return "";
-    const PL = plan(st), rows = []; let n = 1;
-    st.blocks.forEach((b, k) => { if (b.k === "s") { n++; return; } if (n === S.n && cfg.isVerb(b)) rows.push({ k, b, p: PL.get(k) }); });
-    if (!rows.length) return `<div class="ck-day"><div class="ck-sec">🎬 Hour by hour</div><p class="mut" style="margin:0">Add doing words to this scene, then give each one its time here.</p></div>`;
-    const ts = rows.flatMap(r => [mins((r.b.at || {}).from), mins((r.b.at || {}).to)]).filter(x => x != null).concat(t.from ? [mins(t.from), mins(t.to || t.from)] : []);
-    let lo = ts.length ? Math.min(...ts) : 480, hi = ts.length ? Math.max(...ts) : 1260; lo = Math.max(0, Math.floor((lo - 30) / 60) * 60); hi = Math.min(1440, Math.ceil((hi + 30) / 60) * 60); if (hi - lo < 240) hi = Math.min(1440, lo + 240);
-    const X = m => (100 * (m - lo) / (hi - lo)).toFixed(2), nm = t.d === today(st) ? mins(nowTime(st)) : null, step = (hi - lo) / 60 > 10 ? 120 : 60;
-    const axis = Array.from({ length: Math.floor((hi - lo) / step) + 1 }, (_, i) => lo + i * step).map(m => `<span style="left:${X(m)}%">${clockW(m).replace(" ", "")}</span>`).join("");
-    const row = r => { const a = r.b.at || {}, s0 = mins(a.from), e0 = mins(a.to), p = r.p || {}, form = cfg.form ? cfg.form(r.b, p.tense) : "";
-      const mark = s0 == null ? "" : e0 != null && e0 > s0 ? `<span class="bar ${p.asp === "c" ? "c" : p.asp === "pc" ? "pc" : ""}" style="left:${X(s0)}%;width:${X(lo + e0 - s0)}%"></span>` : `<span class="pt" style="left:${X(s0)}%"></span>`;
-      return `<div class="ck-row"><b title="${esc(cfg.label(r.b))}">${esc(cfg.label(r.b))}</b><div class="ck-tr">${mark}${nm != null && nm >= lo && nm <= hi ? `<span class="nw" style="left:${X(nm)}%"></span>` : ""}</div>
-        <div class="ck-ed">at / from <input type="time" step="900" data-wf="${r.k}" value="${esc(a.from || "")}"> to <input type="time" step="900" data-wt="${r.k}" value="${esc(a.to || "")}" title="Leave empty for one moment">
-          ${a.from ? `<button type="button" class="clr" data-wclr="${r.k}" aria-label="No time for this word">✕</button>` : ""}<span class="res">→ ${esc([form, p.when].filter(Boolean).join(" ") || "…")}</span>${p.why ? `<span class="why">${esc(p.why)}</span>` : ""}</div></div>`; };
-    return `<div class="ck-day"><div class="ck-sec">🎬 Hour by hour: give each doing word a moment or from … to …</div><div class="ck-ax">${axis}</div>${rows.map(row).join("")}
-      <p class="mut" style="margin:0">Long bars that something else lands inside become <b>-ing</b> (was studying). Something told earlier but happening later turns the other one into <b>had …</b>. ${nm != null ? "🟠 = the story's now." : ""}</p></div>`;
-  }
-  function calendar() {
-    const st = S.st, T = today(st), t = timeOf(st, S.n), [y, m] = S.view.split("-").map(Number);
-    const first = new Date(y, m - 1, 1), lead = (first.getDay() + 6) % 7, nd = new Date(y, m, 0).getDate(), N = count(st), mark = {};
-    for (let n = 1; n <= N; n++) { const x = timeOf(st, n); if (x && x.d && n !== S.n) (mark[x.d] = mark[x.d] || []).push(n); }
-    let cells = DOW.map(d => `<span class="w">${d}</span>`).join("") + "<span></span>".repeat(lead);
-    for (let d = 1; d <= nd; d++) { const s = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-      cells += `<button type="button" data-ckd="${s}" class="${s < T ? "pa" : s > T ? "fu" : ""}${s === T ? " td" : ""}${t && t.d === s ? " on" : ""}" aria-label="${esc(nice(s))}">${d}${mark[s] ? `<i>S${mark[s].join(",")}</i>` : ""}</button>`; }
-    return `<div class="ck-cal"><div class="ck-hd"><button type="button" class="ck-nav" data-ckm="-1" aria-label="Month before">‹</button><b>${MON[m - 1]}</b>
-      <input type="number" data-cky value="${y}" min="1" max="3000" aria-label="Year"><button type="button" class="ck-nav" data-ckm="1" aria-label="Month after">›</button></div>
-      <div class="ck-g">${cells}</div>${hours()}<div class="ck-tb"><button type="button" data-ckgo="today">🟠 Story's today</button>${t && t.d ? `<button type="button" data-ckgo="sel">📍 This scene</button>` : ""}</div></div>`;
+  const PARTS = [["morning", "🌅 Morning", "08:00", "12:00"], ["afternoon", "☀️ Afternoon", "13:00", "17:00"], ["evening", "🌆 Evening", "17:00", "21:00"], ["night", "🌙 Night", "21:00", "23:45"]];
+  function words() {
+    const st = S.st, PL = plan(st), rows = []; let n = 1;
+    st.blocks.forEach((b, k) => { if (b.k === "s") { n++; return; } if (n === S.n && cfg.isVerb(b)) rows.push({ k, b, p: PL.get(k) || {} }); });
+    if (!rows.length) return `<p class="mut" style="margin:6px 0 0">Add doing words to this scene first.</p>`;
+    return `<div class="ck-ws">${rows.map(r => { const a = r.b.at || {}, form = cfg.form ? cfg.form(r.b, r.p.tense) : "";
+      return `<div class="ck-w"><b>${esc(cfg.label(r.b))}</b><input class="tp" data-wf="${r.k}" value="${esc(a.from || "")}" placeholder="time"><span class="ar">→</span><input class="tp" data-wt="${r.k}" value="${esc(a.to || "")}" placeholder="until? (optional)">
+        ${a.from ? `<button type="button" class="clr" data-wclr="${r.k}" aria-label="No time for this word">✕</button>` : "<span></span>"}<span class="res">${esc([form, r.p.when].filter(Boolean).join(" "))}</span>${r.p.why ? `<span class="why">${esc(r.p.why)}</span>` : ""}</div>`; }).join("")}</div>
+      <p class="mut" style="margin:4px 0 0">A long time with something else inside it becomes <b>-ing</b>. Something told earlier but happening later makes the other one <b>had …</b>.</p>`;
   }
   function draw() {
-    const dlg = document.getElementById("clkDlg"), st = S.st, n = S.n, t = timeOf(st, n), T = today(st), P = phrases(st), p = P[n] || {}, card = window.Tense && Tense.card, Z = p.zone;
-    const Q = [["long", "⏳", "Long ago", "no date, a long time ago", "Once upon a time…"], ["past", "⬅️", "In the past", "no date, it already happened", "She ate cake."], ["now", "🔄", "Now", "it is happening now", "She eats cake."], ["future", "➡️", "In the future", "no date, it will happen", "She will eat cake."]];
-    const quick = Q.map(([v, i, nm, mean, ex]) => card(`data-ckv="${v}"`, t && t.v === v, i, nm, mean, ex)).join("")
-      + card('data-ckv=""', !t, "✋", "I choose myself", "no story clock here: pick the time in each sentence", "");
-    // how to say it: each card shows what this scene would really say
+    FP.splice(0).forEach(f => { try { f.destroy(); } catch (e) {} });
+    const dlg = document.getElementById("clkDlg"), st = S.st, n = S.n, t = timeOf(st, n), P = phrases(st), p = P[n] || {}, Z = p.zone, sayK = t ? (t.say || (st.clock && st.clock.say) || "auto") : "auto";
+    const Q = [["long", "⏳ Long ago"], ["past", "⬅️ In the past"], ["now", "🔄 Now"], ["future", "➡️ In the future"]];
     const as = k => { const c = JSON.parse(JSON.stringify(st)); const tt = timeOf(c, n); if (tt) { tt.say = k; setTime(c, n, tt); } return (phrases(c)[n] || {}).text; };
-    const SAY = [["auto", "🤖", "Smart", "counts from the scene before, never repeats"], ["exact", "📅", "Exact date", "always the full date"], ["words", "💬", "Time words", "yesterday, last week, a decade ago…"], ["none", "🚫", "Don't say it", "only the verbs change"]];
-    const sayC = t ? SAY.map(([k, i, nm, mean]) => card(`data-cks="${k}"`, (t.say || (st.clock && st.clock.say) || "auto") === k, i, nm, mean, k === "none" ? "(no time words)" : (as(k) ? as(k) + ", …" : "(nothing to add here)"))).join("") : "";
-    const v = S.verb(n), k2 = shift("present", Z), ex = v && window.Tense ? `${Tense.say(v.w, "present", v.p)} → <b>${esc(Tense.say(v.w, k2, v.p))}</b>` : "";
-    dlg.innerHTML = `<div class="ck"><button type="button" class="ck-x" data-ckclose="1" aria-label="Close">✕</button>
-      <h3>📅 Scene ${n}: when does it happen?</h3>
-      <div class="ck-sec">🕰️ Your story on a time line</div>${timeline()}
-      <div class="ck-sec">Quick choice</div><div class="ck-q">${quick}</div>
-      <div class="ck-body"><div><div class="ck-sec">📅 Or pick a day</div>${calendar()}</div>
-        <div style="display:grid;gap:10px">${t ? `<div class="ck-say"><div class="ck-sec">💬 How should the story say it?</div>${Tense.cards(sayC)}</div>` : ""}
-          <div class="ck-res">${t ? `<span class="mut">This scene will start like this:</span><b>${p.text ? esc(p.text) + ", …" : "(no time words)"}</b>
-            <span>${{ past: "⬅️ It is in the past", now: "🔄 It is happening now", future: "➡️ It is in the future" }[Z]}: write your doing words as if it's now, and they change by themselves.${ex ? `<br>${ex}` : ""}</span>` : `<span>✋ No story clock in this scene: you choose the time in each sentence, like before.</span>`}</div></div></div>
-      ${dayStrip()}
-      <div class="ck-ft"><label class="mut">🟠 The story's now: <input type="date" data-cktoday value="${esc(T)}"> <input type="time" step="900" data-cknow value="${esc(nowTime(st))}"></label><button type="button" class="ck-done" data-ckclose="1">Done</button></div></div>`;
+    const SAY = [["auto", "🤖 Smart"], ["exact", "📅 Exact"], ["words", "💬 Time words"], ["none", "🚫 Don't say"]];
+    const v = S.verb(n), ex = v && window.Tense && Z ? `${Tense.say(v.w, "present", v.p)} → <b>${esc(Tense.say(v.w, shift("present", Z), v.p))}</b>` : "";
+    dlg.innerHTML = `<div class="ck2"><div class="ck-top"><h3>📅 Scene ${n}: when?</h3><button type="button" class="ck-x2" data-ckclose="1" aria-label="Close">✕</button></div>
+      ${timeline()}
+      <div class="ck-pills" role="group" aria-label="When">${Q.map(([k, l]) => `<button type="button" data-ckv="${k}" aria-pressed="${!!(t && t.v === k)}">${l}</button>`).join("")}<button type="button" data-ckv="" aria-pressed="${!t}" title="No story clock: choose the time in each sentence">✋ I choose myself</button></div>
+      <div class="ck-main"><div class="ck-calbox"><div class="ck-lab">📅 Or pick a day</div><div id="ckCal"></div></div>
+        <div class="ck-side">${t ? `<div><div class="ck-lab">🕐 Hours <span class="mut">(optional)</span></div><div class="ck-hr"><input class="tp" data-ckf value="${esc(t.from || "")}" placeholder="from"><span class="ar">→</span><input class="tp" data-ckt value="${esc(t.to || "")}" placeholder="to"></div>
+            <div class="ck-chips">${PARTS.map(([k, l, a, b]) => `<button type="button" data-ckpart="${k}" aria-pressed="${t.from === a && t.to === b}">${l}</button>`).join("")}<button type="button" data-ckpart="" aria-pressed="${!t.from}">All day</button></div></div>
+          <div><div class="ck-lab">💬 Say the time</div><div class="ck-seg">${SAY.map(([k, l]) => `<button type="button" data-cks="${k}" aria-pressed="${sayK === k}">${l}</button>`).join("")}</div></div>` : ""}
+          <div class="ck-prev">${t ? `<span class="mut">The scene starts:</span><b>${p.text ? esc(p.text) + ", …" : "(no time words)"}</b><span>${{ past: "⬅️ in the past", now: "🔄 now", future: "➡️ in the future" }[Z] || ""}${ex ? ` · ${ex}` : ""}</span>` : `<span>✋ No story clock here: you choose the time in each sentence.</span>`}</div>
+        </div></div>
+      ${t ? `<details class="ck-more"${S.words ? " open" : ""}><summary>🎬 Times for each doing word <span class="mut">(optional: for -ing and had …)</span></summary>${words()}</details>` : ""}
+      <div class="ck-ft2"><label><span class="mut">🟠 The story's now</span> <input class="tp wide" data-cknow value="${esc(today(st) + " " + nowTime(st))}"></label><button type="button" class="ck-done" data-ckclose="1">Done</button></div></div>`;
+    if (!window.flatpickr) return;
+    const T = today(st), marks = {}; for (let k = 1; k <= count(st); k++) { const x = timeOf(st, k); if (x && x.d && k !== n) (marks[x.d] = marks[x.d] || []).push(k); }
+    const cal = flatpickr(dlg.querySelector("#ckCal"), { inline: true, defaultDate: t && t.d ? t.d : null, locale: { firstDayOfWeek: 1 }, monthSelectorType: "static",
+      onReady: (a, b, fp) => fp.jumpToDate(S.view + "-01"),
+      onDayCreate: (a, b, fp, el) => { const s = ymd(el.dateObj); if (s === T) el.classList.add("ck-today"); if (marks[s]) { el.classList.add("ck-has"); el.title = "Scene " + marks[s].join(", "); } },
+      onMonthChange: (a, b, fp) => { S.view = `${fp.currentYear}-${String(fp.currentMonth + 1).padStart(2, "0")}`; }, onYearChange: (a, b, fp) => { S.view = `${fp.currentYear}-${String(fp.currentMonth + 1).padStart(2, "0")}`; },
+      onChange: d => { if (!d[0]) return; const { v: _v, ...keep } = timeOf(S.st, S.n) || {}; setTime(S.st, S.n, { ...keep, d: ymd(d[0]) }); setTimeout(commit); } });
+    FP.push(cal);
+    const tp = (el, onSet, o2) => { if (!el) return; FP.push(flatpickr(el, { enableTime: true, noCalendar: true, dateFormat: "H:i", altInput: true, altFormat: "h:i K", minuteIncrement: 15, allowInput: true, static: true, ...o2,
+      onClose: (d, str) => { if (str !== el.dataset.was) onSet(str); } })); el.dataset.was = el.value; };
+    tp(dlg.querySelector("[data-ckf]"), v2 => { const x = timeOf(S.st, S.n); if (v2) x.from = v2; else { delete x.from; delete x.to; } setTime(S.st, S.n, x); setTimeout(commit); });
+    tp(dlg.querySelector("[data-ckt]"), v2 => { const x = timeOf(S.st, S.n); if (v2 && x.from && v2 > x.from) x.to = v2; else delete x.to; setTime(S.st, S.n, x); setTimeout(commit); });
+    dlg.querySelectorAll("[data-wf],[data-wt]").forEach(el => tp(el, v2 => { const b = S.st.blocks[+(el.dataset.wf || el.dataset.wt)], a = b.at || {}, key = el.dataset.wf ? "from" : "to";
+      if (v2) a[key] = v2; else delete a[key]; if (!a.from) delete a.to; if (a.to && a.from && a.to <= a.from) delete a.to; if (a.from) b.at = a; else delete b.at; S.words = true; setTimeout(commit); }));
+    const nowEl = dlg.querySelector("[data-cknow]");
+    if (nowEl) { FP.push(flatpickr(nowEl, { enableTime: true, dateFormat: "Y-m-d H:i", altInput: true, altFormat: "j M Y, h:i K", minuteIncrement: 15, static: true, position: "above", locale: { firstDayOfWeek: 1 }, altInputClass: "tp wide",
+      onClose: d => { if (!d[0]) return; S.st.clock = S.st.clock || {}; S.st.clock.today = ymd(d[0]); S.st.clock.time = `${String(d[0].getHours()).padStart(2, "0")}:${String(d[0].getMinutes()).padStart(2, "0")}`; setTimeout(commit); } })); }
+    const det = dlg.querySelector(".ck-more"); if (det) det.addEventListener("toggle", () => { S.words = det.open; });
   }
   function commit() { S.onChange(); draw(); }
   function click(e) {
     const g = a => e.target.closest(`[${a}]`); let x;
-    if (e.target.id === "clkDlg" || g("data-ckclose")) { document.getElementById("clkDlg").close(); return; }
+    if (e.target.id === "clkDlg" || g("data-ckclose")) { FP.splice(0).forEach(f => { try { f.destroy(); } catch (er) {} }); document.getElementById("clkDlg").close(); return; }
     const st = S.st, t = timeOf(st, S.n);
     if ((x = g("data-ckv"))) { const v = x.dataset.ckv, { d: _d, ...keep } = t || {}; setTime(st, S.n, v ? { ...keep, v } : null); return commit(); }
-    if ((x = g("data-ckd"))) { const { v: _v, ...keep } = t || {}; setTime(st, S.n, { ...keep, d: x.dataset.ckd }); return commit(); }
     if ((x = g("data-cks"))) { if (!t) return; t.say = x.dataset.cks; setTime(st, S.n, t); return commit(); }
-    if ((x = g("data-ckpart")) && t) { const P2 = PARTS.find(p => p[0] === x.dataset.ckpart); if (P2) { t.from = P2[2]; t.to = P2[3]; } else { delete t.from; delete t.to; } setTime(st, S.n, t); return commit(); }
-    if ((x = g("data-wclr"))) { delete st.blocks[+x.dataset.wclr].at; return commit(); }
-    if ((x = g("data-ckm"))) { const [y, m] = S.view.split("-").map(Number), d = new Date(y, m - 1 + +x.dataset.ckm, 1); S.view = ymd(d).slice(0, 7); return draw(); }
-    if ((x = g("data-ckgo"))) { S.view = (x.dataset.ckgo === "today" ? today(st) : t.d).slice(0, 7); return draw(); }
-    if ((x = g("data-ckn"))) { S.n = +x.dataset.ckn; const tt = timeOf(st, S.n); if (tt && tt.d) S.view = tt.d.slice(0, 7); return draw(); }
+    if ((x = g("data-ckpart")) && t) { const P2 = PARTS.find(q => q[0] === x.dataset.ckpart); if (P2) { t.from = P2[2]; t.to = P2[3]; } else { delete t.from; delete t.to; } setTime(st, S.n, t); return commit(); }
+    if ((x = g("data-wclr"))) { delete st.blocks[+x.dataset.wclr].at; S.words = true; return commit(); }
+    if ((x = g("data-ckn"))) { S.n = +x.dataset.ckn; const tt = timeOf(st, S.n); S.view = (tt && tt.d ? tt.d : today(st)).slice(0, 7); return draw(); }
   }
-  function change(e) {
-    const x = e.target;
-    if (x.matches("[data-cky]") && +x.value > 0) { S.view = `${String(Math.round(+x.value)).padStart(4, "0")}-${S.view.slice(5)}`; setTimeout(draw); return; }
-    const t = S && timeOf(S.st, S.n);
-    if (x.matches("[data-ckf],[data-ckt]") && t) { const key = x.matches("[data-ckf]") ? "from" : "to"; if (x.value) t[key] = x.value; else delete t[key]; if (!t.from) delete t.to; setTime(S.st, S.n, t); setTimeout(commit); return; }
-    if (x.matches("[data-wf],[data-wt]")) { const b = S.st.blocks[+(x.dataset.wf || x.dataset.wt)], a = b.at || {}, key = x.matches("[data-wf]") ? "from" : "to";
-      if (x.value) a[key] = x.value; else delete a[key]; if (!a.from) delete a.to; if (a.to && a.from && a.to <= a.from) delete a.to; if (a.from) b.at = a; else delete b.at; setTimeout(commit); return; }
-    if (x.matches("[data-cknow]") && x.value) { S.st.clock = S.st.clock || {}; S.st.clock.time = x.value; if (!S.st.clock.today) S.st.clock.today = today(S.st); setTimeout(commit); return; }
-    if (x.matches("[data-cktoday]") && x.value) { S.st.clock = S.st.clock || {}; S.st.clock.today = x.value; setTimeout(commit); return; }
-  }
+  function change() {}
   window.Clock = { cfg, plan, mins, hm, clockW, nowTime, today, timeOf, setTime, zone, phrases, shift, chip, open, fromToday, fromBefore, nice };
 })();
