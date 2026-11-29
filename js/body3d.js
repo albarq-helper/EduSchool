@@ -74,9 +74,14 @@ if (renderer) {
           o.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.74), new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.972)];
           o.material.clipShadows = true; o.material.side = THREE.DoubleSide; o.material.roughness = 0.92; o.castShadow = false;
         }
-        if (nm === "Beard" || nm === "BodyHair" || nm === "Hair") {
+        if (nm === "Beard" || nm === "BodyHair" || nm === "Brows" || nm === "Lashes") {
           Object.assign(o.material, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.9, envMapIntensity: 0.1 });
-          o.castShadow = false; o.receiveShadow = false; o.renderOrder = nm === "Hair" ? 3 : 2;
+          o.castShadow = false; o.receiveShadow = false; o.renderOrder = 2;
+          if (nm === "Brows" || nm === "Lashes") o.material.color.set(0x3a2a20);
+        }
+        if (nm === "Hair") {   // fitted hair mesh with an alpha texture: cut-out with coverage anti-aliasing, so strands sort correctly from every angle
+          Object.assign(o.material, { transparent: false, alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.62, envMapIntensity: 0.35 });
+          o.material.color.set(0xa08878); o.renderOrder = 1; o.receiveShadow = false; o.castShadow = false;
         }
         if (nm === "Beard" || nm === "BodyHair") {
           // the texture holds three nested sets of hairs (R: first to appear, G: more, B: all). The level fades sets in one after another,
@@ -97,7 +102,7 @@ if (renderer) {
     root.userData.mats = mats;
   }
 
-  new GLTFLoader().load("assets/models/adult_male.glb?v=6", g => {
+  new GLTFLoader().load("assets/models/adult_male.glb?v=9", g => {
     main = g.scene; prep(main); rig.add(main);
     ghost = main.clone(true); prep(ghost); ghost.visible = false; rig.add(ghost);
     // baseline outline: depth-only pass, then an inflated back-face hull in a flat colour, so only the baseline's silhouette line is drawn

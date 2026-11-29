@@ -21,3 +21,6 @@ Shorts are now built from the body surface itself (same vertices, 6 mm offset), 
 
 ## v4
 Beard and body-hair textures now hold three nested sets of hairs in the R, G and B channels; the viewer fades the sets in one after another, so a higher level means more hairs instead of a more opaque layer. Skin albedo re-toned for neutral tone mapping.
+
+## v5 (MakeHuman system assets)
+Skin texture, hair, eyebrows, eyelashes now come from the official "MakeHuman system assets" pack (makehuman_system_assets_cc0.zip, CC0, https://static.makehumancommunity.org/assets/assetpacks/index.html): skins/young_caucasian_male, hair/short04, eyebrows/eyebrow001, eyelashes/eyelashes01. They are fitted with their .mhclo files to the base mesh and to every morph target, so they follow body-shape changes. Beard, body hair and shorts are still generated for this page.
