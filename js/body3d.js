@@ -8,8 +8,9 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const host = document.getElementById("view3d"), canvas = host.querySelector("canvas");
 const $ = s => document.querySelector(s), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const KEYS = ["muscle", "fat", "beard", "bhair", "tint"];
-const Z0 = { muscle: 0, fat: 0, beard: 0, bhair: 0, tint: 0 };
+const KEYS = ["muscle", "fat", "beard", "bhair", "tint", "wStub", "wMesh", "wShort"];
+const STYLE = { none: [0, 0, 1], stubble: [1, 0, 1], short: [0, 1, 1], full: [0, 1, 0] };   // [stubble layer, beard mesh, trimmed close]
+const Z0 = { muscle: 0, fat: 0, beard: 0, bhair: 0, tint: 0, wStub: 0, wMesh: 0, wShort: 1 };
 let renderer, scene, camera, controls, rig, main, ghost, ready = false;
 const st = { cur: { ...Z0 }, now: { ...Z0 }, base: { ...Z0 }, mode: "after", female: false, x: 0, hl: 0, hlTo: 0, hlName: null, view: "front", tw: null, snap: false };
 const FOV = 30;
@@ -81,17 +82,20 @@ if (renderer) {
           o.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.74), new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.972)];
           o.material.clipShadows = true; o.material.side = THREE.DoubleSide; o.material.roughness = 0.92; o.castShadow = false;
         }
-        if (nm === "Beard") {   // fitted beard mesh (MakeHuman community asset). Shown as present or absent: a see-through beard looks wrong, so there is only a short fade at the threshold.
-          const u = { uLevel: { value: 0 } };
-          Object.assign(o.material, { transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.15, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-          o.material.color.set(0x5a4638); o.material.userData.u = u; o.castShadow = false; o.receiveShadow = false; o.renderOrder = 3;
+        if (nm === "Beard") {
+          // Fitted beard mesh. Its texture alpha is a growth field (dense inside, breaking into strand shapes toward the border), so the edge is soft
+          // and a lower density opens strand-shaped gaps instead of making the whole beard see-through.
+          const u = { uDens: { value: 1 }, uW: { value: 0 } };
+          o.material = new THREE.MeshLambertMaterial({ map: old.map });   // matte: no specular glint where the beard is seen edge-on
+          Object.assign(o.material, { transparent: true, depthWrite: false, side: THREE.FrontSide, roughness: 0.85, envMapIntensity: 0.15, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+          o.material.color.set(0x5a4638); o.material.vertexColors = true; o.material.userData.u = u; o.castShadow = false; o.receiveShadow = false; o.renderOrder = 3;
           o.material.onBeforeCompile = sh => {
             Object.assign(sh.uniforms, u);
-            sh.fragmentShader = "uniform float uLevel;\n" + sh.fragmentShader.replace("#include <map_fragment>",
-              "#include <map_fragment>\n diffuseColor.a *= smoothstep( 0.27, 0.37, uLevel );");
+            sh.fragmentShader = "uniform float uDens; uniform float uW;\n" + sh.fragmentShader.replace("#include <map_fragment>",
+              "#include <map_fragment>\n float bf = diffuseColor.a;\n#ifdef USE_COLOR_ALPHA\n bf *= vColor.a;\n#endif\n float thr = mix( 1.25, mix( 0.74, 0.30, uDens ), uW ); diffuseColor.a = smoothstep( thr - 0.13, thr + 0.13, bf ); if ( diffuseColor.a < 0.03 ) discard;");
           };
         }
-        if (nm === "BodyHair" || nm === "Brows" || nm === "Lashes") {
+        if (nm === "BodyHair" || nm === "Brows" || nm === "Lashes" || nm === "Stubble") {
           Object.assign(o.material, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.9, envMapIntensity: 0.1 });
           o.castShadow = false; o.receiveShadow = false; o.renderOrder = 2;
           if (nm === "Brows" || nm === "Lashes") o.material.color.set(0x3a2a20);
@@ -102,15 +106,15 @@ if (renderer) {
           if (o.userData.soft) Object.assign(o.material, { alphaTest: 0.03, alphaToCoverage: false, transparent: true, depthWrite: false }), o.renderOrder = 4;   // second pass: soft, blended strand tips over the solid pass
           else { o.material.alphaTest = 0.55; if (first) spawn.push([o, { soft: true }]); }
         }
-        if (nm === "BodyHair") {
+        if (nm === "BodyHair" || nm === "Stubble") {
           // the texture holds three nested sets of hairs (R: first to appear, G: more, B: all). The level fades sets in one after another,
           // so more hormone effect means MORE hairs, each one fully dark, instead of one pale see-through layer.
-          const u = { uLevel: { value: 0 }, uCol: { value: new THREE.Color(0x4a3527) } };
+          const u = { uLevel: { value: 0 }, uW: { value: 1 }, uCol: { value: new THREE.Color(nm === "Stubble" ? 0x34261d : 0x4a3527) } };
           o.material.userData.u = u; o.material.map.colorSpace = THREE.NoColorSpace; o.material.map.needsUpdate = true;
           o.material.onBeforeCompile = sh => {
             Object.assign(sh.uniforms, u);
-            sh.fragmentShader = "uniform float uLevel; uniform vec3 uCol;\n" + sh.fragmentShader.replace("#include <map_fragment>",
-              "vec4 hm = texture2D( map, vMapUv ); float lv = uLevel * 3.0; float ha = hm.r * clamp( lv, 0.0, 1.0 ); ha = mix( ha, hm.g, clamp( lv - 1.0, 0.0, 1.0 ) ); ha = mix( ha, hm.b, clamp( lv - 2.0, 0.0, 1.0 ) ); diffuseColor = vec4( uCol, ha );");
+            sh.fragmentShader = "uniform float uLevel; uniform float uW; uniform vec3 uCol;\n" + sh.fragmentShader.replace("#include <map_fragment>",
+              "vec4 hm = texture2D( map, vMapUv ); float lv = uLevel * 3.0; float ha = hm.r * clamp( lv, 0.0, 1.0 ); ha = mix( ha, hm.g, clamp( lv - 1.0, 0.0, 1.0 ) ); ha = mix( ha, hm.b, clamp( lv - 2.0, 0.0, 1.0 ) ); diffuseColor = vec4( uCol, ha * uW );");
           };
         }
       }
@@ -123,7 +127,7 @@ if (renderer) {
     MATS.set(root, mats);
   }
 
-  new GLTFLoader().load("assets/models/adult_male.glb?v=12", g => {
+  new GLTFLoader().load("assets/models/adult_male.glb?v=13", g => {
     main = g.scene; prep(main); rig.add(main);
     ghost = main.clone(true); prep(ghost); ghost.visible = false; rig.add(ghost);
     // baseline outline: depth-only pass, then an inflated back-face hull in a flat colour, so only the baseline's silhouette line is drawn
@@ -148,17 +152,20 @@ if (renderer) {
     // corrective shapes: exact MakeHuman body for combined muscle + weight, instead of simply adding the two changes
     a.fix_mmax_wmax = a.muscle_max * a.weight_max; a.fix_mmax_wmin = a.muscle_max * a.weight_min;
     a.fix_mmin_wmax = a.muscle_min * a.weight_max; a.fix_mmin_wmin = a.muscle_min * a.weight_min;
+    a.beard_short = c.wShort;   // beard length is a grooming choice (style), separate from growth density
     root.traverse(o => { const d = o.userData.d; if (d) for (const k in a) if (d[k] !== undefined) o.morphTargetInfluences[d[k]] = a[k]; });
     const m = MATS.get(root);
     m.Skin.color.copy(WHITE).lerp(YEL, clamp(c.tint) * 0.55);
     m.Skin.emissive.copy(HLC).multiplyScalar(hl * 0.38);
     if (st.hlName && m.Skin.emissiveMap !== regionTex[st.hlName]) { m.Skin.emissiveMap = regionTex[st.hlName]; m.Skin.needsUpdate = true; }
-    m.Beard.userData.u.uLevel.value = clamp(c.beard); m.BodyHair.userData.u.uLevel.value = clamp(c.bhair);
+    const bd = clamp(c.beard);
+    m.Beard.userData.u.uDens.value = bd; m.Beard.userData.u.uW.value = c.wMesh; m.Beard.visible = c.wMesh > 0.005;
+    m.Stubble.userData.u.uLevel.value = 0.25 + 0.75 * bd; m.Stubble.userData.u.uW.value = c.wStub; m.Stubble.visible = c.wStub > 0.005; m.BodyHair.userData.u.uLevel.value = clamp(c.bhair);
   }
 
   const VIEWS = {
     front: { d: [0, 0.02, 1], t: [0, 0.875, 0], h: 1.86, w: 0.98, full: 1 }, side: { d: [1, 0.02, 0], t: [0, 0.875, 0], h: 1.86, w: 0.6, full: 1 }, back: { d: [0, 0.02, -1], t: [0, 0.875, 0], h: 1.86, w: 0.98, full: 1 },
-    face: { d: [0, 0, 1], t: [0, 1.61, 0.06], h: 0.36, w: 0.3 }, chest: { d: [0.25, 0.05, 1], t: [0, 1.33, 0.04], h: 0.6, w: 0.66 },
+    face: { d: [0, 0, 1], t: [0, 1.61, 0.06], h: 0.36, w: 0.3 }, face34: { d: [0.7, 0.02, 0.72], t: [0, 1.61, 0.05], h: 0.36, w: 0.3 }, faceside: { d: [1, 0, 0.05], t: [0, 1.61, 0.04], h: 0.36, w: 0.3 }, chest: { d: [0.25, 0.05, 1], t: [0, 1.33, 0.04], h: 0.6, w: 0.66 },
     arm: { d: [0.45, 0.05, 0.9], t: [0.3, 1.14, 0], h: 0.85, w: 0.5 }, belly: { d: [0.25, 0, 1], t: [0, 1.08, 0.04], h: 0.55, w: 0.55 }, legs: { d: [0, 0.05, 1], t: [0, 0.44, 0], h: 0.98, w: 0.62 }
   };
   function camFor(name) {
@@ -183,7 +190,8 @@ if (renderer) {
     ready: () => ready, goView,
     // now: the changed body; base: the same person before the change; opt.mode: "after" | "before" | "side"
     show(now, base, opt) {
-      Object.assign(st.now, Z0, now); Object.assign(st.base, Z0, base);
+      const sw = STYLE[opt.beardStyle] || STYLE.none, sty = { wStub: sw[0], wMesh: sw[1], wShort: sw[2] };
+      Object.assign(st.now, Z0, now, sty); Object.assign(st.base, Z0, base, sty);
       st.female = !!opt.female; const pend = $("#pend"); if (pend) pend.hidden = !st.female;
       st.hlTo = opt.highlight ? 1 : 0; if (opt.highlight) st.hlName = opt.highlight;
       st.outline = !!opt.outline;

@@ -30,3 +30,6 @@ Ambient occlusion baked in Blender 5.3 (Cycles, headless) from the posed body an
 
 ## v7
 Beard is now a fitted mesh: grinsegold_beard_sigmund from the MakeHuman community asset pack "Bodyparts 05" (bodyparts05_cc0.zip, CC0, https://static.makehumancommunity.org/assets/assetpacks/bodyparts05.html). The generated beard strokes were removed.
+
+## v8
+Beard styles are a grooming choice separate from growth density: shaved, stubble (fine strand layer drawn only on face triangles), short and full (the fitted beard mesh at two lengths, with border vertices kept close to the skin and a vertex-alpha fade so the edges are soft). The beard texture's alpha is a growth field, so lower density opens strand-shaped gaps. The hormone scenario does not change beard or visible body hair.
