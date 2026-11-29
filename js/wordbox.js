@@ -177,8 +177,8 @@
     const L = () => beTimes(st.d).map(TI);
     function whenRows() {
       const t = TI(st.k);
-      return pick("when", "When?", `${t.ico} ${esc(t.name)}`, T.lineHtml ? T.lineHtml(L(), st.k, "data-bk", x => x.name) : "")
-        + (T.timeChipsHtml ? T.timeChipsHtml(st, t, "data-btw", "data-bk") : "");
+      return pick("when", "When?", `${t.ico} ${esc(t.name)}${st.when ? ` · ${esc(st.when)}` : ""}`, (T.lineHtml ? T.lineHtml(L(), st.k, "data-bk", x => x.name) : "")
+        + (T.timeChipsHtml ? T.timeChipsHtml(st, t, "data-btw", "data-bk") : ""));
     }
     function sayRow() {
       const tabs = [["s", "✔️ telling"], ["q", "❓ asking"]].concat(k === "adj" ? [["i", "👉 telling to"]] : []), cur = st.imp ? "i" : st.q ? "q" : "s";
