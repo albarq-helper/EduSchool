@@ -75,11 +75,11 @@ ${list.map(x => `- ${base(x.v)} (${TYPE[x.t]})`).join("\n")}`;
     let left = o.max || 1, key = "partnerFill:" + new Date().toISOString().slice(0, 10), used = 0;
     if (o.daily) { try { used = +localStorage.getItem(key) || 0; } catch (e) {} left = Math.min(left, Math.max(0, o.daily - used)); if (!left) return 0; }
     const todo = list.filter(x => !checked.has(x.v.wid) && !busy.has(x.v.wid)).slice(0, 20 * left);
-    if (o.daily && todo.length) try { localStorage.setItem(key, String(used + Math.ceil(todo.length / 20))); } catch (e) {}
+
     let saved = 0;
     for (let k = 0; k < todo.length; k += 20) {
       const part = todo.slice(k, k + 20); part.forEach(x => busy.add(x.v.wid));
-      try { saved += await ask(part); } catch (e) { console.warn("Partners:", e.message); if (o.onError) o.onError(e); break; } finally { part.forEach(x => busy.delete(x.v.wid)); }
+      try { saved += await ask(part); if (o.daily) try { localStorage.setItem(key, String(++used)); } catch (x) {} } catch (e) { console.warn("Partners:", e.message); if (o.onError) o.onError(e); break; } finally { part.forEach(x => busy.delete(x.v.wid)); }
     }
     return saved;
   }
