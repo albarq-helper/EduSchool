@@ -194,7 +194,8 @@
     // a question: the first helper word jumps in front of who ("Does she play?", "Is she playing?", "Can she swim?")
     const qa = o.q ? v2.split(" ") : null, front = qa ? qa[0] : "", core = qa ? qa.slice(1).join(" ") : v2;
     let verb = core; const extra = [];
-    (o.partners || []).forEach(x => { if (re.test(x) && verb === core) verb = x.replace(re, core); else extra.push(x); });
+    // partners that hold the doing word join it: "insist firmly" + "insist on going home" → "insists firmly on going home"
+    (o.partners || []).forEach(x => { if (!re.test(x)) return extra.push(x); verb = verb === core ? x.replace(re, core) : `${verb} ${x.replace(re, "").trim()}`.trim(); });
     const who = subjOf(p), who2 = o.q && who !== "I" && PRON.some(r => r.sub === who.toLowerCase()) ? who.toLowerCase() : who;
     const out = (o.q ? [front, who2, verb, ...extra, mid ? "" : w] : [who, verb, ...extra, mid ? "" : w]).filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
     return out.charAt(0).toUpperCase() + out.slice(1) + (o.q ? "?" : o.tag ? tagOf(F, t, p, o) : "");
@@ -374,6 +375,7 @@
 .wb-card:hover{border-color:#a5b4fc!important;transform:translateY(-1px)}
 .wb-card .i{font-size:1.9rem;line-height:1.1;margin-bottom:2px}.wb-card b{font:800 .92rem var(--f-body,system-ui)}
 .wb-card small{font:600 .74rem var(--f-body,system-ui);color:#64748b;line-height:1.25}.wb-card i{font:italic 600 .76rem var(--f-body,system-ui);color:#4338ca;line-height:1.25;margin-top:3px}
+.wb-pobj{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font:700 .82rem var(--f-body,system-ui);color:#3730a3;margin:4px 0}.wb-pobj input{flex:1;min-width:10em;font:600 .85rem var(--f-body,system-ui);border:1.5px solid #c7d2fe;border-radius:8px;padding:5px 8px}
 .wb-card .u{font:600 .74rem var(--f-body,system-ui);color:#0f766e;line-height:1.25;margin-top:2px}.wb-card .f{font:700 .72rem ui-monospace,Menlo,monospace;color:#334155;background:#f1f5f9;border-radius:6px;padding:2px 6px;margin-top:3px}
 .wb-card[aria-pressed="true"]{border-color:#4338ca!important;background:#eef2ff!important;box-shadow:0 0 0 3px #e0e7ff}
 .wb-ac{display:flex;align-items:center;gap:4px;justify-content:flex-end;width:100%;font:600 .72rem var(--f-body,system-ui);color:#94a3b8;cursor:pointer;margin-top:2px}.wb-ac input{width:13px;height:13px;margin:0;accent-color:#6366f1}
@@ -420,12 +422,13 @@
     const re = new RegExp(`\\b(${[...new Set(ws)].map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "i"), seen = new Set();
     return kinds.map(([k, title]) => ({ k, title, items: (pairs || []).filter(x => x && x.kind === k && x.phrase && re.test(x.phrase) && !seen.has(x.phrase.toLowerCase()) && seen.add(x.phrase.toLowerCase())) })).filter(g => g.items.length);
   }
-  function pairPanel(groups, chosen, attr) {
+  function pairPanel(groups, chosen, attr, objs) {
     const lc = (chosen || []).map(x => x.toLowerCase());
     return groups.map(g => { const rk = x => { const tg = (x.tags || []).find(s => /^📶\s/.test(s)); return tg ? +String(tg).split(":").pop() : null; };
       const items = [...g.items].sort((a, b) => (rk(a) ?? 0) - (rk(b) ?? 0)), rs = items.map(rk).filter(r => r != null), lo = Math.min(...rs), hi = Math.max(...rs);
       return `<div class="wb-ctl">${PK[g.k] || "✨"} ${esc(g.title)}</div><div class="wb-cards">${items.map(x => { const r = rk(x), lvl = r == null || hi === lo ? "" : "▮".repeat(1 + Math.round(3 * (r - lo) / (hi - lo))) + "▯".repeat(3 - Math.round(3 * (r - lo) / (hi - lo)));
-        return card(`${attr}="${esc(x.phrase)}" data-pk="${g.k}"`, lc.includes(x.phrase.toLowerCase()), PK[g.k] || "✨", x.phrase, lvl ? `strength ${lvl}` : (x.partner ? `with “${x.partner}”` : ""), ""); }).join("")}</div>`; }).join("")
+        return card(`${attr}="${esc(x.phrase)}" data-pk="${g.k}"`, lc.includes(x.phrase.toLowerCase()), PK[g.k] || "✨", x.phrase, lvl ? `strength ${lvl}` : (x.partner ? `with “${x.partner}”` : ""), ""); }).join("")}</div>`
+        + (() => { const on = g.k === "preposition" && objs && items.find(x => lc.includes(x.phrase.toLowerCase())); return on ? `<label class="wb-pobj">✏️ Finish it: <b>${esc(on.phrase)}</b> <input data-pobj="${esc(on.phrase)}" value="${esc(objs[on.phrase] || "")}" placeholder="what? e.g. going home" maxlength="40"></label>` : ""; })(); }).join("")
       + `<p class="wb-ctl" style="font-weight:600">From the dictionary: words that really go with this word. Tap again to take it away.</p>`;
   }
   // ✨ the partner shows inside the sentence: an empty "＋ how?" slot where it would go, or the chosen word itself (tap to change)
@@ -433,13 +436,20 @@
   function pairExtras(phrase, word) { const fs = new Set((allForms(word) || [String(word)]).map(x => String(x).toLowerCase().split(" ")[0]));
     return String(phrase).split(/\s+/).filter(w => !fs.has(w.toLowerCase())).join(" "); }
   // html: the sentence (escaped); groups: pairsFor(); chosen: phrases; where: (html, slot) => html with the slot put in place
-  function pairSlots(html, groups, chosen, word, where, label) {
+  function pairSlots(html, groups, chosen, word, where, label, objs) {
     if (!groups || !groups.length) return html;
-    const ch = (chosen || []).filter(x => groups.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase())));
-    if (ch.length) return ch.reduce((h, p) => { const ex = pairExtras(p, word); if (!ex) return h;
-      return h.replace(new RegExp(`(^|[\\s>])(${reEsc(esc(ex))})(?=[\\s.,?!<]|$)`, "i"), (m, a, x) => `${a}<button type="button" class="pwd" data-open="pairs" title="Tap to change or take it away">${x}</button>`); }, html);
-    const lab = label || { adverb: "how?", adjective: "what kind?", noun: "what?", preposition: "+ word" }[groups[0].k] || "add a word";
-    return where(html, `<button type="button" class="slot" data-open="pairs" title="Add a word from the dictionary">＋ ${lab}</button>`);
+    const lc = (chosen || []).map(x => x.toLowerCase()), slots = [];
+    const ORD = { adverb: 0, preposition: 1, adjective: 0, noun: 2 };
+    [...groups].sort((a, b) => (ORD[a.k] ?? 3) - (ORD[b.k] ?? 3)).slice(0, 2).forEach(g => {
+      const on = g.items.find(i => lc.includes(i.phrase.toLowerCase()));
+      if (on) { const ex = pairExtras(on.phrase, word); if (!ex) return;
+        html = html.replace(new RegExp(`(^|[\\s>])(${reEsc(esc(ex))})(?=[\\s.,?!<]|$)`, "i"), (m, a, x) => `${a}<button type="button" class="pwd" data-open="pairs" title="Tap to change or take it away">${x}</button>`
+          + (g.k === "preposition" && !(objs || {})[on.phrase] ? ` <button type="button" class="slot" data-open="pairs" title="Finish it">＋ what?</button>` : ""));
+        return; }
+      const lab = label && g === groups[0] ? label : g.k === "preposition" ? `${pairExtras(g.items[0].phrase, word)} …` : { adverb: "how?", adjective: "what kind?", noun: "what?" }[g.k] || "word";
+      slots.push(`<button type="button" class="slot" data-open="pairs" title="Add a word from the dictionary">＋ ${esc(lab)}</button>`);
+    });
+    return slots.length ? where(html, slots.join(" ")) : html;
   }
   // one partner per kind: tapping swaps it in, tapping again takes it out
   function pairToggle(list, phrase, kind, groups) {
@@ -534,10 +544,15 @@
     // who the tag is about: "she" for Rover the girl, "they" for many, nothing when we can't know
     const tagPrOf = p => { if (PRON.some(r => r.k === p)) return p; const n = String(p); if (/^c:/.test(n)) { const c = cast.find(x => "c:" + x.name === n); return c ? prOf(c) : ""; }
       if (/^n2:/.test(n)) return "they"; if (/(son|father|brother|grandfather|uncle)$/i.test(n)) return "he"; if (/(daughter|mother|sister|grandmother|aunt)$/i.test(n)) return "she"; return ""; };
-    const POf = shp => ({ tense: st.k, person: st.p, when: st.when, partners: st.pp, shape: shp, neg: st.neg, q: st.q && !st.imp, modal: shp || st.imp ? "" : st.md, imp: st.imp,
+    const POf = shp => ({ tense: st.k, person: st.p, when: st.when, partners: ppFull(), shape: shp, neg: st.neg, q: st.q && !st.imp, modal: shp || st.imp ? "" : st.md, imp: st.imp,
       tag: st.tag && !st.q && !st.imp && st.md !== "sure" && st.md !== "might", tagPr: tagPrOf(st.p), pas: st.pas.on && st.pas.obj.trim() && !shp && !st.imp ? { obj: st.pas.obj.trim(), many: st.pas.many, by: st.pas.by } : null,
       sty: !shp && !st.imp && !st.q ? st.sty : "", invA: st.invA });
-    st.pp = (o.partners || []).slice(); st.wt = cast.length ? "char" : "pron"; st.wc = cast[0] ? cast[0].name : ""; st.ws = "self"; st.own = "name"; st.whoOpen = false; st.open = ""; const p0 = st.p, k0 = st.k;
+    // saved partners may carry their finishing words ("insist on going home" → "insist on" + "going home")
+    st.ppo = {}; st.pp = (o.partners || []).map(x => { const hit = (o.pairs || []).find(i => i.kind === "preposition" && x.toLowerCase().startsWith(i.phrase.toLowerCase() + " ")); if (!hit) return x; st.ppo[hit.phrase] = x.slice(hit.phrase.length + 1); return hit.phrase; });
+    // all the chosen partners that hold the doing word become one: insist + firmly + on going home → "insist firmly on going home"
+    const ppFull = () => { const K = { adverb: 0, preposition: 1, noun: 2 }, kindOf = x => ((o.pairs || []).find(i => i.phrase.toLowerCase() === x.toLowerCase()) || {}).kind;
+      return [...st.pp].sort((a, b) => (K[kindOf(a)] ?? 3) - (K[kindOf(b)] ?? 3)).map(x => st.ppo[x] ? `${x} ${st.ppo[x]}` : x); };
+    st.wt = cast.length ? "char" : "pron"; st.wc = cast[0] ? cast[0].name : ""; st.ws = "self"; st.own = "name"; st.whoOpen = false; st.open = ""; const p0 = st.p, k0 = st.k;
     function whoPanel() {
       if (st.sh.k === "thing") return whoseBar();
       const cur = subjOf(st.p), c = cast.find(x => x.name === st.wc), pr = c ? PRON.find(x => x.k === prOf(c)) : null;
@@ -616,7 +631,7 @@
           ${st.sty === "inv" ? ["never", "rarely", "seldom", "hardly ever", "little"].map(a => `<button type="button" class="md" data-inva="${a}" aria-pressed="${st.invA === a}">${a}</button>`).join("") : ""}`) : ""));
       if (st.open === "when" && st.imp) st.open = "";
       const PG = pairsFor(o.pairs, o.word, [["adverb", "How? (adverbs)"], ["noun", "What? (nouns)"], ["preposition", "Little words"]]);
-      if (PG.length) P.pairs = pairPanel(PG, st.pp, "data-tpp");
+      if (PG.length) P.pairs = pairPanel(PG, st.pp, "data-tpp", st.ppo);
       const sayVal = (st.imp ? "telling to" : st.q ? "asking" : "telling") + (st.neg ? " · not" : "");
       const items = [{ k: "who", ico: "who", name: "Who", val: subj.charAt(0).toUpperCase() + subj.slice(1), on: st.p !== p0 }]
         .concat(st.imp ? [] : [{ k: "when", ico: "when", name: "When", val: st.when || t.name.replace(/ simple$/, ""), on: st.k !== "present" || !!st.when }])
@@ -629,7 +644,7 @@
           <button type="button" data-pmany="0" aria-pressed="${!st.pas.many}">👤 one</button><button type="button" data-pmany="1" aria-pressed="${st.pas.many}">👥 many</button><button type="button" data-pby="1" aria-pressed="${st.pas.by}">by ${esc(subjOf(st.p).toLowerCase() === "i" ? "me" : (PRON.find(r => r.sub === subjOf(st.p).toLowerCase()) || {}).obj || subjOf(st.p))}</button></div>` : ""}
         ${GC.length ? `<div class="tm-gcs">${GC.map(c => `<button type="button" class="tm-gc" data-gc="${c.k}" aria-expanded="${st.gc === c.k}">🧩 ${esc(c.name)}</button>`).join("")}</div>${gOpen ? `<div class="tm-gr">${esc(gOpen.rule)}<span class="ar" dir="rtl" lang="ar">${esc(gOpen.ar)}</span></div>` : ""}` : ""}`;
       el.innerHTML = `<div class="tm wb" role="group" aria-label="Verb time line for ${esc(F.word)}">${top}
-        <div class="tm-say"${anim ? "" : ' style="animation:none"'}>${st.full ? `<span class="n">${esc(t.name)} · ${t.z === "now" ? "now" : t.z}</span>` : ""}<span class="s">${PG.length && !shp && !st.imp ? pairSlots(shown2, PG, st.pp, o.word, (h, sl) => h.replace(/<\/b>/, "</b> " + sl)) : shown2}${/[?!]$/.test(full) ? "" : "."}</span>${shp ? `<span class="wh">${SHI[shp.k][0]} "${esc(shp.w)}" is not a doing word, so "${esc(beOf(t, st.p))}" carries the time.</span>` : ""}${st.full && !shp && o.partners && o.partners.length ? `<span class="wh">✨ With your partner words: ${esc(o.partners.join(", "))}</span>` : ""}${st.full && !shp ? `<span class="wh">${esc(t.when)}</span>${examples(t, F, st, subj)}` : ""}${st.full && !shp && STATIVE.has(F.base.split(" ")[0]) && /ing\b/.test(vp) && !/going to/.test(vp) ? `<span class="wh" style="color:#b45309;font-weight:700">⚠️ "${esc(F.base)}" is a thinking or feeling word. We usually don't use it with "-ing": say "${esc(TENSES.find(x => x.k === (t.z === "past" ? "past" : t.z === "future" ? "future" : "present")).f(F, st.p))}" instead.</span>` : ""}</div>
+        <div class="tm-say"${anim ? "" : ' style="animation:none"'}>${st.full ? `<span class="n">${esc(t.name)} · ${t.z === "now" ? "now" : t.z}</span>` : ""}<span class="s">${PG.length && !shp && !st.imp ? pairSlots(shown2, PG, st.pp, o.word, (h, sl) => h + " " + sl, "", st.ppo) : shown2}${/[?!]$/.test(full) ? "" : "."}</span>${shp ? `<span class="wh">${SHI[shp.k][0]} "${esc(shp.w)}" is not a doing word, so "${esc(beOf(t, st.p))}" carries the time.</span>` : ""}${st.full && !shp && o.partners && o.partners.length ? `<span class="wh">✨ With your partner words: ${esc(o.partners.join(", "))}</span>` : ""}${st.full && !shp ? `<span class="wh">${esc(t.when)}</span>${examples(t, F, st, subj)}` : ""}${st.full && !shp && STATIVE.has(F.base.split(" ")[0]) && /ing\b/.test(vp) && !/going to/.test(vp) ? `<span class="wh" style="color:#b45309;font-weight:700">⚠️ "${esc(F.base)}" is a thinking or feeling word. We usually don't use it with "-ing": say "${esc(TENSES.find(x => x.k === (t.z === "past" ? "past" : t.z === "future" ? "future" : "present")).f(F, st.p))}" instead.</span>` : ""}</div>
         ${st.full && !shp ? `<div class="tm-top" style="justify-content:center"><div class="tm-forms">${[["Base", F.base], ["He/she", F.s], ["Past", F.past], ["Past participle", F.pp], ["-ing", F.ing]].map(([l, x], n) => `<span class="${F.irregular && (n === 2 || n === 3) ? "irr" : ""}"><small>${l}</small>${esc(x)}</span>`).join("")}</div></div>` : ""}
         ${st.full && F.irregular && !shp ? `<small style="color:#b45309;font-weight:800;text-align:center">⚡ Irregular verb: its past is not "-ed"</small>` : ""}
         ${sayit}
@@ -674,12 +689,12 @@
       if (dateClick(e, st)) { draw(false); return; }
       if (e.target.closest("[data-tm-use]") && o.onPick) { const thing = st.sh.k === "thing", shp = st.sh.k === "verb" ? null : { ...st.sh };
           const PO = POf(shp), ph = thing ? thingPhrase(st.sh) : phrase(o.word, PO);
-          o.onPick({ partners: st.pp.slice(), tense: thing ? null : st.k, person: st.p, who: subjOf(st.p), when: thing ? "" : st.when, dt: thing ? null : st.dt,
+          o.onPick({ partners: ppFull(), tense: thing ? null : st.k, person: st.p, who: subjOf(st.p), when: thing ? "" : st.when, dt: thing ? null : st.dt,
           form: thing ? (st.sh.many ? PL(st.sh.w) : st.sh.w) : PO.imp || PO.pas ? ph : (() => { const X = Tense_vp(F, T(st.k), st.p, PO); return st.neg ? [NEG[X.aux] || X.aux + " not", X.rest].filter(Boolean).join(" ") : X.vp; })(),
           phrase: ph, shape: shp, neg: thing ? false : st.neg, q: thing ? false : PO.q, modal: thing ? "" : PO.modal, imp: thing ? false : PO.imp, tag: thing ? false : PO.tag, tagPr: PO.tagPr, pas: thing ? null : PO.pas, sty: thing ? "" : PO.sty, invA: PO.invA,
           grammar: thing ? [] : chipsOf(F, T(st.k), st.p, PO).map(c => c.k) }); } };
     el.oninput = e => { if (e.target.matches && e.target.matches("[data-pobj]")) { st.pas.obj = e.target.value; clearTimeout(st.pt); st.pt = setTimeout(() => { const pos = e.target.selectionStart; draw(false); const i2 = el.querySelector("[data-pobj]"); if (i2) { i2.focus(); try { i2.setSelectionRange(pos, pos); } catch (x) {} } }, 500); } };
-    el.onchange = e => { if (e.target.matches("[data-negc]")) { st.neg = e.target.checked; st.gc = ""; draw(true); return; } if (dateChange(e, st)) setTimeout(() => draw(false)); };
+    el.onchange = e => { if (e.target.matches("[data-pobj]")) { const v = e.target.value.trim(); if (v) st.ppo[e.target.dataset.pobj] = v; else delete st.ppo[e.target.dataset.pobj]; setTimeout(() => draw(true)); return; } if (e.target.matches("[data-negc]")) { st.neg = e.target.checked; st.gc = ""; draw(true); return; } if (dateChange(e, st)) setTimeout(() => draw(false)); };
     el.onkeydown = e => { if (e.target.matches && e.target.matches("input")) return; if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; const L = shown(), j = L.findIndex(t => t.k === st.k) + (e.key === "ArrowLeft" ? -1 : 1); if (L[j]) { e.preventDefault(); st.k = L[j].k; draw(true); el.querySelector(".tm-stop.on")?.focus(); } };
     draw(false);
     if (window.App && App.client) family(o.word).then(f => { st.fam = f; if (st.sh.k !== "verb" && !f[st.sh.k].some(x => x.w === st.sh.w)) st.sh = { k: "verb" }; if (el.isConnected) draw(false); });
