@@ -159,9 +159,9 @@ if (renderer) {
     m.Skin.color.copy(WHITE).lerp(YEL, clamp(c.tint) * 0.55);
     m.Skin.emissive.copy(HLC).multiplyScalar(hl * 0.38);
     if (st.hlName && m.Skin.emissiveMap !== regionTex[st.hlName]) { m.Skin.emissiveMap = regionTex[st.hlName]; m.Skin.needsUpdate = true; }
-    const bd = clamp(c.beard);
-    m.Beard.userData.u.uDens.value = bd; m.Beard.userData.u.uW.value = c.wMesh; m.Beard.visible = c.wMesh > 0.005;
-    m.Stubble.userData.u.uLevel.value = 0.25 + 0.75 * bd; m.Stubble.userData.u.uW.value = c.wStub; m.Stubble.visible = c.wStub > 0.005; m.BodyHair.userData.u.uLevel.value = clamp(c.bhair);
+    const bd = clamp(c.beard), bv = clamp(bd / 0.15);   // density 0 means no beard at all (never developed), whatever the grooming style
+    m.Beard.userData.u.uDens.value = bd; m.Beard.userData.u.uW.value = c.wMesh * bv; m.Beard.visible = c.wMesh * bv > 0.005;
+    m.Stubble.userData.u.uLevel.value = 0.25 + 0.75 * bd; m.Stubble.userData.u.uW.value = c.wStub * bv; m.Stubble.visible = c.wStub * bv > 0.005; m.BodyHair.userData.u.uLevel.value = clamp(c.bhair);
   }
 
   const VIEWS = {
