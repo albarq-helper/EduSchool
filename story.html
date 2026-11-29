@@ -176,7 +176,7 @@
 .tchip{display:inline-block;margin-left:6px;font:800 .78rem var(--f-body);color:#4338ca;background:#e0e7ff;border-radius:999px;padding:1px 8px;vertical-align:middle}
 .wxdif{border-left:4px solid #f97316;padding:4px 0 4px 10px;margin:8px 0}.wxdif p{margin:2px 0 6px}.wxw.on{border-color:#fdba74;background:#fff7ed}
 </style>
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261130a"></script><script src="js/wordbox.js?v=20261130a"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261129p"></script><link rel="stylesheet" href="css/vendor/air-datepicker.css"><link rel="stylesheet" href="css/vendor/nouislider.min.css"><script src="js/vendor/air-datepicker.js"></script><script src="js/vendor/nouislider.min.js"></script><script src="js/storyclock.js?v=20261129z"></script><script src="js/talk.js?v=20261128e"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261130a"></script><script src="js/wordbox.js?v=20261130a"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261129p"></script><link rel="stylesheet" href="css/vendor/air-datepicker.css"><link rel="stylesheet" href="css/vendor/nouislider.min.css"><script src="js/vendor/air-datepicker.js"></script><script src="js/vendor/nouislider.min.js"></script><script src="js/storyclock.js?v=20261129z"></script><script src="js/partnerfill.js?v=20261130a"></script><script src="js/talk.js?v=20261128e"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
 </head><body>
 <div class="wrap" style="max-width:1280px">
   <div class="head2">
@@ -694,7 +694,9 @@ function wxTabsFor(j){const tabs=wxTabs(wxGroups(j));WX.rev=null;WX.verbMode=fal
   return tabs;}
 function openWX(k){const b=CUR&&CUR.blocks[k];if(!b||b.k!=="w")return;const i=wi(b.w);if(i<0)return;
   WX={k,i};const G=wxGroups(i),tabs=wxTabsFor(i);
-  WX={k,i,G,tabs,rev:WX.rev,tab:(b.tense||!tabs.some(x=>x.id==="desc")?(tabs[0]||{}).id:"desc"),kind:"adjective",lv:{}};drawWX();$("wxDlg").showModal();}
+  WX={k,i,G,tabs,rev:WX.rev,tab:(b.tense||!tabs.some(x=>x.id==="desc")?(tabs[0]||{}).id:"desc"),kind:"adjective",lv:{}};drawWX();$("wxDlg").showModal();
+  // this word has never been checked for partners: ask once now (parent account), then show them
+  if(window.PartnerFill&&ME.role==="teacher")PartnerFill.run([D[i]],{max:1,role:ME.role}).then(async n=>{if(!n)return;try{window.PARTNERS_MAP=await Sets.loadPartners(D);}catch(e){}if($("wxDlg").open&&WX&&WX.i===i){WX.G=wxGroups(i);drawWX();}}).catch(()=>{});}
 function drawWX(){const b=CUR.blocks[WX.k],i=wi(b.w),v=D[i]||{},G=WX.G=wxGroups(i);
   const SY=wxSayings(b,i,G);WX.tabs=WX.tabs.filter(x=>x.id!=="say");if(SY.length)WX.tabs.push({id:"say",label:`📜 Sayings (${SY.length})`});
   const tabs=WX.tabs;if(!tabs.some(t=>t.id===WX.tab))WX.tab=(tabs[0]||{}).id;
@@ -816,6 +818,8 @@ $("infoDlg").addEventListener("click",e=>{if(e.target===$("infoDlg"))$("infoDlg"
   Sets.loadDiffs(D).then(m=>{DIFFS=m;}).catch(()=>{});
   if(window.Chars)Chars.load().then(()=>drawCast()).catch(()=>{});
   try{window.PARTNERS_MAP=await Sets.loadPartners(D);}catch(e){window.PARTNERS_MAP=new Map();}
+  // ✨ words with no partners yet: the parent's account asks the AI once (in the background) and saves them for everyone
+  if(window.PartnerFill)PartnerFill.run(D,{max:2,daily:6,role:ME.role}).then(async n=>{if(!n)return;try{window.PARTNERS_MAP=await Sets.loadPartners(D);}catch(e){}if($("wxDlg").open&&WX)drawWX();}).catch(()=>{});
   let sb="";try{sb=localStorage.getItem("storyBox")||"";}catch(e){}
   setBox(BOXES.some(b=>b.id===sb)?sb:SET.id);drawBoard();})();
 </script><script>Sets.boot({min:2})</script></body></html>
