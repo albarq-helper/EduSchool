@@ -343,7 +343,23 @@
 .tm-quick{display:flex;flex-wrap:wrap;gap:6px}
 .tm-nav{display:flex;justify-content:center;gap:8px}.tm-nav button{border:1.5px solid #c7d2fe;background:#fff;border-radius:999px;padding:5px 12px;font:800 .85rem var(--f-body,system-ui);cursor:pointer;color:#3730a3}
 .tm-nav .use{background:#4338ca;color:#fff;border-color:#4338ca}
+/* shared simple layout (doing words, naming words, describing words): show the choice + Change */
+.wb .wb-row{margin-top:2px}.wb .wb-cur{border:1.5px solid #4338ca!important;background:#4338ca!important;color:#fff!important;border-radius:999px;padding:3px 12px!important;font:800 .9rem var(--f-body,system-ui)!important;cursor:pointer}
+.wb .wb-chg{border:0!important;background:none!important;color:#4338ca!important;text-decoration:underline;padding:3px 4px!important;font:700 .8rem var(--f-body,system-ui)!important;cursor:pointer}
+.wb .wb-opts{margin:0 auto;padding:8px 10px;border:1.5px dashed #c7d2fe;border-radius:12px;background:#fff;width:min(100%,40em);display:flex;flex-direction:column;gap:5px;animation:tmIn .2s ease both}
+.wb .wb-grp .lab{text-transform:none;letter-spacing:0;font-size:.74rem}.wb .wb-line{width:100%}
+.wb .wb-tabs{display:inline-flex;border:1.5px solid #c7d2fe;border-radius:999px;overflow:hidden}.wb .wb-tabs button{border:0!important;border-radius:0!important}
+.wb .wb-not{display:inline-flex;align-items:center;gap:4px;font:700 .85rem var(--f-body,system-ui);color:#3730a3;margin-left:6px;cursor:pointer}.wb .wb-not input{width:16px;height:16px;accent-color:#4338ca}
+.wb .tm-sig2{margin-top:0}.wb .tm-say{margin-bottom:2px}
 @media (prefers-reduced-motion:reduce){.tm-stop,.tm-say{transition:none;animation:none}}`;
+  // the time line, shared by every sentence box. L: times to show, cur: chosen key, attr: the data- attribute the stops carry
+  function lineHtml(L, cur, attr, title) {
+    const pos = n => L.length === 1 ? 50 : 6 + n * 88 / (L.length - 1);
+    const a = L.findIndex(x => x.z === "now"), b = L.length - 1 - [...L].reverse().findIndex(x => x.z === "now"), nowAt = a < 0 ? 50 : (pos(a) + pos(b)) / 2;
+    return `<div class="tm-line wb-line"><div class="tm-zones" style="grid-template-columns:${nowAt}% ${100 - nowAt}%"><span style="text-align:left">⏮ PAST</span><span style="text-align:right">FUTURE ⏭</span></div>
+      <div class="tm-track"><div class="tm-now" style="left:calc(${nowAt}% - 1px)" title="Now"></div><span class="tm-nowl" style="left:${nowAt}%">NOW</span></div>
+      <div class="tm-stops">${L.map((x, n) => `<button type="button" class="tm-stop${x.k === cur ? " on" : ""}" style="left:${pos(n)}%" ${attr}="${x.k}" title="${esc(title ? title(x) : x.name)}" aria-label="${esc(x.name)}" aria-pressed="${x.k === cur}">${x.ico}</button>`).join("")}</div></div>`;
+  }
   const addCss = () => { if (!document.getElementById("tense-css")) { const s = document.createElement("style"); s.id = "tense-css"; s.textContent = css; document.head.appendChild(s); } };
   // the examples: when a time word is needed, which ones go with it, and a common mistake
   function examples(t, F, st, subj) {
@@ -382,7 +398,7 @@
   function mount(el, o) {
     addCss();
     // the time words for this time: always there (small), so the sentence can be finished
-    const timeChips = t => { const lab = t.need === "yes" ? "⏰ When?" : t.need === "never" ? "➕" : "🕒 When?";
+    const timeChips = t => { const lab = t.need === "yes" ? "⏰ Time words (needed)" : t.need === "never" ? "➕ Time words" : "🕒 Time words";
       return `<div class="tm-sig tm-sig2"><span class="lab">${lab}</span>${t.sig.map(w => `<button type="button" class="tm-w add${!st.dt && st.when === w ? " on" : ""}" data-tw="${esc(w)}" aria-pressed="${!st.dt && st.when === w}">${!st.dt && st.when === w ? "✓ " : ""}${esc(w)}</button>`).join("")}<button type="button" class="tm-w add tm-cal${st.dt ? " on" : ""}" data-dtog="1" aria-expanded="${st.dOpen}">${st.dt && st.dw && st.dw.text ? "✓ 📅 " + esc(st.dw.text) : "📅 Exact time…"}</button></div>${st.dOpen ? datePanel(t) : ""}`; };
     function datePanel(t) {
       const tabs = [["date", "📅 Date"], ["time", "🕒 Time"], ["dt", "📅🕒 Date & time"], ["day", "📆 Day"], ["year", "🎂 Year"]], k = st.dk, d = st.dt && st.dt.kind === k ? st.dt : {};
@@ -405,9 +421,9 @@
     const tagPrOf = p => { if (PRON.some(r => r.k === p)) return p; const n = String(p); if (/^c:/.test(n)) { const c = cast.find(x => "c:" + x.name === n); return c ? prOf(c) : ""; }
       if (/^n2:/.test(n)) return "they"; if (/(son|father|brother|grandfather|uncle)$/i.test(n)) return "he"; if (/(daughter|mother|sister|grandmother|aunt)$/i.test(n)) return "she"; return ""; };
     const POf = shp => ({ tense: st.k, person: st.p, when: st.when, partners: o.partners, shape: shp, neg: st.neg, q: st.q && !st.imp, modal: shp || st.imp ? "" : st.md, imp: st.imp,
-      tag: st.tag && !st.q && !st.imp && st.md !== "sure", tagPr: tagPrOf(st.p), pas: st.pas.on && st.pas.obj.trim() && !shp && !st.imp ? { obj: st.pas.obj.trim(), many: st.pas.many, by: st.pas.by } : null,
-      sty: st.full && !shp && !st.imp && !st.q ? st.sty : "", invA: st.invA });
-    st.wt = cast.length ? "char" : "pron"; st.wc = cast[0] ? cast[0].name : ""; st.ws = "self"; st.own = "name"; st.whoOpen = false;
+      tag: st.tag && !st.q && !st.imp && st.md !== "sure" && st.md !== "might", tagPr: tagPrOf(st.p), pas: st.pas.on && st.pas.obj.trim() && !shp && !st.imp ? { obj: st.pas.obj.trim(), many: st.pas.many, by: st.pas.by } : null,
+      sty: !shp && !st.imp && !st.q ? st.sty : "", invA: st.invA });
+    st.wt = cast.length ? "char" : "pron"; st.wc = cast[0] ? cast[0].name : ""; st.ws = "self"; st.own = "name"; st.whoOpen = false; st.open = "";
     function whoPanel() {
       if (st.sh.k === "thing") return whoseBar();
       const cur = subjOf(st.p), c = cast.find(x => x.name === st.wc), pr = c ? PRON.find(x => x.k === prOf(c)) : null;
@@ -429,7 +445,7 @@
       else body = `<div class="tm-otherf"><input type="text" maxlength="40" data-oth placeholder="e.g. the old man, a little bird, the children" value="${esc(/^n[12]:/.test(st.p) && !cast.some(x => st.p.includes(x.name)) ? subjOf(st.p) : "")}">
           <span class="tm-sub2"><button type="button" data-on="1" aria-pressed="${st.on !== 2}">👤 one</button><button type="button" data-on="2" aria-pressed="${st.on === 2}">👥 many</button></span><button type="button" class="tm-o" data-othok="1"><b>✓ Use</b></button></div>
         <p class="tm-tip">One → "${esc("the old man")} <b>was</b> …" · Many → "the children <b>were</b> …"</p>`;
-      return `<div class="tm-whobar"><span class="lab">Who?</span><button type="button" class="tm-cur" data-whotog="1" aria-expanded="${st.whoOpen}">${esc(cur.charAt(0).toUpperCase() + cur.slice(1))} <span>${st.whoOpen ? "▴" : "✎ change"}</span></button></div>
+      return `<div class="tm-sayit wb-row"><span class="lab">Who?</span><button type="button" class="wb-cur" data-whotog="1" aria-expanded="${st.whoOpen}">${esc(cur.charAt(0).toUpperCase() + cur.slice(1))}</button><button type="button" class="wb-chg" data-whotog="1" aria-expanded="${st.whoOpen}">${st.whoOpen ? "Close" : "Change"}</button></div>
         ${st.whoOpen ? `<div class="tm-whop"><div class="tm-tabs">${tabs.map(([k, l]) => `<button type="button" data-wt="${k}" aria-selected="${st.wt === k}">${l}</button>`).join("")}</div>${body}</div>` : ""}`;
     }
     const isBe = () => st.sh.k === "describing" || st.sh.k === "person";
@@ -470,39 +486,44 @@
       const subj = subjOf(st.p), vp = PO.imp || PO.pas ? "" : PO.q ? X.aux : (st.neg || st.md ? vpS : vpOf(t)), full = phrase(o.word, PO);
       const needWhen = t.need === "yes" && !st.when && !PO.q && !PO.imp, shown2 = vp ? esc(full).replace(esc(vp), `<b>${esc(vp)}</b>`) : esc(full);
       const GC = chipsOf(F, t, st.p, PO), gOpen = GC.find(c => c.k === st.gc);
-      const canTag = !PO.q && !PO.imp && !!PO.tagPr && st.md !== "sure", canP = !shp && !st.imp && canPas(o.word);
-      const sayit = `<div class="tm-sayit" role="group" aria-label="Say it as"><span class="lab">Say it</span>${[["s", "✔️ telling"], ["n", "🚫 not"], ["q", "❓ asking"], ["nq", "🚫❓ not + asking"], ["i", "👉 telling to"]].filter(([k]) => k !== "nq" || st.full).map(([k, l]) => {
-          const on = k === "i" ? st.imp && !st.neg : st.imp ? (k === "n" && st.neg) : k === "s" ? !st.neg && !st.q : k === "n" ? st.neg && !st.q : k === "q" ? st.q && !st.neg : st.q && st.neg;
-          return `<button type="button" data-sm="${k}" aria-pressed="${on}">${l}</button>`; }).join("")}
-          ${canTag || canP ? `<span class="sep"></span>` : ""}${canTag ? `<button type="button" data-tag="1" aria-pressed="${st.tag}" title="Add a short question at the end">🏷️ …, isn't it?</button>` : ""}${canP ? `<button type="button" data-pas="1" aria-pressed="${st.pas.on}" title="Start with the thing it happens to">🔄 the thing first</button>` : ""}
-          ${shp || st.imp ? "" : `<span class="sep"></span>${MODALS.map(m => `<button type="button" class="md" data-md="${m.k}" aria-pressed="${st.md === m.k}" title="${esc(m.what)}">${m.ico} ${esc(m.name)}</button>`).join("")}`}</div>
-        ${st.full && !shp && !st.imp && !st.q ? `<div class="tm-sayit"><span class="lab">✨ Style</span><button type="button" data-sty="" aria-pressed="${!st.sty}">plain</button><button type="button" data-sty="inv" aria-pressed="${st.sty === "inv"}">Rarely does…</button><button type="button" data-sty="cleft" aria-pressed="${st.sty === "cleft"}">It was … who</button>
-          ${st.sty === "inv" ? ["never", "rarely", "seldom", "hardly ever", "little"].map(a => `<button type="button" class="md" data-inva="${a}" aria-pressed="${st.invA === a}">${a}</button>`).join("") : ""}</div>` : ""}
+      const canTag = !PO.q && !PO.imp && !!PO.tagPr && st.md !== "sure" && st.md !== "might", canP = !shp && !st.imp && canPas(o.word);
+      const pick = (key, label, cur, opts) => { const open = st.open === key;
+        return `<div class="tm-sayit wb-row"><span class="lab">${label}</span><button type="button" class="wb-cur" data-open="${key}" aria-expanded="${open}">${cur}</button><button type="button" class="wb-chg" data-open="${key}" aria-expanded="${open}">${open ? "Close" : "Change"}</button></div>${open ? `<div class="wb-opts">${opts}</div>` : ""}`; };
+      const grp = (title, html) => `<div class="tm-sayit wb-grp"><span class="lab">${title}</span>${html}</div>`;
+      const whenRow = st.imp ? "" : pick("when", "When?", `${t.ico} ${esc(t.name)}`, lineHtml(L, st.k, "data-tk", x => `${x.name}: ${vpOf(x)}`)) + timeChips(t);
+      const cur3 = st.imp ? "i" : st.q ? "q" : "s";
+      const sayRow = `<div class="tm-sayit wb-row"><span class="lab">Say it</span><span class="wb-tabs" role="tablist">${[["s", "✔️ telling"], ["q", "❓ asking"], ["i", "👉 telling to"]].map(([k, l]) => `<button type="button" role="tab" data-sm="${k}" aria-selected="${cur3 === k}" aria-pressed="${cur3 === k}">${l}</button>`).join("")}</span>
+        <label class="wb-not"><input type="checkbox" data-negc ${st.neg ? "checked" : ""}> 🚫 not</label></div>`;
+      const m0 = MODALS.find(m => m.k === st.md), styOk = !shp && !st.imp && !st.q;
+      const moreCur = [m0 && !shp && !st.imp ? `${m0.ico} ${esc(m0.name)}` : "", st.tag && canTag ? "🏷️ …, isn't it?" : "", st.pas.on && canP ? "🔄 the thing first" : "", st.sty && styOk ? (st.sty === "inv" ? "✨ Rarely does…" : "✨ It was … who") : ""].filter(Boolean).join(" · ") || "＋ add";
+      const moreRow = st.imp && !canP ? "" : pick("more", "More", moreCur,
+        (shp || st.imp ? "" : grp("Can / must / should", `<button type="button" data-md="" aria-pressed="${!st.md}">none</button>` + MODALS.map(m => `<button type="button" class="md" data-md="${m.k}" aria-pressed="${st.md === m.k}" title="${esc(m.what)}">${m.ico} ${esc(m.name)}</button>`).join("")))
+        + (canTag || canP ? grp("Check / turn", `${canTag ? `<button type="button" data-tag="1" aria-pressed="${st.tag}" title="Add a short question at the end">🏷️ …, isn't it?</button>` : ""}${canP ? `<button type="button" data-pas="1" aria-pressed="${st.pas.on}" title="Start with the thing it happens to">🔄 the thing first</button>` : ""}`) : "")
+        + (styOk ? grp("✨ Style", `<button type="button" data-sty="" aria-pressed="${!st.sty}">plain</button><button type="button" data-sty="inv" aria-pressed="${st.sty === "inv"}">Rarely does…</button><button type="button" data-sty="cleft" aria-pressed="${st.sty === "cleft"}">It was … who</button>
+          ${st.sty === "inv" ? ["never", "rarely", "seldom", "hardly ever", "little"].map(a => `<button type="button" class="md" data-inva="${a}" aria-pressed="${st.invA === a}">${a}</button>`).join("") : ""}`) : ""));
+      const sayit = `${whenRow}${sayRow}${moreRow}
         ${canP && st.pas.on ? `<div class="tm-sayit tm-pas"><span class="lab">What?</span><input type="text" maxlength="40" data-pobj value="${esc(st.pas.obj)}" placeholder="e.g. the cake, my homework" aria-label="What did it happen to?" style="border:1.5px solid #c7d2fe;border-radius:999px;padding:3px 10px;font:inherit;min-width:12em">
           <button type="button" data-pmany="0" aria-pressed="${!st.pas.many}">👤 one</button><button type="button" data-pmany="1" aria-pressed="${st.pas.many}">👥 many</button><button type="button" data-pby="1" aria-pressed="${st.pas.by}">by ${esc(subjOf(st.p).toLowerCase() === "i" ? "me" : (PRON.find(r => r.sub === subjOf(st.p).toLowerCase()) || {}).obj || subjOf(st.p))}</button></div>` : ""}
         ${GC.length ? `<div class="tm-gcs">${GC.map(c => `<button type="button" class="tm-gc" data-gc="${c.k}" aria-expanded="${st.gc === c.k}">🧩 ${esc(c.name)}</button>`).join("")}</div>${gOpen ? `<div class="tm-gr">${esc(gOpen.rule)}<span class="ar" dir="rtl" lang="ar">${esc(gOpen.ar)}</span></div>` : ""}` : ""}`;
-      el.innerHTML = `<div class="tm" role="group" aria-label="Verb time line for ${esc(F.word)}">${top}
-        ${st.full && !shp ? `<div class="tm-top"><div class="tm-forms">${[["Base", F.base], ["He/she", F.s], ["Past", F.past], ["Past participle", F.pp], ["-ing", F.ing]].map(([l, x], n) => `<span class="${F.irregular && (n === 2 || n === 3) ? "irr" : ""}"><small>${l}</small>${esc(x)}</span>`).join("")}</div></div>` : ""}${whoPanel()}
-        ${st.full && F.irregular && !shp ? `<small style="color:#b45309;font-weight:800">⚡ Irregular verb: its past is not "-ed"</small>` : ""}
-        <div class="tm-line"><div class="tm-zones" style="grid-template-columns:${nowAt}% ${100 - nowAt}%"><span style="text-align:left">⏮ PAST</span><span style="text-align:right">FUTURE ⏭</span></div>
-          <div class="tm-track"><div class="tm-now" style="left:calc(${nowAt}% - 1px)" title="Now"></div><span class="tm-nowl" style="left:${nowAt}%">NOW</span></div>
-          <div class="tm-stops">${L.map((x, n) => `<button type="button" class="tm-stop${x.k === st.k ? " on" : ""}" style="left:${pos(n)}%" data-tk="${x.k}" title="${esc(x.name)}: ${esc(vpOf(x))}" aria-label="${esc(x.name)}" aria-pressed="${x.k === st.k}">${x.ico}</button>`).join("")}</div></div>
-        <div class="tm-say"${anim ? "" : ' style="animation:none"'}>${st.full ? `<span class="n">${esc(t.name)} · ${t.z === "now" ? "now" : t.z}</span>` : ""}<span class="s">${shown2}${/[?!]$/.test(full) ? "" : "."}</span>${shp ? `<span class="wh">${SHI[shp.k][0]} "${esc(shp.w)}" is not a doing word, so "${esc(beOf(t, st.p))}" carries the time.</span>` : ""}${st.full && !shp && o.partners && o.partners.length ? `<span class="wh">✨ With your partner words: ${esc(o.partners.join(", "))}</span>` : ""}${st.full && !shp ? `<span class="wh">${esc(t.when)}</span>${examples(t, F, st, subj)}` : ""}${timeChips(t)}${st.full && !shp && STATIVE.has(F.base.split(" ")[0]) && /ing\b/.test(vp) && !/going to/.test(vp) ? `<span class="wh" style="color:#b45309;font-weight:700">⚠️ "${esc(F.base)}" is a thinking or feeling word. We usually don't use it with "-ing": say "${esc(TENSES.find(x => x.k === (t.z === "past" ? "past" : t.z === "future" ? "future" : "present")).f(F, st.p))}" instead.</span>` : ""}</div>
+      el.innerHTML = `<div class="tm wb" role="group" aria-label="Verb time line for ${esc(F.word)}">${top}
+        <div class="tm-say"${anim ? "" : ' style="animation:none"'}>${st.full ? `<span class="n">${esc(t.name)} · ${t.z === "now" ? "now" : t.z}</span>` : ""}<span class="s">${shown2}${/[?!]$/.test(full) ? "" : "."}</span>${shp ? `<span class="wh">${SHI[shp.k][0]} "${esc(shp.w)}" is not a doing word, so "${esc(beOf(t, st.p))}" carries the time.</span>` : ""}${st.full && !shp && o.partners && o.partners.length ? `<span class="wh">✨ With your partner words: ${esc(o.partners.join(", "))}</span>` : ""}${st.full && !shp ? `<span class="wh">${esc(t.when)}</span>${examples(t, F, st, subj)}` : ""}${st.full && !shp && STATIVE.has(F.base.split(" ")[0]) && /ing\b/.test(vp) && !/going to/.test(vp) ? `<span class="wh" style="color:#b45309;font-weight:700">⚠️ "${esc(F.base)}" is a thinking or feeling word. We usually don't use it with "-ing": say "${esc(TENSES.find(x => x.k === (t.z === "past" ? "past" : t.z === "future" ? "future" : "present")).f(F, st.p))}" instead.</span>` : ""}</div>
+        ${st.full && !shp ? `<div class="tm-top" style="justify-content:center"><div class="tm-forms">${[["Base", F.base], ["He/she", F.s], ["Past", F.past], ["Past participle", F.pp], ["-ing", F.ing]].map(([l, x], n) => `<span class="${F.irregular && (n === 2 || n === 3) ? "irr" : ""}"><small>${l}</small>${esc(x)}</span>`).join("")}</div></div>` : ""}
+        ${st.full && F.irregular && !shp ? `<small style="color:#b45309;font-weight:800;text-align:center">⚡ Irregular verb: its past is not "-ed"</small>` : ""}${whoPanel()}
         ${sayit}
-        <div class="tm-spk" aria-live="polite" style="text-align:center"></div><div class="tm-nav">${window.Speak && Speak.ok ? `<button type="button" data-tm-say="1" title="Say the sentence; I listen">🎤 Say it</button>` : ""}<button type="button" data-tm-step="-1" ${j === 0 ? "disabled" : ""}>◀ Earlier</button>${o.onPick ? (needWhen ? `<button type="button" class="use" disabled title="This time needs a time word">⏰ Choose a time word first</button>` : `<button type="button" class="use" data-tm-use="1">Use "${esc(full)}"</button>`) : `<button type="button" data-tm-hear="1">🔊 Hear</button>`}<button type="button" data-tm-step="1" ${j === L.length - 1 ? "disabled" : ""}>Later ▶</button></div>
+        <div class="tm-spk" aria-live="polite" style="text-align:center"></div><div class="tm-nav">${window.Speak && Speak.ok ? `<button type="button" data-tm-say="1" title="Say the sentence; I listen">🎤 Say it</button>` : ""}${st.imp ? "" : `<button type="button" data-tm-step="-1" ${j === 0 ? "disabled" : ""}>◀ Earlier</button>`}${o.onPick ? (needWhen ? `<button type="button" class="use" disabled title="This time needs a time word">⏰ Choose a time word first</button>` : `<button type="button" class="use" data-tm-use="1">Use "${esc(full)}"</button>`) : ""}${st.imp ? "" : `<button type="button" data-tm-step="1" ${j === L.length - 1 ? "disabled" : ""}>Later ▶</button>`}<button type="button" data-tm-hear="1">🔊 Hear</button></div>
         ${st.full ? `<div class="tm-seg" role="group" aria-label="How many times" style="justify-self:center">${[[1, "⭐ 3 times"], [2, "⭐⭐ 7 times"], [3, "⭐⭐⭐ all 12"]].map(([d, l]) => `<button type="button" data-td="${d}" aria-pressed="${d === st.d}">${l}</button>`).join("")}</div>` : ""}<button type="button" class="tm-more" data-full="1" aria-expanded="${st.full}">${st.full ? "✕ Less" : "ℹ️ Full details"}</button></div>`;
     }
     el.onclick = e => { const k = e.target.closest("[data-tk]"); if (k) { st.k = k.dataset.tk; draw(true); return; }
       const sm = e.target.closest("[data-sm]"); if (sm) { const v = sm.dataset.sm;
-        if (v === "i") { st.imp = true; st.neg = false; st.q = false; } else if (st.imp && v === "n") { st.neg = !st.neg; } else { st.imp = false; st.neg = v === "n" || v === "nq"; st.q = v === "q" || v === "nq"; }
-        st.gc = ""; draw(true); return; }
+        st.imp = v === "i"; st.q = v === "q"; st.open = st.open === "when" && st.imp ? "" : st.open; st.gc = ""; draw(true); return; }
+      const op = e.target.closest("[data-open]"); if (op) { st.open = st.open === op.dataset.open ? "" : op.dataset.open; draw(false); return; }
       const sy = e.target.closest("[data-sty]"); if (sy) { st.sty = sy.dataset.sty; st.gc = st.sty === "inv" ? "inversion" : st.sty === "cleft" ? "cleft" : ""; draw(true); return; }
       const ia = e.target.closest("[data-inva]"); if (ia) { st.invA = ia.dataset.inva; draw(true); return; }
       if (e.target.closest("[data-tag]")) { st.tag = !st.tag; st.gc = st.tag ? "tag" : ""; draw(true); return; }
       if (e.target.closest("[data-pas]")) { st.pas.on = !st.pas.on; if (st.pas.on && !st.pas.obj) st.pas.obj = "it"; st.gc = st.pas.on ? "passive" : ""; draw(true); return; }
       const pm = e.target.closest("[data-pmany]"); if (pm) { st.pas.many = pm.dataset.pmany === "1"; draw(false); return; }
       if (e.target.closest("[data-pby]")) { st.pas.by = !st.pas.by; draw(false); return; }
-      const md = e.target.closest("[data-md]"); if (md) { st.md = st.md === md.dataset.md ? "" : md.dataset.md; st.gc = st.md ? "modal-" + st.md : ""; draw(true); return; }
+      const md = e.target.closest("[data-md]"); if (md) { st.md = st.md === md.dataset.md ? "" : md.dataset.md; st.open = ""; st.gc = st.md ? "modal-" + st.md : ""; draw(true); return; }
       const gc = e.target.closest("[data-gc]"); if (gc) { st.gc = st.gc === gc.dataset.gc ? "" : gc.dataset.gc; draw(false); return; }
       const sh = e.target.closest("[data-sh]"); if (sh) { const k = sh.dataset.sh, w = sh.dataset.shw, x = k === "verb" ? null : st.fam[k].find(y => y.w === w);
         st.sh = k === "verb" ? { k: "verb" } : { k, w, c: x ? x.c : true, own: st.sh.own || ownOf(st.p), many: false }; st.whoOpen = false; draw(true); return; }
@@ -539,7 +560,7 @@
           phrase: ph, shape: shp, neg: thing ? false : st.neg, q: thing ? false : PO.q, modal: thing ? "" : PO.modal, imp: thing ? false : PO.imp, tag: thing ? false : PO.tag, tagPr: PO.tagPr, pas: thing ? null : PO.pas, sty: thing ? "" : PO.sty, invA: PO.invA,
           grammar: thing ? [] : chipsOf(F, T(st.k), st.p, PO).map(c => c.k) }); } };
     el.oninput = e => { if (e.target.matches && e.target.matches("[data-pobj]")) { st.pas.obj = e.target.value; clearTimeout(st.pt); st.pt = setTimeout(() => { const pos = e.target.selectionStart; draw(false); const i2 = el.querySelector("[data-pobj]"); if (i2) { i2.focus(); try { i2.setSelectionRange(pos, pos); } catch (x) {} } }, 500); } };
-    el.onchange = e => { const x = e.target, keep = st.dt && st.dt.kind === st.dk ? st.dt : {}, set = v => { st.dt = { kind: st.dk, ...keep, ...v }; draw(false); };
+    el.onchange = e => { if (e.target.matches("[data-negc]")) { st.neg = e.target.checked; st.gc = ""; draw(true); return; } const x = e.target, keep = st.dt && st.dt.kind === st.dk ? st.dt : {}, set = v => { st.dt = { kind: st.dk, ...keep, ...v }; draw(false); };
       if (x.matches("[data-dd]")) set({ date: x.value }); else if (x.matches("[data-dtm]")) set({ time: x.value }); else if (x.matches("[data-dy]") && +x.value > 0) set({ year: Math.round(+x.value) }); };
     el.onkeydown = e => { if (e.target.matches && e.target.matches("input")) return; if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; const L = shown(), j = L.findIndex(t => t.k === st.k) + (e.key === "ArrowLeft" ? -1 : 1); if (L[j]) { e.preventDefault(); st.k = L[j].k; draw(true); el.querySelector(".tm-stop.on")?.focus(); } };
     draw(false);
@@ -570,5 +591,5 @@
     const subj = subjOf(p), sj = PEOPLE.some(x => x[1] === subj) && subj !== "I" ? subj.toLowerCase() : subj;
     return [sj, v, (o.rest || "").trim()].filter(Boolean).join(" ");
   }
-  window.Tense = { AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
+  window.Tense = { lineHtml, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
 })();

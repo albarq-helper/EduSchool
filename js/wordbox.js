@@ -35,27 +35,60 @@
   const PERSON = [["i", "I"], ["you", "you"], ["he", "he"], ["she", "she"], ["it", "it"], ["we", "we"], ["they", "they"]];
   const whoName = (p, cast) => /^c:/.test(p) ? p.slice(2) : (PERSON.find(x => x[0] === p) || PERSON[3])[1];
   const who3 = p => /^c:/.test(p) || p === "he" || p === "she" || p === "it";
+
+  // ---------- the "be" sentence engine: the same times, not / asking, can / must / should / might, tags and telling-to as the doing-word box ----------
+  const BE_K = ["pastperf", "usedto", "past", "presperf", "present", "goingto", "future", "futureperf"];
+  const TI = k => (T.TENSES || []).find(t => t.k === k) || { k, name: k, ico: "•", z: "now", lv: 1, sig: [], when: "" };
+  const NEGC = { am: "am not", is: "isn't", are: "aren't", was: "wasn't", were: "weren't", has: "hasn't", have: "haven't", had: "hadn't", will: "won't", did: "didn't", does: "doesn't", do: "don't",
+    can: "can't", could: "couldn't", must: "mustn't", should: "shouldn't", might: "might not" };
+  const MIDW = new Set(["always", "usually", "often", "sometimes", "never", "already", "just"]);
+  const beDepth = () => { try { const s = +localStorage.getItem("tenseDepth"); if (s) return s; } catch (e) {} return 2; };
+  const beTimes = d => BE_K.filter(k => TI(k).lv <= d);
+  // the helper word (aux) and what follows it; ds = works like a normal verb with do / does / did in not and asking
+  function beParts(k, p, md) {
+    const am = p === "i" ? "am" : who3(p) ? "is" : "are", was = p === "i" || who3(p) ? "was" : "were", has = who3(p) ? "has" : "have", dO = who3(p) ? "does" : "do", past = TI(k).z === "past";
+    if (md) {
+      if (md === "can") return past ? { aux: "could", rest: "be" } : { aux: "can", rest: "be" };
+      if (md === "must") return past ? { ds: 1, aux: "did", tell: "had to be", base: "have to be" } : { aux: "must", rest: "be" };
+      if (md === "haveto") return past ? { ds: 1, aux: "did", tell: "had to be", base: "have to be" } : { ds: 1, aux: dO, tell: has + " to be", base: "have to be" };
+      if (md === "sure") return past ? { aux: "must", rest: "have been", negAux: "can't" } : { aux: "must", rest: "be", negAux: "can't" };
+      return past ? { aux: md, rest: "have been" } : { aux: md, rest: "be" };   // should, might
+    }
+    return { pastperf: { aux: "had", rest: "been" }, usedto: { ds: 1, aux: "did", tell: "used to be", base: "use to be" }, past: { aux: was, rest: "" }, presperf: { aux: has, rest: "been" },
+      present: { aux: am, rest: "" }, goingto: { aux: am, rest: "going to be" }, future: { aux: "will", rest: "be" }, futureperf: { aux: "will", rest: "have been" } }[k] || { aux: am, rest: "" };
+  }
+  const j = (...a) => a.filter(Boolean).join(" ");
+  // subj: the words before the verb; p: who it agrees with; X: what comes after "be"; tagPr: the pronoun for a tag
+  function beSentence(subj, p, X, o) {
+    const P = beParts(o.k, p, o.md), mid = MIDW.has(o.when) ? o.when : "", end = mid ? "" : o.when || "";
+    if (o.imp) return cap(j(o.neg ? "Don't be" : "Be", X, end)) + "!";
+    const negA = P.negAux || NEGC[P.aux] || P.aux + " not";
+    if (o.q) {
+      const lead = o.neg && !/ /.test(negA) ? negA : P.aux, nt = o.neg && / /.test(negA) ? "not" : "";
+      return cap(j(lead, subj, nt, mid, P.ds ? P.base : P.rest, X, end)) + "?";
+    }
+    let s;
+    if (P.ds) s = o.neg ? j(subj, NEGC[P.aux], mid, P.base, X, end) : j(subj, mid, P.tell, X, end);
+    else s = o.neg ? j(subj, negA, mid, P.rest, X, end) : j(subj, P.aux, mid, P.rest, X, end);
+    if (o.tag && o.tagPr && o.md !== "sure") { const ta = o.neg ? P.aux : P.aux === "am" ? "aren't" : NEGC[P.aux] || P.aux + "n't"; return cap(s) + `, ${ta} ${o.tagPr === "i" ? "I" : o.tagPr}?`; }
+    return cap(s) + ".";
+  }
+  const tagOf = (p, cast) => { if (/^c:/.test(p)) { const c = (cast || []).find(x => "c:" + x.name === p); return c && T.prOf ? T.prOf(c) : "they"; } return p; };
+  const KT = st => st.k || st.t || "present";
   function nounSentence(word, st, o) {
-    const c = st.c, tz = st.t || "present", neg = !!st.neg, q = !!st.q;
+    o = o || {}; const c = st.c, k = KT(st), neg = !!st.neg, q = !!st.q, md = st.md || "", when = st.when || "";
     if (st.frame === "point") {
       const ptr = ["this", "that", "these", "those"].includes(st.ptr) ? st.ptr : "this", many = (ptr === "these" || ptr === "those") && c;
       const np = many ? plural(word) : c ? `${T.AN(clean(word).toLowerCase())} ${clean(word).toLowerCase()}` : clean(word).toLowerCase();
-      const b = { present: many ? "are" : "is", past: many ? "were" : "was", future: "will be" }[tz], nb = { present: many ? "aren't" : "isn't", past: many ? "weren't" : "wasn't", future: "won't be" }[tz];
-      const s = q ? (tz === "future" ? `${neg ? "Won't" : "Will"} ${ptr} be ${np}?` : `${cap(neg ? nb : b)} ${ptr} ${np}?`) : `${cap(ptr)} ${neg ? nb : b} ${np}.`;
-      return s;
+      return beSentence(ptr, many ? "they" : "it", np, { k, md, neg, q, when, tag: st.tag && md !== "might" && md !== "sure", tagPr: many ? "they" : "it" });
     }
     const np = nounPhrase(word, st, c, neg, q), many = isMany({ det: st.det || (c ? "a" : "some") }, c);
     const extra = (o.partners || []).filter(Boolean).join(" "), tail = extra ? " " + extra : "";
     if (st.frame === "have") {
-      const p = st.p || "i", S = whoName(p, o.cast), s3 = who3(p);
-      const v = q ? (neg ? { present: `${s3 ? "Doesn't" : "Don't"} ${S} have`, past: `Didn't ${S} have`, future: `Won't ${S} have` }[tz] : { present: `${s3 ? "Does" : "Do"} ${S} have`, past: `Did ${S} have`, future: `Will ${S} have` }[tz])
-        : neg ? `${cap(S)} ${{ present: s3 ? "doesn't have" : "don't have", past: "didn't have", future: "won't have" }[tz]}`
-          : `${cap(S)} ${{ present: s3 ? "has" : "have", past: "had", future: "will have" }[tz]}`;
-      return `${v} ${np}${tail}${q ? "?" : "."}`;
+      const p = st.p || "i", r = T.phrase("have", { tense: k, person: p, partners: [np + tail], neg, q, modal: md, when, tag: st.tag && !q && md !== "sure" && md !== "might", tagPr: tagOf(p, o.cast) });
+      return /[.?!]$/.test(r) ? r : r + ".";
     }
-    const pl = many; // there is / there are
-    const b = { present: pl ? "are" : "is", past: pl ? "were" : "was", future: "will be" }[tz], nb = { present: pl ? "aren't" : "isn't", past: pl ? "weren't" : "wasn't", future: "won't be" }[tz];
-    return q ? (tz === "future" ? `${neg ? "Won't" : "Will"} there be ${np}${tail}?` : `${cap(neg ? nb : b)} there ${np}${tail}?`) : `There ${neg ? nb : b} ${np}${tail}.`;
+    return beSentence("there", many ? "they" : "it", np + tail, { k, md, neg, q, when, tag: st.tag && md !== "might" && md !== "sure", tagPr: "there" });
   }
   function nounChips(word, st) {
     const out = [], c = st.c, det = st.det || (c ? "a" : "some");
@@ -91,14 +124,10 @@
   }
   const CMPS = [["base", "plain"], ["very", "very"], ["er", "-er than"], ["est", "the -est"], ["asas", "as … as"], ["too", "too"], ["enough", "enough"]];
   function adjSentence(word, st, o) {
-    const w = clean(word).toLowerCase(), C = cmp(w), p = st.p || "she", tz = st.t || "present", neg = !!st.neg, q = !!st.q;
-    const S = whoName(p, o.cast), one = who3(p), other = (st.other || "").trim() || "the others", place = st.place || "";
+    o = o || {}; const w = clean(word).toLowerCase(), C = cmp(w), p = st.p || "she";
+    const S = whoName(p, o.cast), other = (st.other || "").trim() || "the others", place = st.place || "";
     const X = { base: w, very: "very " + w, er: `${C.er} than ${other}`, est: `the ${C.est}${place ? " " + place : ""}`, asas: `as ${w} as ${other}`, too: "too " + w, enough: w + " enough" }[st.cmp || "base"];
-    const b = { present: p === "i" ? "am" : one ? "is" : "are", past: p === "i" || one ? "was" : "were", future: "will be" }[tz];
-    const nb = { present: p === "i" ? "am not" : one ? "isn't" : "aren't", past: p === "i" || one ? "wasn't" : "weren't", future: "won't be" }[tz];
-    if (q && neg) return tz === "future" ? `Won't ${S} be ${X}?` : p === "i" && tz === "present" ? `Am I not ${X}?` : `${cap(nb)} ${S} ${X}?`;
-    if (q) return tz === "future" ? `Will ${S} be ${X}?` : `${cap(b)} ${S} ${X}?`;
-    return `${cap(S)} ${neg ? nb : b} ${X}.`;
+    return beSentence(S, p, X, { k: KT(st), md: st.md || "", neg: !!st.neg, q: !!st.q && !st.imp, imp: !!st.imp, when: st.imp ? "" : st.when || "", tag: !!st.tag && st.md !== "might" && st.md !== "sure", tagPr: tagOf(p, o.cast) });
   }
   function adjChips(word, st) {
     const C = cmp(word), w = clean(word).toLowerCase(), k = st.cmp || "base", out = [];
@@ -130,65 +159,93 @@
   // ---------- the box ----------
   function mount(el, o) {
     if (T.css) T.css();
-    if (!document.getElementById("wb-css")) { const c = document.createElement("style"); c.id = "wb-css"; c.textContent =
-      ".wb .wb-row{margin-top:6px}.wb .wb-chg{border:0!important;background:none!important;color:#4338ca!important;text-decoration:underline;padding:3px 4px!important;font-size:.8rem!important}" +
-      ".wb .wb-opts{margin:4px auto 2px;padding:6px 8px;border:1.5px dashed #c7d2fe;border-radius:12px;background:#fff;max-width:36em;display:flex;flex-direction:column;gap:4px}" +
-      ".wb .wb-grp .lab{text-transform:none;letter-spacing:0;font-size:.74rem}.wb .wb-time{align-items:stretch;width:min(22em,100%)}.wb .wb-time input{width:100%;accent-color:#4338ca}" +
-      ".wb .wb-ticks{display:flex;justify-content:space-between;gap:10px;font:700 .76rem var(--f-body,system-ui);color:#3730a3}" +
-      ".wb .wb-tabs{display:inline-flex;border:1.5px solid #c7d2fe;border-radius:999px;overflow:hidden}.wb .wb-tabs button{border:0!important;border-radius:0!important}" +
-      ".wb .wb-not{display:inline-flex;align-items:center;gap:4px;font:700 .85rem var(--f-body,system-ui);color:#3730a3;margin-left:6px;cursor:pointer}.wb .wb-not input{width:16px;height:16px;accent-color:#4338ca}";
-      document.head.appendChild(c); }
     const v = o.v || {}, word = clean(o.word), k = o.kind || kind(v), cast = (o.cast || []).filter(c => c && c.name);
-    const st = Object.assign({ kind: k, t: "present", neg: false, q: false, gc: "" }, k === "adj" ? { cmp: "base", p: cast[0] ? "c:" + cast[0].name : "she", other: cast[1] ? cast[1].name : "", place: "" }
+    const st = Object.assign({ kind: k, k: "present", neg: false, q: false, imp: false, md: "", tag: false, when: "", gc: "", open: "" }, k === "adj" ? { cmp: "base", p: cast[0] ? "c:" + cast[0].name : "she", other: cast[1] ? cast[1].name : "", place: "" }
       : { frame: "there", det: "", c: countable(word, v.tags), p: cast[0] ? "c:" + cast[0].name : "i", ptr: "this" }, o.state || {});
+    if (!o.state || !o.state.k) st.k = (o.state && o.state.t) || "present";
+    let full = false; try { full = localStorage.getItem("tenseFull") === "1"; } catch (x) {}
+    st.full = full; st.d = beDepth();
+    const ph = () => phrase(word, st, { cast, partners: o.partners });
     const pill = (attr, val, on, label, title) => `<button type="button" ${attr}="${esc(val)}" aria-pressed="${!!on}"${title ? ` title="${esc(title)}"` : ""}>${label}</button>`;
-    // Simple layout: each choice shows only what is selected, plus "Change". The full list opens below it, then closes after a pick.
-    const pick = (key, label, cur, opts) => { const open = st.open === key;
-      return `<div class="tm-sayit wb-row"><span class="lab">${label}</span><button type="button" class="wb-cur" data-open="${key}" aria-expanded="${open}" aria-pressed="true">${cur}</button><button type="button" class="wb-chg" data-open="${key}" aria-expanded="${open}">${open ? "Close" : "Change"}</button></div>${open ? `<div class="wb-opts">${opts}</div>` : ""}`; };
+    // each choice shows only what is selected, plus "Change"; the full list opens below and closes after a pick
+    const pick = (key, label, cur, opts, extra) => { const open = st.open === key;
+      return `<div class="tm-sayit wb-row"><span class="lab">${label}</span><button type="button" class="wb-cur" data-open="${key}" aria-expanded="${open}">${cur}</button><button type="button" class="wb-chg" data-open="${key}" aria-expanded="${open}">${open ? "Close" : "Change"}</button>${extra || ""}</div>${open ? `<div class="wb-opts">${opts}</div>` : ""}`; };
     const grp = (title, html) => `<div class="tm-sayit wb-grp"><span class="lab">${title}</span>${html}</div>`;
     const whoLabel = p => /^c:/.test(p) ? `${esc((cast.find(c => "c:" + c.name === p) || {}).emoji || "🙂")} ${esc(p.slice(2))}` : esc(p === "i" ? "I" : p);
-    function whoRow() {
-      return pick("who", "Who?", whoLabel(st.p), (cast.length ? grp("Characters", cast.map(c => pill("data-wp", "c:" + c.name, st.p === "c:" + c.name, `${esc(c.emoji || "🙂")} ${esc(c.name)}`)).join("")) : "")
-        + grp('Pronouns · <bdi lang="ar">ضمائر</bdi>', PERSON.map(([kk, l]) => pill("data-wp", kk, st.p === kk, kk === "i" ? "I" : l)).join("")));
-    }
-    const TIMES = [["past", "⬅️ past"], ["present", "🔄 now"], ["future", "➡️ future"]];
-    function whenRow() {
-      const i = Math.max(0, TIMES.findIndex(x => x[0] === st.t)), open = st.open === "when";
-      return `<div class="tm-sayit wb-row"><span class="lab">When?</span><button type="button" class="wb-cur" data-open="when" aria-expanded="${open}" aria-pressed="true">${TIMES[i][1]}</button><button type="button" class="wb-chg" data-open="when" aria-expanded="${open}">${open ? "Close" : "Change"}</button></div>`
-        + (open ? `<div class="wb-opts wb-time"><input type="range" min="0" max="2" step="1" value="${i}" data-wtr aria-label="When: past, now or future"><div class="wb-ticks">${TIMES.map(x => `<span>${x[1]}</span>`).join("")}</div></div>` : "");
+    const whoRow = () => pick("who", "Who?", whoLabel(st.p), (cast.length ? grp("Characters", cast.map(c => pill("data-wp", "c:" + c.name, st.p === "c:" + c.name, `${esc(c.emoji || "🙂")} ${esc(c.name)}`)).join("")) : "")
+      + grp('Pronouns · <bdi lang="ar">ضمائر</bdi>', PERSON.map(([kk, l]) => pill("data-wp", kk, st.p === kk, kk === "i" ? "I" : l)).join("")));
+    const L = () => beTimes(st.d).map(TI);
+    function whenRows() {
+      const t = TI(st.k), sig = t.sig || [];
+      return pick("when", "When?", `${t.ico} ${esc(t.name)}`, T.lineHtml ? T.lineHtml(L(), st.k, "data-bk", x => x.name) : "")
+        + (sig.length ? `<div class="tm-sig tm-sig2"><span class="lab">🕒 Time words</span>${sig.map(w => `<button type="button" class="tm-w add${st.when === w ? " on" : ""}" data-btw="${esc(w)}" aria-pressed="${st.when === w}">${st.when === w ? "✓ " : ""}${esc(w)}</button>`).join("")}</div>` : "");
     }
     function sayRow() {
-      return `<div class="tm-sayit wb-row"><span class="lab">Say it</span><span class="wb-tabs" role="tablist">${[["s", "✔️ telling"], ["q", "❓ asking"]].map(([kk, l]) => `<button type="button" role="tab" data-sm2="${kk}" aria-selected="${kk === "q" ? !!st.q : !st.q}" aria-pressed="${kk === "q" ? !!st.q : !st.q}">${l}</button>`).join("")}</span>
+      const tabs = [["s", "✔️ telling"], ["q", "❓ asking"]].concat(k === "adj" ? [["i", "👉 telling to"]] : []), cur = st.imp ? "i" : st.q ? "q" : "s";
+      return `<div class="tm-sayit wb-row"><span class="lab">Say it</span><span class="wb-tabs" role="tablist">${tabs.map(([kk, l]) => `<button type="button" role="tab" data-sm2="${kk}" aria-selected="${cur === kk}" aria-pressed="${cur === kk}">${l}</button>`).join("")}</span>
         <label class="wb-not"><input type="checkbox" data-neg ${st.neg ? "checked" : ""}> 🚫 not</label></div>`;
     }
+    const canTag = () => !st.q && !st.imp && st.md !== "sure" && st.md !== "might";
+    function moreRow() {
+      if (st.imp) return "";
+      const MD = T.MODALS || [], m = MD.find(x => x.k === st.md);
+      const cur = [m ? `${m.ico} ${esc(m.name)}` : "", st.tag && canTag() ? "🏷️ …, isn't it?" : ""].filter(Boolean).join(" · ") || "＋ add";
+      return pick("more", "More", cur, grp("Can / must / should", pill("data-bmd", "", !st.md, "none") + MD.map(x => `<button type="button" class="md" data-bmd="${x.k}" aria-pressed="${st.md === x.k}" title="${esc(x.what)}">${x.ico} ${esc(x.name)}</button>`).join(""))
+        + (canTag() ? grp("Check", `<button type="button" data-btag="1" aria-pressed="${!!st.tag}" title="Add a short question at the end">🏷️ …, isn't it?</button>`) : ""));
+    }
+    function chipsNow() {
+      const out = chips(word, st), MD = T.MODALS || [], m = MD.find(x => x.k === st.md);
+      if (m && !st.imp) out.push({ k: "modal-" + m.k, name: `${m.ico} ${m.name}`, rule: m.rule, ar: m.ar });
+      if (st.tag && canTag()) out.push({ k: "tag", name: "🏷️ Question tags", rule: "A short question at the end, to check: a telling sentence takes a not-tag (She is tired, isn't she?), a not-sentence takes a yes-tag (She isn't tired, is she?).", ar: "‏سؤال قصير في آخر الجملة للتأكد: الجملة المثبتة يأتي بعدها سؤال منفي، والمنفية يأتي بعدها سؤال مثبت." });
+      if (st.imp) out.push({ k: "imp", name: "👉 Telling someone: Be …!", rule: "To tell someone what to be, start with Be: Be careful! To stop them: Don't be …!", ar: "‏للطلب نبدأ بـ Be، وللنهي Don't be." });
+      return out;
+    }
+    function fullBox() {
+      if (!st.full) return "";
+      const t = TI(st.k), w = clean(word).toLowerCase(), forms = k === "adj" ? (() => { const C = cmp(word); return [["Plain", w], ["-er / more", C.er], ["-est / most", C.est]]; })()
+        : [["One", w], ["Many", st.c ? plural(word) : "(can't count)"]];
+      return `<div class="tm-top" style="justify-content:center"><div class="tm-forms">${forms.map(([l, x]) => `<span><small>${l}</small>${esc(x)}</span>`).join("")}</div></div>
+        ${st.imp ? "" : `<p class="tm-tip" style="text-align:center"><b>${esc(t.name)}</b>: ${esc(t.when)}</p>`}
+        <div class="tm-seg" role="group" aria-label="How many times" style="justify-self:center;margin:0 auto">${[[1, "⭐ 3 times"], [2, "⭐⭐ more"], [3, "⭐⭐⭐ all 8"]].map(([d, l]) => `<button type="button" data-btd="${d}" aria-pressed="${d === st.d}">${l}</button>`).join("")}</div>`;
+    }
     function draw(anim) {
-      const full = phrase(word, st, { cast, partners: o.partners }), GC = chips(word, st), gOpen = GC.find(c => c.k === st.gc);
+      if (!L().some(x => x.k === st.k)) st.k = "present";
+      const sent = ph(), GC = chipsNow(), gOpen = GC.find(c => c.k === st.gc), LL = L(), jx = LL.findIndex(x => x.k === st.k);
       let rows = "";
       if (k === "noun") {
         const dets = DETS.filter(d => d[3] === "b" || (d[3] === "c") === !!st.c), FR = [["there", "🏠 There is…"], ["have", "🎒 I have…"], ["point", "👉 This is…"]];
-        rows += pick("fr", "Say it with", (FR.find(f => f[0] === st.frame) || FR[0])[1], FR.map(f => pill("data-fr", f[0], st.frame === f[0], f[1])).join(""))
-          .replace('</div>', `<span class="sep"></span>${pill("data-cnt", "1", st.c, st.c ? "🧮 can count" : "🫗 can't count", "Can you count it? Tap to change")}</div>`);
+        if (st.frame === "have") rows += whoRow();
+        rows += pick("fr", "Say it with", (FR.find(f => f[0] === st.frame) || FR[0])[1], FR.map(f => pill("data-fr", f[0], st.frame === f[0], f[1])).join(""),
+          `<span class="sep"></span>${pill("data-cnt", "1", st.c, st.c ? "🧮 can count" : "🫗 can't count", "Can you count it? Tap to change")}`);
         if (st.frame === "point") rows += pick("det", "Which?", esc(st.ptr), ["this", "that"].concat(st.c ? ["these", "those"] : []).map(x => pill("data-ptr", x, st.ptr === x, x)).join(""));
         else { const cur = st.det || (st.c ? "a" : "some"); rows += pick("det", "How many?", esc((DETS.find(d => d[0] === cur) || DETS[0])[1]), dets.map(d => pill("data-det", d[0], cur === d[0], esc(d[1]))).join("")); }
-        if (st.frame === "have") rows += whoRow();
       } else {
-        rows += whoRow();
+        rows += st.imp ? "" : whoRow();
         rows += pick("cmp", "Compare", esc((CMPS.find(c => c[0] === st.cmp) || CMPS[0])[1]), CMPS.map(([kk, l]) => pill("data-cmp", kk, st.cmp === kk, esc(l))).join(""));
         if (st.cmp === "er" || st.cmp === "asas") rows += `<div class="tm-sayit"><span class="lab">${st.cmp === "er" ? "than" : "as"}</span>${cast.filter(c => "c:" + c.name !== st.p).map(c => pill("data-oth", c.name, st.other === c.name, `${esc(c.emoji || "🙂")} ${esc(c.name)}`)).join("")}
           <input type="text" maxlength="30" data-othx value="${esc(cast.some(c => c.name === st.other) ? "" : st.other)}" placeholder="someone or something" style="border:1.5px solid #c7d2fe;border-radius:999px;padding:3px 10px;font:inherit;min-width:10em"></div>`;
         if (st.cmp === "est") rows += `<div class="tm-sayit"><span class="lab">Of what?</span>${[["", "—"], ["in the class", "in the class"], ["in the world", "in the world"], ["in the family", "in the family"], ["of all", "of all"]].map(([v2, l]) => pill("data-plc", v2, st.place === v2, esc(l))).join("")}</div>`;
       }
-      rows += whenRow() + sayRow();
+      rows += (st.imp ? "" : whenRows()) + sayRow() + moreRow();
       const chipsHtml = GC.length ? `<div class="tm-gcs">${GC.map(c => `<button type="button" class="tm-gc" data-gc="${c.k}" aria-expanded="${st.gc === c.k}">🧩 ${esc(c.name)}</button>`).join("")}</div>${gOpen ? `<div class="tm-gr">${esc(gOpen.rule)}<span class="ar" dir="rtl" lang="ar">${esc(gOpen.ar)}</span></div>` : ""}` : "";
       el.innerHTML = `<div class="tm wb" role="group" aria-label="Sentence with ${esc(word)}">
-        <div class="tm-say"${anim ? "" : ' style="animation:none"'}><span class="s">${esc(full)}</span></div>${rows}${chipsHtml}
+        <div class="tm-say"${anim ? "" : ' style="animation:none"'}><span class="s">${esc(sent)}</span></div>${fullBox()}${rows}${chipsHtml}
         ${o.verb && o.onVerb ? `<p class="tm-tip" style="text-align:center">🔀 It comes from the doing word <b>${esc(o.verb)}</b>. <button type="button" class="tm-o" data-wverb="1" style="display:inline-grid"><b>Use ${esc(o.verb)}</b></button></p>` : ""}
-        <div class="tm-spk" aria-live="polite" style="text-align:center"></div><div class="tm-nav">${window.Speak && Speak.ok ? `<button type="button" data-wb-say="1">🎤 Say it</button>` : ""}${o.onPick ? `<button type="button" class="use" data-wb-use="1">Use "${esc(full)}"</button>` : ""}<button type="button" data-wb-hear="1">🔊 Hear</button></div></div>`;
+        <div class="tm-spk" aria-live="polite" style="text-align:center"></div><div class="tm-nav">${window.Speak && Speak.ok ? `<button type="button" data-wb-say="1">🎤 Say it</button>` : ""}${st.imp ? "" : `<button type="button" data-bstep="-1" ${jx <= 0 ? "disabled" : ""}>◀ Earlier</button>`}${o.onPick ? `<button type="button" class="use" data-wb-use="1">Use "${esc(sent)}"</button>` : ""}${st.imp ? "" : `<button type="button" data-bstep="1" ${jx >= LL.length - 1 ? "disabled" : ""}>Later ▶</button>`}<button type="button" data-wb-hear="1">🔊 Hear</button></div>
+        <button type="button" class="tm-more" data-bfull="1" aria-expanded="${st.full}">${st.full ? "✕ Less" : "ℹ️ Full details"}</button></div>`;
     }
+    const setK = kk => { st.k = kk; if (st.when && !(TI(kk).sig || []).includes(st.when)) st.when = ""; };
     el.onclick = e => {
-      const g = (a) => e.target.closest(`[${a}]`);
+      const g = a => e.target.closest(`[${a}]`);
       let x;
       if ((x = g("data-open"))) { const kk = x.dataset.open; st.open = st.open === kk ? "" : kk; return draw(false); }
+      if ((x = g("data-bk"))) { setK(x.dataset.bk); return draw(true); }
+      if ((x = g("data-bstep"))) { const LL = L(), i = LL.findIndex(y => y.k === st.k) + +x.dataset.bstep; if (LL[i]) { setK(LL[i].k); draw(true); } return; }
+      if ((x = g("data-btw"))) { st.when = st.when === x.dataset.btw ? "" : x.dataset.btw; return draw(false); }
+      if ((x = g("data-bmd"))) { st.md = x.dataset.bmd; st.gc = st.md ? "modal-" + st.md : ""; st.open = ""; return draw(true); }
+      if (g("data-btag")) { st.tag = !st.tag; st.gc = st.tag ? "tag" : ""; st.open = ""; return draw(true); }
+      if ((x = g("data-btd"))) { st.d = +x.dataset.btd; try { localStorage.setItem("tenseDepth", st.d); } catch (y) {} return draw(false); }
+      if (g("data-bfull")) { st.full = !st.full; try { localStorage.setItem("tenseFull", st.full ? "1" : "0"); } catch (y) {} return draw(false); }
       if ((x = g("data-fr"))) { st.frame = x.dataset.fr; st.gc = ""; st.open = ""; return draw(true); }
       if (g("data-cnt")) { st.c = !st.c; st.det = ""; st.gc = st.c ? "count" : "uncount"; return draw(true); }
       if ((x = g("data-det"))) { st.det = x.dataset.det; st.gc = ""; st.open = ""; return draw(true); }
@@ -197,17 +254,16 @@
       if ((x = g("data-cmp"))) { st.cmp = x.dataset.cmp; st.gc = ""; st.open = ""; return draw(true); }
       if ((x = g("data-oth"))) { st.other = x.dataset.oth; return draw(true); }
       if ((x = g("data-plc"))) { st.place = x.dataset.plc; return draw(true); }
-      if ((x = g("data-sm2"))) { st.q = x.dataset.sm2 === "q"; return draw(true); }
+      if ((x = g("data-sm2"))) { const m = x.dataset.sm2; st.q = m === "q"; st.imp = m === "i"; st.open = ""; if (st.imp) st.gc = "imp"; else if (st.gc === "imp") st.gc = ""; return draw(true); }
       if ((x = g("data-gc"))) { st.gc = st.gc === x.dataset.gc ? "" : x.dataset.gc; return draw(false); }
       if (g("data-wverb") && o.onVerb) return o.onVerb();
-      if (g("data-wb-say") && window.Speak) { Speak.check(phrase(word, st, { cast, partners: o.partners }), el.querySelector(".tm-spk")); return; }
-      if (g("data-wb-hear")) { try { const u = new SpeechSynthesisUtterance(phrase(word, st, { cast, partners: o.partners })); u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (er) {} return; }
-      if (g("data-wb-use") && o.onPick) { const s = { ...st }; delete s.gc; delete s.open; delete s.tm; o.onPick({ phrase: phrase(word, st, { cast, partners: o.partners }), state: s, grammar: chips(word, st).map(c => c.k) }); }
+      if (g("data-wb-say") && window.Speak) { Speak.check(ph(), el.querySelector(".tm-spk")); return; }
+      if (g("data-wb-hear")) { try { const u = new SpeechSynthesisUtterance(ph()); u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (er) {} return; }
+      if (g("data-wb-use") && o.onPick) { const s = { ...st }; ["gc", "open", "tm", "full", "d"].forEach(z => delete s[z]); s.t = TI(st.k).z === "now" ? "present" : TI(st.k).z; o.onPick({ phrase: ph(), state: s, grammar: chipsNow().map(c => c.k) }); }
     };
     el.onchange = e => { if (e.target.matches("[data-neg]")) { st.neg = e.target.checked; draw(true); } };
-    el.oninput = e => { if (e.target.matches("[data-wtr]")) { st.t = TIMES[+e.target.value][0]; const sp = el.querySelector(".tm-say .s"), cb = el.querySelector('.wb-cur[data-open="when"]'), ub = el.querySelector("[data-wb-use]"), ph = phrase(word, st, { cast, partners: o.partners });
-        if (sp) sp.textContent = ph; if (cb) cb.textContent = TIMES[+e.target.value][1]; if (ub) ub.textContent = `Use "${ph}"`; return; }
-      if (e.target.matches("[data-othx]")) { st.other = e.target.value; clearTimeout(st.tm); st.tm = setTimeout(() => { draw(false); const i2 = el.querySelector("[data-othx]"); if (i2) { i2.focus(); const L = i2.value.length; i2.setSelectionRange(L, L); } }, 450); } };
+    el.oninput = e => { if (e.target.matches("[data-othx]")) { st.other = e.target.value; clearTimeout(st.tm); st.tm = setTimeout(() => { draw(false); const i2 = el.querySelector("[data-othx]"); if (i2) { i2.focus(); const L2 = i2.value.length; i2.setSelectionRange(L2, L2); } }, 450); } };
+    el.onkeydown = e => { if (e.target.matches && e.target.matches("input")) return; if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; const LL = L(), i = LL.findIndex(y => y.k === st.k) + (e.key === "ArrowLeft" ? -1 : 1); if (LL[i]) { e.preventDefault(); setK(LL[i].k); draw(true); } };
     draw(false);
   }
   window.WordBox = { kind, mount, phrase, chips, cmp, plural, countable, nounSentence, adjSentence };
