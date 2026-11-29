@@ -83,7 +83,7 @@ th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 .vh{position:absolute;left:-9999px}
 </style></head><body><div class="wrap">
 <header><a href="index.html">← Helper Academy</a><span class="eyebrow">Science · Human body</span><h1>Human Body Lab</h1>
-<p style="margin:0;color:var(--muted)">Move the hormone sliders and watch the body change. Compare real lab ranges for a man and a woman, then read the report and see what it could mean.</p></header>
+<p style="margin:0;color:var(--muted)">Change a hormone value, move time forward, and compare the body before and after. The 3D body follows testosterone; every other value is explained in the lab report and analysis. Start with the guided example.</p></header>
 <div class="note"><b>Learning model, not medical advice.</b> Numbers are typical adult laboratory reference ranges (labs differ a little). The body pictures are simplified. Real health problems need a doctor, who looks at the whole person, never at one number.</div>
 <div class="bar">
  <div class="seg" role="group" aria-label="Body"><button id="sM" aria-pressed="true">♂ Man</button><button id="sF" aria-pressed="false">♀ Woman</button></div>
@@ -414,7 +414,7 @@ const GUIDE=[
  ["Change one input","Testosterone drops to 130 ng/dL (typical 240–950). Only a few days have passed: the number is LOW, but nothing is visible yet.",()=>{S.v.T=130;S.ti=0;S.mode="after";S.hl=false}],
  ["Let time pass","One year at this level. Muscle has gradually decreased and body fat has risen a little. Hair changes much more slowly.",()=>{S.ti=4;S.mode="after"}],
  ["Before and after","The same person, same camera and light: before the change and one year after.",()=>{S.mode="side";S.hl=false}],
- ["Where it changed","The blue tint marks the regions that lost muscle. Use the view buttons or drag to look from the side and back.",()=>{S.mode="after";S.hl=true}]];
+ ["Where it changed","The coloured tint marks the regions that lost muscle. Use the view buttons or drag to look from the side and back.",()=>{S.mode="after";S.hl=true}]];
 function guideUI(){const g=S.g,el=$("#guide");
  el.innerHTML=g<0?'<div class="row2" style="margin:0;align-items:center"><b>Guided example: low testosterone in an adult man</b><button class="btn" id="gstart">▶ Start</button></div><p class="src" style="margin:4px 0 0">Five steps: baseline, one changed input, elapsed time, before and after, affected regions.</p>'
   :'<b>Guided example: low testosterone</b> <span class="src">step '+(g+1)+' of '+GUIDE.length+'</span><ol>'+GUIDE.map((s,i)=>'<li class="'+(i===g?"cur":i<g?"done":"")+'">'+s[0]+(i===g?": <span style='font-weight:500'>"+s[1]+"</span>":"")+'</li>').join("")+'</ol><div class="row2" style="margin:0"><button class="btn" id="gprev"'+(g===0?" disabled":"")+'>← Back</button><button class="btn on" id="gnext">'+(g===GUIDE.length-1?"Finish":"Next →")+'</button><button class="btn" id="gend">Exit</button></div>';
@@ -480,5 +480,5 @@ const q=new URLSearchParams(location.search);if(q.get("sex")==="F")S.sex="F";
 typical();$("#sM").setAttribute("aria-pressed",S.sex==="M");$("#sF").setAttribute("aria-pressed",S.sex==="F");$("#phases").hidden=S.sex!=="F";render();
 </script>
 <script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js","three/addons/":"./js/vendor/three/jsm/"}}</script>
-<script type="module" src="js/body3d.js?v=6"></script>
+<script type="module" src="js/body3d.js?v=7"></script>
 </body></html>

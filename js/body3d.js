@@ -52,7 +52,7 @@ if (renderer) {
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   rig = new THREE.Group(); scene.add(rig);
 
-  const WHITE = new THREE.Color(0xffffff), YEL = new THREE.Color(0xf2e08a), HLC = new THREE.Color(0x0a5cff);
+  const WHITE = new THREE.Color(0xffffff), YEL = new THREE.Color(0xf2e08a), HLC = new THREE.Color(0x00a6c8);
   const regionTex = {};
   for (const n of ["muscle", "fat"]) { const t = new THREE.TextureLoader().load("assets/models/region_" + n + ".jpg?v=5"); t.flipY = false; t.colorSpace = THREE.NoColorSpace; regionTex[n] = t; }
 
@@ -112,7 +112,7 @@ if (renderer) {
     root.traverse(o => { const d = o.userData.d; if (d) for (const k in a) if (d[k] !== undefined) o.morphTargetInfluences[d[k]] = a[k]; });
     const m = root.userData.mats;
     m.Skin.color.copy(WHITE).lerp(YEL, clamp(c.tint) * 0.55);
-    m.Skin.emissive.copy(HLC).multiplyScalar(hl * 0.45);
+    m.Skin.emissive.copy(HLC).multiplyScalar(hl * 0.38);
     if (st.hlName && m.Skin.emissiveMap !== regionTex[st.hlName]) { m.Skin.emissiveMap = regionTex[st.hlName]; m.Skin.needsUpdate = true; }
     m.Beard.userData.u.uLevel.value = clamp(c.beard); m.BodyHair.userData.u.uLevel.value = clamp(c.bhair);
   }
