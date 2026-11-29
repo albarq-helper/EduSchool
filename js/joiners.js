@@ -134,6 +134,8 @@
 .jseg button[aria-pressed=true]{background:#7c3aed;border-color:#7c3aed;color:#fff}
 .jout{font:800 1.02rem var(--f-display,system-ui);color:#1e1b4b;background:#f5f3ff;border-radius:10px;padding:5px 10px}.jtip{font-size:.82rem;color:#6d28d9}.jtip.warn{color:#b45309;font-weight:700}
 .jmenu{position:absolute;z-index:40;background:var(--sheet,#fff);border:1.5px solid var(--rule,#e2e8f0);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:8px;display:grid;gap:4px;min-width:250px}
+.jbox .wb-ic>button.todo .c{border-style:dashed;border-color:#a78bfa;color:#7c3aed}
+.jpanel .jcl,.jpanel .jslot{border-style:solid}
 .jpanel{border:1.5px dashed #ddd6fe;border-radius:14px;background:#fff;padding:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.jpanel .wb-card[aria-pressed="true"]{border-color:#7c3aed!important;background:#f5f3ff!important;box-shadow:0 0 0 3px #ede9fe}.jpanel .wb-card i{color:#6d28d9}
 .jbox .wb-ic{justify-content:flex-start}.jbox .wb-ic>button.on .c{background:#7c3aed;border-color:#7c3aed}.jbox .wb-ic>button[aria-expanded="true"] .c{box-shadow:0 0 0 4px #ede9fe;border-color:#7c3aed}
 .jmenu button{all:unset;cursor:pointer;padding:7px 10px;border-radius:10px;font:700 .92rem var(--f-body,system-ui);display:grid}.jmenu button:hover{background:#f5f3ff}.jmenu small{color:#64748b;font-weight:600}`;
@@ -148,7 +150,9 @@
     comma: SV('<circle cx="12" cy="10" r="2.2"/><path d="M13.8 11c0 3-1.3 5-3.3 6"/>'),
     list: SV('<path d="M9 7h10M9 12h10M9 17h10"/><circle cx="5" cy="7" r=".6"/><circle cx="5" cy="12" r=".6"/><circle cx="5" cy="17" r=".6"/>'),
     cut: SV('<circle cx="6.5" cy="17" r="2.5"/><circle cx="17.5" cy="17" r="2.5"/><path d="M8.3 15.3L18 5M15.7 15.3L6 5"/>'),
-    form: SV('<path d="M5 12h4l2-5 2 10 2-5h4"/>')
+    form: SV('<path d="M5 12h4l2-5 2 10 2-5h4"/>'),
+    part: SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+    word: SV('<rect x="4" y="6" width="16" height="12" rx="3"/><path d="M8 12h8"/>')
   };
   const ico = k => JICO[k] || (window.Tense && Tense.ICO && Tense.ICO[k]) || JICO.form;
   const plainLab = l => String(l).replace(/<[^>]*>/g, "").replace(/^[^A-Za-z(…"']+/u, "").trim();
@@ -161,7 +165,13 @@
   function frame(b, k, act, cast) {
     addCss(); const T = TYPES[b.t]; if (!T) return "";
     const on = n => act && act[0] === k && act[1] === n, A = age();
-    const wslot = (x, n) => `<span class="jslot${filled(x) ? " full" : ""}${on(n) ? " act" : ""}" data-jslot="${k}|${n}" role="button" tabindex="0" title="Tap, then pick a word on the left">${filled(x) ? `${canArt(x, cast) ? `<button type="button" class="jart${x.a ? " on" : ""}" data-jart="${k}|${n}" title="${x.a ? "Tap to change: a/an → the → nothing" : "Does it need a, an or the? Tap to add"}">${x.a ? esc(artOf(x, wordOf(x, cast, true))) : "＋a/the"}</button>` : ""}${esc(wordOf(x, cast, true))}<button type="button" class="jx" data-jx="${k}|${n}" aria-label="Empty this box">✕</button>` : `<span class="ph">⬚ ${on(n) ? "pick a word" : "tap here"}</span>`}</span>`;
+    // every part to fill becomes a round button too; the part opens below when tapped
+    const SL = [], whoTxt = w => { if (!w) return ""; if (/^c:/.test(w)) return w.slice(2); const S = Tense.subjOf(w); return S === "I" ? S : S.toLowerCase(); };
+    const reg = (n, html, val, full, ico) => { SL.push({ n, html, val, full, ico }); return ""; };
+    const whoC = (html, w) => { SL.push({ n: "w", html: `<span class="jcl full">${html}</span>`, val: whoTxt(w) || "who?", full: false, ico: "who" }); return ""; };
+    const wslot = (x, n) => reg(n, wslotH(x, n), filled(x) ? wordOf(x, cast) : "pick a word", filled(x), "word");
+    const clSlot = (x, n, lab, o2) => reg(n, clSlotH(x, n, lab, o2), [lab, o2 && o2.noWho ? "" : whoTxt(x.who), x.v ? clean(x.v).toLowerCase() : "…"].filter(Boolean).join(" "), !!x.v, "part");
+    const wslotH = (x, n) => `<span class="jslot${filled(x) ? " full" : ""}${on(n) ? " act" : ""}" data-jslot="${k}|${n}" role="button" tabindex="0" title="Tap, then pick a word on the left">${filled(x) ? `${canArt(x, cast) ? `<button type="button" class="jart${x.a ? " on" : ""}" data-jart="${k}|${n}" title="${x.a ? "Tap to change: a/an → the → nothing" : "Does it need a, an or the? Tap to add"}">${x.a ? esc(artOf(x, wordOf(x, cast, true))) : "＋a/the"}</button>` : ""}${esc(wordOf(x, cast, true))}<button type="button" class="jx" data-jx="${k}|${n}" aria-label="Empty this box">✕</button>` : `<span class="ph">⬚ ${on(n) ? "pick a word" : "tap here"}</span>`}</span>`;
     let body = "", ctl = "", tip = T.tip, warn = "";
     // every control becomes a round button: G = [{k, ico, name, val, on, html (panel) | attr (one-tap toggle)}]
     const CARD = (...a) => window.Tense && Tense.card ? Tense.card(...a) : "", CARDS = h => window.Tense && Tense.cards ? Tense.cards(h) : h;
@@ -171,20 +181,21 @@
         return CARD(`data-jopt="${k}|${key}|${v}"`, cur === v, m ? m[1] : "", m ? m[2] : plainLab(l), t2 || "", complete(b) ? text({ ...b, [key]: v }, cast) : ""); }).join("")) }); return ""; };
     const tog = (key, l, t2, ic) => { G.push({ k: key, ico: ic || "star", name: plainLab(l), val: plainLab(l), on: !!b[key], attr: `data-jopt="${k}|${key}|!" aria-pressed="${!!b[key]}"${t2 ? ` title="${esc(t2)}"` : ""}` }); return ""; };
     const TIMES = [["past", "⬅️ past"], ["present", "🔄 now"], ["will", "➡️ future"]];
-    const clSlot = (x, n, lab, o2) => { o2 = o2 || {}; return `<span class="jcl${x.v ? " full" : ""}${on(n) ? " act" : ""}" data-jslot="${k}|${n}" title="Tap, then pick a doing word on the left">
+    const clSlotH = (x, n, lab, o2) => { o2 = o2 || {}; return `<span class="jcl${x.v ? " full" : ""}${on(n) ? " act" : ""}" data-jslot="${k}|${n}" title="Tap, then pick a doing word on the left">
         ${lab ? `<small class="jw">${esc(lab)}</small>` : ""}${o2.noWho ? "" : whoSel(k, n, x, cast, o2.whoNone)}${x.v ? `<span class="jv">${esc(clean(x.v).toLowerCase())}</span><button type="button" class="jx" data-jx="${k}|${n}" aria-label="Take away the verb">✕</button>` : `<span class="ph" style="color:#7c3aed;font-weight:700">⬚ ${on(n) ? "pick a doing word" : "doing word"}</span>`}
         <input data-jrest="${k}|${n}" value="${esc(x.rest || "")}" placeholder="+ more words" aria-label="More words">${o2.noNeg ? "" : `<label><input type="checkbox" data-jneg="${k}|${n}"${x.neg ? " checked" : ""}> not</label>`}</span>`; };
     if (T.kind === "list") {
-      body = (b.s || []).map((x, n) => (n ? `<span class="jw">${n === b.s.length - 1 ? esc(b.end || "and") : ","}</span>` : "") + wslot(x, n)).join("") + (b.s.length < 8 ? `<button type="button" class="jslot" data-jadd="${k}" title="One more">＋</button>` : "");
+      body = (b.s || []).map((x, n) => (n ? `<span class="jw">${n === b.s.length - 1 ? esc(b.end || "and") : ","}</span>` : "") + wslot(x, n)).join("") + (b.s.length < 8 ? (G.push({ k: "add", ico: "more", name: "One more word", val: "one more", on: false, attr: `data-jadd="${k}" title="One more word"` }), "") : "");
       G.push({ k: "end", ico: "list", name: "Last joiner", val: (b.end || "and") + " last", on: b.end === "or", html: CARDS(["and", "or"].map(e => CARD(`data-jend="${k}|${e}"`, (b.end || "and") === e, e === "and" ? "➕" : "🔀", `… ${e} last`, e === "and" ? "all of them" : "just one of them", complete(b) ? text({ ...b, end: e }, cast) : e === "and" ? "milk, eggs and bread" : "tea, milk or juice")).join("")) });
       if (A >= 10) G.push({ k: "ox", ico: "comma", name: "Oxford comma", val: "Oxford comma", on: !!b.ox, attr: `data-jox="${k}" aria-pressed="${!!b.ox}" title="A comma before and / or"` });
     } else if (T.kind === "cond") {
       const L = lvOf(b), C = CONJ.find(x => x.k === b.c) || CONJ[0];
       if (C.real && b.lv && !["zero", "first"].includes(b.lv)) warn = `"${C.name}" is for real things; for imagined ones use "if".`;
       if (C.k === "unless" && b.s[0] && b.s[0].neg) warn = `"Unless" already means "if not": take away the "not".`;
-      const cl = (x, n, lab) => `<span class="jcl${x.v ? " full" : ""}${on(n) ? " act" : ""}" data-jslot="${k}|${n}" title="Tap, then pick a doing word on the left">
+      const clH = (x, n, lab) => `<span class="jcl${x.v ? " full" : ""}${on(n) ? " act" : ""}" data-jslot="${k}|${n}" title="Tap, then pick a doing word on the left">
         <small class="jw">${lab}</small>${whoSel(k, n, x, cast)}${x.v ? `<span class="jv">${esc(clean(x.v).toLowerCase())}</span><button type="button" class="jx" data-jx="${k}|${n}" aria-label="Take away the verb">✕</button>` : `<span class="ph" style="color:#7c3aed;font-weight:700">⬚ ${on(n) ? "pick a doing word" : "doing word"}</span>`}
         <input data-jrest="${k}|${n}" value="${esc(x.rest || "")}" placeholder="+ more words" aria-label="More words"><label><input type="checkbox" data-jneg="${k}|${n}"${x.neg ? " checked" : ""}> not</label></span>`;
+      const cl = (x, n, lab) => reg(n, clH(x, n, lab), [lab, whoTxt(x.who), x.v ? clean(x.v).toLowerCase() : "…"].filter(Boolean).join(" "), !!x.v, "part");
       const invOn = b.inv && C.k === "if" && ["first", "second", "third"].includes(L.k), lab0 = invOn ? { third: "had…", second: "were … to", first: "should…" }[L.k] : C.name, first = cl(b.s[0], 0, b.mf ? lab0 : cap(lab0)), main = cl(b.s[1], 1, b.mf ? "" : "then");
       body = b.mf ? main + first : first + main;
       const live = ch => complete(b) ? text({ ...b, ...ch }, cast) : "";
@@ -217,21 +228,24 @@
       ctl = seg("pt", [["having", "Having done… (first)"], ["ing", "Walking… (same time)"]], b.pt || "having") + seg("f", TIMES, b.f || "past");
     } else if (T.kind === "sub") {
       const SV = [["suggest", "suggest"], ["insist", "insist"], ["recommend", "recommend"], ["demand", "demand"], ["important", "it is important"]];
-      body = (b.sv === "important" ? "" : whoSel(k, 0, { who: b.w0 || "i" }, cast, "", `data-jw0="${k}"`)) + `<span class="jw">${esc((SV.find(x => x[0] === (b.sv || "suggest")) || SV[0])[1])} that</span>` + clSlot(b.s[0] || {}, 0, "");
+      body = (b.sv === "important" ? "" : whoC(whoSel(k, 0, { who: b.w0 || "i" }, cast, "", `data-jw0="${k}"`), b.w0 || "i")) + `<span class="jw">${esc((SV.find(x => x[0] === (b.sv || "suggest")) || SV[0])[1])} that</span>` + clSlot(b.s[0] || {}, 0, "");
       ctl = seg("sv", SV, b.sv || "suggest") + seg("f", [["past", "⬅️ past"], ["present", "🔄 now"]], b.f || "present");
     } else if (T.kind === "so") {
-      body = whoSel(k, 0, { who: b.who0 || "it" }, cast, "", `data-jwho0="${k}"`) + `<span class="jw">${b.su === "such" ? "… such a" : "… so"}</span>` + wslot(b.s[0], 0)
-        + (b.su === "such" ? `<input data-jtxt="${k}|noun" value="${esc(b.noun || "")}" placeholder="day, dog…" aria-label="Which thing?" style="width:7em;font:700 .88rem var(--f-body,system-ui);border:1.5px solid #ddd6fe;border-radius:8px;padding:3px 6px">` : "")
+      body = whoC(whoSel(k, 0, { who: b.who0 || "it" }, cast, "", `data-jwho0="${k}"`), b.who0 || "it") + `<span class="jw">${b.su === "such" ? "… such a" : "… so"}</span>` + wslot(b.s[0], 0)
+        + (b.su === "such" ? `<label class="jw" style="display:inline-flex;gap:6px;align-items:center">which thing? <input data-jtxt="${k}|noun" value="${esc(b.noun || "")}" placeholder="day, dog…" aria-label="Which thing?" style="width:7em;font:700 .88rem var(--f-body,system-ui);border:1.5px solid #ddd6fe;border-radius:8px;padding:3px 6px"></label>` : "")
         + `<span class="jw">that</span>` + clSlot(b.s[1] || {}, 1, "");
       ctl = seg("su", [["so", "so …"], ["such", "such a …"]], b.su || "so") + seg("f", TIMES, b.f || "past");
     } else body = wslot(b.s[0], 0) + `<span class="jw">${esc(T.parts[1])}</span>` + wslot(b.s[1], 1);
     if (!T.kind) body = `<span class="jw">${esc(cap(T.parts[0]))}</span>` + body;
     const out = text(b, cast);
+    const P2 = SL.map(x => ({ k: "s" + x.n, ico: x.ico, name: "Fill this part", val: x.val, on: x.full, html: x.html, slot: x.n !== "w" }));
+    G.unshift(...P2); // the parts first, in sentence order
+    if (act && act[0] === k && SL.some(x => x.n === act[1]) && (OPEN[k] === undefined || /^s\d+$/.test(OPEN[k] || ""))) OPEN[k] = "s" + act[1];
     const op = G.some(g => g.k === OPEN[k] && g.html) ? OPEN[k] : "";
-    const row = G.length ? `<div class="wb-ic" role="toolbar">${G.map(g => g.html ? `<button type="button" data-jop="${k}|${g.k}" class="${g.on ? "on" : ""}" aria-expanded="${op === g.k}" title="${esc(g.name)}: ${esc(g.val)}"><span class="c">${ico(g.ico)}</span><span class="v">${esc(g.val)}</span></button>`
+    const row = G.length ? `<div class="wb-ic" role="toolbar">${G.map(g => g.html ? `<button type="button" data-jop="${k}|${g.k}" class="${g.on ? "on" : ""}${g.slot && !g.on ? " todo" : ""}" aria-expanded="${op === g.k}" title="${esc(g.name)}: ${esc(g.val)}"><span class="c">${ico(g.ico)}</span><span class="v">${esc(g.val)}</span></button>`
       : `<button type="button" ${g.attr} class="${g.on ? "on" : ""}"><span class="c">${ico(g.ico)}</span><span class="v">${esc(g.val)}</span></button>`).join("")}</div>` : "";
     const panel = op ? `<div class="jpanel">${G.find(g => g.k === op).html}${window.Tense && Tense.acBox ? Tense.acBox() : ""}</div>` : "";
-    return `<span class="jbox"><span class="jhd"><span class="jt">🔗 ${esc(T.i)} ${esc(T.name)}</span>${ctl}</span>${complete(b) ? `<span class="jout">${esc(out)}</span>` : ""}${row}${panel}<span class="jslots">${body}</span>
+    return `<span class="jbox"><span class="jhd"><span class="jt">🔗 ${esc(T.i)} ${esc(T.name)}</span>${ctl}</span>${complete(b) ? `<span class="jout">${esc(out)}</span>` : ""}${row}${panel}${(() => { const left = body.replace(/<(span|small) class="jw">[^<]*<\/\1>/g, "").trim(); return left ? `<span class="jslots">${left}</span>` : ""; })()}
       <span class="jtip${warn ? " warn" : ""}">${warn ? "⚠️ " + esc(warn) : "💡 " + esc(tip)}</span>${T.ar && !warn ? `<span class="jtip" dir="rtl" lang="ar">${esc(T.ar)}</span>` : ""}</span>`;
   }
   // the 🔗 Joiners menu (only the ones for her age)
@@ -244,6 +258,6 @@
     setTimeout(() => document.addEventListener("click", off, true));
     m.onclick = e => { const b = e.target.closest("[data-jpick]"); if (!b) return; m.remove(); document.removeEventListener("click", off, true); onPick(b.dataset.jpick); };
   }
-  const api = { open: (k, key) => { OPEN[k] = OPEN[k] === key ? "" : key; }, shut: k => { if (k == null) Object.keys(OPEN).forEach(x => delete OPEN[x]); else delete OPEN[k]; }, TYPES, LV, CONJ, make, text, complete, label, words, nextEmpty, frame, menu, filled, age, AN, vvKind, isNoun: null, isPerson: null };
+  const api = { open: (k, key) => { OPEN[k] = OPEN[k] === key ? "" : key; }, isOpen: (k, key) => OPEN[k] === key, shut: k => { if (k == null) Object.keys(OPEN).forEach(x => delete OPEN[x]); else delete OPEN[k]; }, TYPES, LV, CONJ, make, text, complete, label, words, nextEmpty, frame, menu, filled, age, AN, vvKind, isNoun: null, isPerson: null };
   window.Joiners = api;
 })();
