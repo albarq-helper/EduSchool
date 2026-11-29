@@ -1,7 +1,6 @@
 /* Human Body Lab: 3D viewer (Three.js).
-   Model: adult male, built from the MakeHuman CC0 base mesh and body-shape targets (assets/models/README.md).
-   Wired now: muscle volume (morph targets muscle_min / muscle_max) and a skin-colour tint.
-   Everything else is shown as pending in the page. */
+   The page decides WHAT to show (appearance values); this file only draws it.
+   Appearance values: muscle and fat in -1..1 (0 = typical), beard, bhair and tint in 0..1. */
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -9,16 +8,16 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const host = document.getElementById("view3d"), canvas = host.querySelector("canvas");
 const $ = s => document.querySelector(s), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-let renderer, scene, camera, controls, rig, main, ghost, ready = false, want = null;
-const tw = { cam: null, tgt: null };
-const N0 = { mmax: 0, mmin: 0, wmax: 0, wmin: 0, tint: 0, beard: 0, bhair: 0 };
-const state = { cur: { ...N0 }, to: { ...N0 }, cmp: false, female: false, x: 0 };
+const KEYS = ["muscle", "fat", "beard", "bhair", "tint"];
+const Z0 = { muscle: 0, fat: 0, beard: 0, bhair: 0, tint: 0 };
+let renderer, scene, camera, controls, rig, main, ghost, ready = false;
+const st = { cur: { ...Z0 }, now: { ...Z0 }, base: { ...Z0 }, mode: "after", female: false, x: 0, hl: 0, hlTo: 0, hlName: null, view: "front", tw: null, snap: false };
+const SEP = 0.4, FOV = 30;
 
 function fail(msg) { console.warn("3D unavailable:", msg); window.NO3D = true; const v = $("#vload"); if (v) v.remove(); if (typeof paint === "function") paint(); }
 
-try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-} catch (e) { fail(e.message); }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" }); }
+catch (e) { fail(e.message); }
 
 if (renderer) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -26,135 +25,148 @@ if (renderer) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
-  renderer.localClippingEnabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.localClippingEnabled = true;
   scene = new THREE.Scene();
-  const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.7;
-  scene.background = null;
-  camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-  camera.position.set(0, 1.05, 4.1);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.06).texture;
+  scene.environmentIntensity = 0.62;
+  camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 50);
   controls = new OrbitControls(camera, canvas);
-  controls.target.set(0, 0.95, 0);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.minDistance = 0.7; controls.maxDistance = 7; controls.maxPolarAngle = Math.PI * 0.56;
-  controls.enablePan = false;
-  // soft studio lighting: large key, gentle fill, warm rim, ambient bounce
-  const key = new THREE.DirectionalLight(0xfff1e2, 1.7); key.position.set(1.6, 4.6, 2.8); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 9; key.shadow.blurSamples = 16; key.shadow.bias = -0.0003; key.shadow.normalBias = 0.01;
+  controls.minDistance = 0.5; controls.maxDistance = 9; controls.maxPolarAngle = Math.PI * 0.56; controls.enablePan = false;
+
+  // soft studio light: broad key from the front-left, low fill, gentle back light. Same for every view and for before/after.
+  const key = new THREE.DirectionalLight(0xfff3e6, 1.15); key.position.set(-1.4, 3.4, 3.6); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.012;
   Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2.4, bottom: -0.5, near: 0.5, far: 12 });
-  const fill = new THREE.DirectionalLight(0xdbe6ff, 0.8); fill.position.set(-3.2, 1.6, 2.6);
-  const rim = new THREE.DirectionalLight(0xffeedd, 1.0); rim.position.set(-1.8, 2.6, -3.0);
-  scene.add(key, fill, rim, new THREE.HemisphereLight(0xffffff, 0xc9ccd4, 0.35));
-  // floor: soft radial pad + subtle contact shadow under the feet
-  const cc = document.createElement("canvas"); cc.width = cc.height = 256; const cx2 = cc.getContext("2d");
-  const gr = cx2.createRadialGradient(128, 128, 8, 128, 128, 128); gr.addColorStop(0, "rgba(40,45,60,0.34)"); gr.addColorStop(0.35, "rgba(40,45,60,0.16)"); gr.addColorStop(1, "rgba(40,45,60,0)");
-  cx2.fillStyle = gr; cx2.fillRect(0, 0, 256, 256);
-  const contact = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cc), transparent: true, depthWrite: false }));
-  contact.rotation.x = -Math.PI / 2; contact.position.y = 0.002; scene.add(contact); state.contact = contact; state.contact2 = contact.clone(); scene.add(state.contact2);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(2.4, 64), new THREE.ShadowMaterial({ opacity: 0.16 }));
+  const fill = new THREE.DirectionalLight(0xe4ecff, 0.55); fill.position.set(3, 1.6, 2.4);
+  const back = new THREE.DirectionalLight(0xffffff, 0.45); back.position.set(0.8, 2.6, -3.2);
+  scene.add(key, fill, back, new THREE.HemisphereLight(0xffffff, 0xcfd3da, 0.55));
+
+  const cc = document.createElement("canvas"); cc.width = cc.height = 256; const g2 = cc.getContext("2d");
+  const gr = g2.createRadialGradient(128, 128, 6, 128, 128, 128); gr.addColorStop(0, "rgba(35,40,55,0.30)"); gr.addColorStop(0.4, "rgba(35,40,55,0.12)"); gr.addColorStop(1, "rgba(35,40,55,0)");
+  g2.fillStyle = gr; g2.fillRect(0, 0, 256, 256);
+  const mkContact = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cc), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.002; scene.add(m); return m; };
+  const c1 = mkContact(), c2 = mkContact();
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(3, 64), new THREE.ShadowMaterial({ opacity: 0.07 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   rig = new THREE.Group(); scene.add(rig);
 
-  const SKIN = new THREE.Color(0xffffff), YEL = new THREE.Color(0xf0dc7a);
+  const WHITE = new THREE.Color(0xffffff), YEL = new THREE.Color(0xf2e08a), HLC = new THREE.Color(0x0a5cff);
+  const regionTex = {};
+  for (const n of ["muscle", "fat"]) { const t = new THREE.TextureLoader().load("assets/models/region_" + n + ".jpg?v=5"); t.flipY = false; t.colorSpace = THREE.NoColorSpace; regionTex[n] = t; }
+
+  const AN = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   function prep(root) {
+    const mats = {};
     root.traverse(o => {
       if (!o.isMesh || !o.material) return;
       o.castShadow = true; o.receiveShadow = true;
       const old = o.material, nm = old.name;
       if (nm === "Skin") {
-        o.material = new THREE.MeshPhysicalMaterial({ map: old.map, normalMap: old.normalMap, normalScale: new THREE.Vector2(0.22, 0.22), color: 0xffffff, roughness: 0.56, metalness: 0,
-          sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xffc9b0), clearcoat: 0.06, clearcoatRoughness: 0.45 });
-        o.material.name = "Skin";
+        // one matte skin material for the whole body: no clearcoat, very little sheen, so shoulders and arms do not look wet or patchy
+        o.material = new THREE.MeshPhysicalMaterial({ map: old.map, normalMap: old.normalMap, normalScale: new THREE.Vector2(0.15, 0.15), roughness: 0.72, metalness: 0,
+          sheen: 0.18, sheenRoughness: 0.7, sheenColor: new THREE.Color(0xffd2bd), emissive: 0x000000, emissiveMap: regionTex.muscle });
       } else {
-        o.material = old.clone(); o.material.name = nm;
-        if (nm === "Shorts") {  // fitted layer trimmed to athletic shorts, slightly inflated so it never sinks into the skin as the body changes
-          o.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.745), new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.968)];
-          o.material.clipShadows = true; o.material.side = THREE.DoubleSide; o.material.roughness = 0.88;
-          o.material.polygonOffset = true; o.material.polygonOffsetFactor = -2; o.material.polygonOffsetUnits = -2;
+        o.material = old.clone();
+        if (nm === "Shorts") {
+          o.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.74), new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.972)];
+          o.material.clipShadows = true; o.material.side = THREE.DoubleSide; o.material.roughness = 0.92;
         }
-        if (nm === "Beard" || nm === "BodyHair") { o.material.transparent = true; o.material.depthWrite = false; o.material.polygonOffset = true; o.material.polygonOffsetFactor = -1; o.material.polygonOffsetUnits = -1; o.castShadow = false; }
-        if (nm === "Hair") { o.material.alphaTest = 0.5; o.material.sheen = 0.3; }
+        if (nm === "Beard" || nm === "BodyHair" || nm === "Hair") {
+          Object.assign(o.material, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.9, envMapIntensity: 0.1 });
+          o.castShadow = false; o.receiveShadow = false; o.renderOrder = nm === "Hair" ? 3 : 2;
+        }
       }
+      for (const k of ["map", "normalMap"]) if (o.material[k]) o.material[k].anisotropy = AN;
+      o.material.name = nm; mats[nm] = o.material;
+      if (o.morphTargetDictionary) o.userData.d = o.morphTargetDictionary;
     });
+    root.userData.mats = mats;
   }
-  new GLTFLoader().load("assets/models/adult_male.glb?v=4", g => {
-    main = g.scene; prep(main);
-    main.traverse(o => { if (o.isMesh && o.morphTargetDictionary) o.userData.body = true; });
-    rig.add(main);
+
+  new GLTFLoader().load("assets/models/adult_male.glb?v=5", g => {
+    main = g.scene; prep(main); rig.add(main);
     ghost = main.clone(true); prep(ghost); ghost.visible = false; rig.add(ghost);
     ready = true; const v = $("#vload"); if (v) v.remove();
-    resize(); if (typeof paint === "function") paint();
+    resize(); goView("front", true); if (typeof paint === "function") paint();
   }, undefined, e => fail(e.message || e));
 
-  function applyTo(root, c) {
-    root.traverse(o => {
-      if (!o.isMesh) return;
-      if (o.morphTargetDictionary) {
-        const d = o.morphTargetDictionary, i = o.morphTargetInfluences;
-        for (const k of ["muscle_max", "muscle_min", "weight_max", "weight_min"]) if (d[k] !== undefined) i[d[k]] = { muscle_max: c.mmax, muscle_min: c.mmin, weight_max: c.wmax, weight_min: c.wmin }[k];
-      }
-      const n = o.material && o.material.name;
-      if (n === "Skin") o.material.color.copy(SKIN).lerp(YEL, c.tint * 0.6);
-      else if (n === "Beard") o.material.opacity = c.beard, o.visible = c.beard > 0.02;
-      else if (n === "BodyHair") o.material.opacity = c.bhair, o.visible = c.bhair > 0.02;
-    });
+  function applyTo(root, c, hl) {
+    const mu = clamp(c.muscle, -1, 1), f = clamp(c.fat, -1, 1);
+    const a = { muscle_max: Math.max(mu, 0), muscle_min: Math.max(-mu, 0), weight_max: Math.max(f, 0), weight_min: Math.max(-f, 0) };
+    // corrective shapes: exact MakeHuman body for combined muscle + weight, instead of simply adding the two changes
+    a.fix_mmax_wmax = a.muscle_max * a.weight_max; a.fix_mmax_wmin = a.muscle_max * a.weight_min;
+    a.fix_mmin_wmax = a.muscle_min * a.weight_max; a.fix_mmin_wmin = a.muscle_min * a.weight_min;
+    root.traverse(o => { const d = o.userData.d; if (d) for (const k in a) if (d[k] !== undefined) o.morphTargetInfluences[d[k]] = a[k]; });
+    const m = root.userData.mats;
+    m.Skin.color.copy(WHITE).lerp(YEL, clamp(c.tint) * 0.55);
+    m.Skin.emissive.copy(HLC).multiplyScalar(hl * 0.45);
+    if (st.hlName && m.Skin.emissiveMap !== regionTex[st.hlName]) { m.Skin.emissiveMap = regionTex[st.hlName]; m.Skin.needsUpdate = true; }
+    m.Beard.opacity = clamp(c.beard); m.BodyHair.opacity = clamp(c.bhair);
   }
 
+  const VIEWS = {
+    front: { d: [0, 0.02, 1], t: [0, 0.875, 0], h: 1.86, w: 0.98, full: 1 }, side: { d: [1, 0.02, 0], t: [0, 0.875, 0], h: 1.86, w: 0.6, full: 1 }, back: { d: [0, 0.02, -1], t: [0, 0.875, 0], h: 1.86, w: 0.98, full: 1 },
+    face: { d: [0, 0, 1], t: [0, 1.61, 0.06], h: 0.36, w: 0.3 }, chest: { d: [0.25, 0.05, 1], t: [0, 1.33, 0.04], h: 0.6, w: 0.66 },
+    arm: { d: [0.45, 0.05, 0.9], t: [0.3, 1.14, 0], h: 0.85, w: 0.5 }, belly: { d: [0.25, 0, 1], t: [0, 1.08, 0.04], h: 0.55, w: 0.55 }, legs: { d: [0, 0.05, 1], t: [0, 0.44, 0], h: 0.98, w: 0.62 }
+  };
+  function camFor(name) {
+    const v = VIEWS[name] || VIEWS.front, side = st.mode === "side";
+    const w = v.w + (side ? 2 * SEP : 0), tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    const dist = Math.max(v.h / (2 * tan), w / (2 * tan * camera.aspect));
+    const dir = new THREE.Vector3(...v.d).normalize(), tgt = new THREE.Vector3(...v.t);
+    if (side && !v.full) tgt.x = 0;
+    return { cam: tgt.clone().addScaledVector(dir, dist), tgt };
+  }
+  function goView(name, instant) {
+    st.view = VIEWS[name] ? name : "front"; const c = camFor(st.view);
+    if (instant) { camera.position.copy(c.cam); controls.target.copy(c.tgt); st.tw = null; } else st.tw = c;
+  }
   function resize() {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    if (ready) goView(st.view, true);
   }
   new ResizeObserver(resize).observe(host);
-
-  const VIEWS = {
-    front: [0, 1.05, 4.1, 0, 0.95, 0], side: [4.1, 1.05, 0, 0, 0.95, 0], back: [0, 1.05, -4.1, 0, 0.95, 0], face: [0, 1.62, 0.95, 0, 1.6, 0.07],
-    chest: [0, 1.36, 1.6, 0, 1.32, 0.05], arm: [1.25, 1.2, 1.2, 0.3, 1.15, 0.05], belly: [0, 1.1, 1.6, 0, 1.08, 0.05], legs: [0, 0.55, 2.3, 0, 0.5, 0.05]
-  };
-  function goView(name) {
-    let v = VIEWS[name]; if (!v) return;
-    if (state.cmp && name !== "face" && name !== "arm") { const k = 1.25; v = [v[0] * k, v[1], v[2] * k, v[3], v[4], v[5]]; }
-    tw.cam = new THREE.Vector3(v[0], v[1], v[2]); tw.tgt = new THREE.Vector3(v[3], v[4], v[5]);
-  }
   document.getElementById("views").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) goView(b.dataset.v); });
 
   window.Body3D = {
-    ready: () => ready,
-    goView,
-    update(m, opt) {
-      state.female = !!opt.female;
-      const pend = $("#pend"); if (pend) pend.hidden = !state.female;
-      const d = m.muscle - m.base.muscle;               // illustrative change vs a typical body of this sex
-      state.to.mmax = clamp(d / 0.18); state.to.mmin = clamp(-d / 0.5); state.to.tint = clamp(m.jaundice);
-      const df = m.fat - m.base.fat;
-      state.to.wmax = clamp(df / 0.3); state.to.wmin = clamp(-df / 0.2);
-      state.base = { beard: clamp((m.base.face - 0.15) / 0.6), bhair: clamp((m.base.hair - 0.1) / 0.6) };
-      state.to.beard = 0.8 * clamp((m.face - 0.15) / 0.6); state.to.bhair = clamp((m.hair - 0.1) / 0.6);
-      if (opt.cmp !== state.cmp) { state.cmp = opt.cmp; goView("front"); }
-      const l = $("#vlbl"); if (l) l.innerHTML = state.cmp ? "<span>Typical (before)</span><span>Now</span>" : "";
-    }
+    ready: () => ready, goView,
+    // now: the changed body; base: the same person before the change; opt.mode: "after" | "before" | "side"
+    show(now, base, opt) {
+      Object.assign(st.now, Z0, now); Object.assign(st.base, Z0, base);
+      st.female = !!opt.female; const pend = $("#pend"); if (pend) pend.hidden = !st.female;
+      st.hlTo = opt.highlight ? 1 : 0; if (opt.highlight) st.hlName = opt.highlight;
+      if (opt.mode !== st.mode) { st.mode = opt.mode; if (ready) goView(st.view); }
+      const l = $("#vlbl"); if (l) l.innerHTML = st.female ? "" : st.mode === "side" ? "<span>Before</span><span>After</span>" : "<span>" + (st.mode === "before" ? "Before" : "After") + "</span>";
+    },
+    jump() { st.snap = true; }
   };
 
   let last = performance.now();
   renderer.setAnimationLoop(t => {
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
-    const k = 1 - Math.exp(-dt * 4);                   // smooth, gradual transition of the body shape
-    for (const n of Object.keys(N0)) state.cur[n] += (state.to[n] - state.cur[n]) * k;
+    const k = st.snap ? 1 : 1 - Math.exp(-dt * 2.6);            // slow, even easing so a change is seen as a transition, not a jump
     if (ready) {
-      main.visible = !state.female; ghost.visible = !state.female && state.cmp;
-      applyTo(main, state.cur);
-      applyTo(ghost, { ...N0, beard: state.base.beard, bhair: state.base.bhair });
-      const tx = state.cmp ? 0.55 : 0; state.x += (tx - state.x) * k;
-      main.position.x = state.x; ghost.position.x = -state.x;
-      state.contact.visible = !state.female; state.contact2.visible = !state.female && state.cmp;
-      state.contact.position.x = state.x; state.contact2.position.x = -state.x;
+      const tgt = st.mode === "before" ? st.base : st.now;
+      for (const n of KEYS) st.cur[n] += (tgt[n] - st.cur[n]) * k;
+      st.hl += (st.hlTo - st.hl) * k;
+      const side = st.mode === "side"; st.x += ((side ? SEP : 0) - st.x) * (st.snap ? 1 : 1 - Math.exp(-dt * 5));
+      main.visible = !st.female; ghost.visible = !st.female && st.x > 0.01;
+      applyTo(main, st.cur, st.hl); if (ghost.visible) applyTo(ghost, st.base, 0);
+      main.position.x = st.x; ghost.position.x = -st.x;
+      c1.visible = main.visible; c2.visible = ghost.visible; c1.position.x = st.x; c2.position.x = -st.x;
+      if (st.snap && st.tw) { camera.position.copy(st.tw.cam); controls.target.copy(st.tw.tgt); st.tw = null; }
+      st.snap = false;
     }
-    if (tw.cam) {
-      camera.position.lerp(tw.cam, k * 1.4); controls.target.lerp(tw.tgt, k * 1.4);
-      if (camera.position.distanceTo(tw.cam) < 0.01) tw.cam = null;
+    if (st.tw) {
+      const kk = 1 - Math.exp(-dt * 5);
+      camera.position.lerp(st.tw.cam, kk); controls.target.lerp(st.tw.tgt, kk);
+      if (camera.position.distanceTo(st.tw.cam) < 0.005) st.tw = null;
     }
     controls.update();
     renderer.render(scene, camera);
   });
+  canvas.addEventListener("pointerdown", () => { st.tw = null; });
 }

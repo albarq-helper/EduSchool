@@ -29,8 +29,9 @@ svg#fig{width:100%;max-height:520px;display:block}
 #view3d canvas{width:100%;height:100%;display:block;outline:none}
 #pend{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;background:rgba(235,239,246,.93);color:#1B2333}
 #pend[hidden]{display:none}#pend b{font:800 1.1rem var(--f-display)}#pend span{font-size:.9rem;max-width:280px}
-#vlbl{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none;font:800 .8rem var(--f-body);color:#5E6A80}
+#vlbl{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none;font:800 .8rem var(--f-body);color:#5E6A80}
 #vload{position:absolute;inset:auto 0 50% 0;text-align:center;font-weight:700;color:#5E6A80}
+.appbox{margin-top:10px;border:1px solid var(--rule);border-radius:12px;padding:10px}.ap{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:4px 8px;font-weight:800;font-size:.84rem;margin-top:6px}.ap span{font-weight:600;color:var(--muted);font-size:.8rem}.ap input{grid-column:1/-1;width:100%}.regions{margin-top:8px;font-size:.84rem;background:var(--soft);border-radius:10px;padding:8px 12px}.regions ul{margin:4px 0 0;padding-left:18px}.regions[hidden]{display:none}.credits{margin-top:10px;font-size:.8rem;color:var(--muted)}.credits summary{cursor:pointer;font-weight:800}
 .cap{margin-top:8px;font-size:.8rem;color:var(--muted)}.cap ul{margin:4px 0 0;padding-left:0;list-style:none}.cap li{padding:2px 0}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .stat{background:var(--paper);border-radius:9px;padding:6px 9px;font-size:.82rem;color:var(--muted)}
@@ -93,13 +94,27 @@ th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
   <div id="view3d" aria-label="3D human body. Drag to rotate, scroll or pinch to zoom."><canvas></canvas><div id="pend" hidden><b>Adult female model: pending</b><span>This first version has one professional adult male model. The female model will be added next. The sliders, lab report and analysis already work for a woman.</span></div><div id="vlbl"></div><div id="vload">Loading 3D model…</div></div>
   <div class="row2" id="views"><button class="btn" data-v="front">Front</button><button class="btn" data-v="side">Side</button><button class="btn" data-v="back">Back</button><button class="btn" data-v="face">Face</button><button class="btn" data-v="chest">Chest</button><button class="btn" data-v="arm">Arm</button><button class="btn" data-v="belly">Waist</button><button class="btn" data-v="legs">Legs</button></div>
   <div id="figs" style="display:none;gap:4px"><div id="f0w" style="flex:1;display:none"><div class="src" style="text-align:center">Typical (before)</div><svg id="fig0" viewBox="0 0 240 440" style="width:100%;display:block" role="img"></svg></div><div style="flex:1"><div class="src" id="f1c" style="text-align:center;display:none">Now</div><svg id="fig" viewBox="0 0 240 440" role="img" aria-label="Fallback 2D body"></svg></div></div>
-  <div class="cap" id="cap"></div>
+  <div class="row2" style="align-items:center"><div class="seg" id="modeseg" role="group" aria-label="Before or after"><button data-m="before" aria-pressed="false">Before</button><button data-m="after" aria-pressed="true">After</button><button data-m="side" aria-pressed="false">Side by side</button></div><button class="btn" id="play">▶ Play the change</button><button class="btn" id="hl" aria-pressed="false">💡 Show where</button></div>
+  <div class="row2" style="align-items:center"><label for="tm" style="font-weight:800;font-size:.85rem">⏳ Time since the change began: <span id="tml">1 year</span></label></div>
+  <input id="tm" type="range" min="0" max="6" step="1" value="4" style="width:100%" aria-label="Time since the change began">
+  <div class="appbox">
+   <div class="row2" style="margin-top:0;align-items:center"><b style="font-size:.85rem">Body follows:</b><div class="seg" id="srcseg" role="group" aria-label="What the body follows"><button data-s="sim" aria-pressed="true">Hormone scenario</button><button data-s="demo" aria-pressed="false">Appearance controls</button></div></div>
+   <div id="demo" hidden>
+    <p class="src" style="margin:6px 0 4px">These sliders change how the model looks, directly. They are separate from the hormone sliders, which do not move the body in this mode.</p>
+    <label class="ap">Muscle <span id="a_muscle_l"></span><input type="range" id="a_muscle" min="-100" max="100" value="80"></label>
+    <label class="ap">Body fat <span id="a_fat_l"></span><input type="range" id="a_fat" min="-100" max="100" value="0"></label>
+    <label class="ap">Facial hair <span id="a_beard_l"></span><input type="range" id="a_beard" min="0" max="100" value="30"></label>
+    <label class="ap">Body hair <span id="a_bhair_l"></span><input type="range" id="a_bhair" min="0" max="100" value="30"></label>
+    <div class="row2"><button class="btn" id="a_reset">Reset appearance</button></div>
+   </div>
+   <div id="simnote" class="src" style="margin-top:6px"></div>
+  </div>
+  <div id="regions" class="regions"></div>
+  <div id="unsup" class="regions" hidden></div>
   <div class="row2"><button class="btn" id="inside" aria-pressed="false" disabled title="Organ model pending">🔍 Inside: pending</button><button class="btn" id="speak">🔊 Hear the voice</button></div>
-  <div class="row2" style="align-items:center"><label for="tm" style="font-weight:800;font-size:.85rem">⏳ Time with these levels: <span id="tml">1 year</span></label></div>
-  <input id="tm" type="range" min="0" max="6" step="1" value="4" style="width:100%" aria-label="Time with these levels">
-  <div class="row2"><button class="btn" id="cmp" aria-pressed="false">↔ Compare with typical</button></div>
   <div class="stats" id="stats"></div>
   <p class="src" id="vis" style="margin:8px 0 0"></p>
+  <details class="credits"><summary>Model, credits and technical details</summary><div id="cap"></div></details>
   <p class="src" style="margin:4px 0 0">Time matters: acne and skin colour can change in weeks; muscle, fat and breasts in months; hair and voice more slowly, and some of those changes can be permanent.</p>
  </div>
  <div class="card">
@@ -135,7 +150,7 @@ const H=[
  {id:"AST",name:"AST",short:"liver enzyme",unit:"U/L",what:"Another enzyme from the liver (also from muscles and the heart). Doctors compare ALT and AST to guess what is stressing the liver.",
   M:[10,40],F:[10,40],maxM:500,maxF:500,pow:2}
 ];
-const S={sex:"M",ph:"fol",v:{},inside:false,tab:"sl",case:null,ti:4,cmp:false};
+const S={sex:"M",ph:"fol",v:{},inside:false,tab:"sl",case:null,ti:4,cmp:false,mode:"after",src:"sim",hl:false,app:{muscle:.8,fat:0,beard:.3,bhair:.3}};
 const rng=(h,sex=S.sex,ph=S.ph)=>{const r=sex==="M"?h.M:h.F;return Array.isArray(r)?r:r[ph]};
 const smax=h=>S.sex==="M"?h.maxM:h.maxF;
 const mid=h=>{const [a,b]=rng(h);return +((a+b)/2).toPrecision(3)};
@@ -342,9 +357,39 @@ function updateStats(m){
  $("#stats").innerHTML=[["🗣️ Voice",vc],["💪 Muscle",(d=>d<-0.2?"much less than typical":d<-0.07?"less than typical":d>0.2?"much more than typical":d>0.07?"more than typical":"typical")(m.muscle-bse.muscle)],["🧈 Body fat",Math.abs(fd)<0.03?"typical":fd>0?"higher than typical":"lower than typical"],["💓 Heart",hrw],["🌡️ Warmth",tp],["👁️ Skin & eyes",m.jaundice>0.25?"yellowish":"normal colour"]].map(a=>`<div class="stat">${a[0]}<b>${a[1]}</b></div>`).join("");
  $("#vis").innerHTML=diff<0.06?"<b>Little or no visible change.</b> Many lab changes cause nothing you can see. That is why doctors use blood tests."+(MON[S.ti][0]<3?" Try a longer time too.":""):"After <b>"+MON[S.ti][1]+"</b> the body shows these changes. Pictures are illustrations, not exact predictions."
 }
-function capList(m){const ok=(t,d)=>`<li>✅ <b>${t}</b>: ${d}</li>`,no=(t,d)=>`<li>⏳ <b>${t}</b>: ${d}</li>`;$("#cap").innerHTML="<b>Model: MakeHuman adult male (CC0). Real body-shape targets in the file: muscle_min, muscle_max, weight_min, weight_max.</b><ul>"+ok("Muscle volume","chest, shoulders, arms, thighs and calves change together (testosterone-driven, illustrative)")+ok("Body fat / weight","fuller or leaner torso, waist, arms and legs")+ok("Beard and body hair","painted hair layers fade in with the androgen level")+ok("Skin tone","yellowing when liver values are high")+no("Breast development, gynecomastia","this model has no male-breast shape; needs extra sculpted shape keys")+no("Female body","needs the female model (same pipeline, not generated yet)")+no("Modelled hair, acne, stretch marks","need a hair asset and skin-condition textures")+no("Internal organs, thyroid swelling","need a separate organ asset")+"</ul><span class=\"src\">These are illustrative scenarios, not predictions from blood-test values.</span>"}
-function paint(){const m=model();if(window.NO3D){$("#view3d").style.display="none";$("#views").style.display="none";$("#figs").style.display="flex";$("#cap").style.display="none";$("#inside").disabled=false;$("#inside").textContent="🔍 See inside";draw(m)}else{updateStats(m);if(window.Body3D)window.Body3D.update(m,{cmp:S.cmp,female:S.sex==="F"});}
- const on=S.cmp;if(window.NO3D){$("#f0w").style.display=on?"block":"none";$("#f1c").style.display=on?"block":"none";if(on)draw(Object.assign({},raw(typicalVals()),{base:raw(typicalVals()),goit:0}),"#fig0");}$("#tml").textContent=MON[S.ti][1];capList(m)}
+function capList(){$("#cap").innerHTML="<ul><li><b>Model:</b> MakeHuman base mesh, adult male, licence CC0 (public domain). Converted to <code>assets/models/adult_male.glb</code> for this page.</li><li><b>Shape targets in the file:</b> <code>muscle_max</code>, <code>muscle_min</code>, <code>weight_max</code>, <code>weight_min</code>, and four correction shapes for combined changes (<code>fix_mmax_wmax</code>, <code>fix_mmax_wmin</code>, <code>fix_mmin_wmax</code>, <code>fix_mmin_wmin</code>).</li><li><b>Painted here, no outside artwork:</b> skin, lips, eyebrows, scalp hair, beard and body-hair layers, shorts fabric.</li><li><b>Viewer:</b> three.js r170, MIT licence.</li><li><b>Not in this model:</b> breast shapes, female body, modelled hair strands, skin conditions, internal organs.</li></ul>"}
+/* ---------- appearance: what the 3D model is asked to show ---------- */
+const BASEAPP={muscle:0,fat:0,beard:.3,bhair:.3,tint:0},TAU={muscle:6,fat:6,beard:12,bhair:10,tint:1};
+function hairLvl(x){return 0.6*Math.pow(clamp((x-0.15)/0.8),1.6)}
+function wild(){let n=0;H.forEach(x=>{const r=rng(x),v=S.v[x.id];if(v>r[1]*2||v<r[0]*0.5)n++});return n}
+function appearance(m){ // returns {now, base, capped}
+ if(S.src==="demo"){const t=MON[S.ti][0],now={};for(const k in BASEAPP){const tg=k==="tint"?0:k==="muscle"?(S.app.muscle<0?S.app.muscle*0.7:S.app.muscle):k==="fat"?S.app.fat*0.6:S.app[k];now[k]=BASEAPP[k]+(tg-BASEAPP[k])*(1-Math.exp(-t/TAU[k]))}return{now,base:BASEAPP}}
+ const b=m.base,base={muscle:0,fat:0,beard:hairLvl(b.face),bhair:hairLvl(b.hair),tint:0};
+ const w=S.case!=null&&!S.touched?0:wild(),cap=w>=3?0.3:0.7,dm=m.muscle-b.muscle,df=m.fat-b.fat;
+ const now={muscle:clamp(dm>0?dm/0.2:dm/0.5,-cap,cap),fat:clamp(df/0.3,-cap*0.8,cap*0.8),beard:hairLvl(m.face),bhair:hairLvl(m.hair),tint:clamp(m.jaundice)};
+ return{now,base,wild:w>=3}}
+function regionsText(a){const d=k=>a.now[k]-a.base[k],L=[];
+ if(Math.abs(d("muscle"))>0.05)L.push("<b>Muscle "+(d("muscle")>0?"gain":"loss")+":</b> shoulders, chest, upper back, upper arms, forearms, thighs and calves become "+(d("muscle")>0?"fuller":"thinner")+". The waist changes little, so the upper body looks "+(d("muscle")>0?"more":"less")+" V-shaped.");
+ if(Math.abs(d("fat"))>0.05)L.push("<b>Body fat "+(d("fat")>0?"gain":"loss")+":</b> abdomen, waist, chest, hips, thighs, upper arms and face become "+(d("fat")>0?"rounder and softer":"leaner")+".");
+ if(Math.abs(d("beard"))>0.05)L.push("<b>Facial hair:</b> upper lip, chin, jawline and lower cheeks grow "+(d("beard")>0?"more":"less")+" hair.");
+ if(Math.abs(d("bhair"))>0.05)L.push("<b>Body hair:</b> chest, the midline below the navel, forearms and legs grow "+(d("bhair")>0?"more":"less")+" hair.");
+ if(a.now.tint>0.1)L.push("<b>Skin colour:</b> the whole skin looks yellowish (jaundice).");
+ return L.length?"<b>Where the body changes</b><ul>"+L.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"<b>No visible change yet.</b> Before and after look the same."+(MON[S.ti][0]<3?" Try a longer time.":"")}
+function unsupText(m){if(S.src!=="sim")return"";const b=m.base,L=[];
+ if(Math.abs(m.breast-b.breast)>0.08)L.push("breast tissue change");if(Math.abs(m.hips-b.hips)>0.08)L.push("hip and pelvis fat pattern");if(m.acne>0.2)L.push("acne and oily skin");if(m.goit>0.2)L.push("thyroid swelling in the neck");
+ return L.length?"<b>⏳ Part of this scenario but not shown:</b> "+L.join(", ")+". This model has no shapes or textures for these, so the body is left unchanged there instead of faking them.":""}
+function paint(){const m=model(),sim=S.src==="sim";
+ if(window.NO3D){$("#view3d").style.display="none";$("#views").style.display="none";$("#figs").style.display="flex";$("#inside").disabled=false;$("#inside").textContent="🔍 See inside";["#play","#hl",".appbox","#regions","#unsup"].forEach(s=>$(s).style.display="none");draw(m);
+  const on=S.cmp=S.mode==="side";$("#f0w").style.display=on?"block":"none";$("#f1c").style.display=on?"block":"none";if(on)draw(Object.assign({},raw(typicalVals()),{base:raw(typicalVals()),goit:0}),"#fig0")}
+ else{updateStats(m);const a=appearance(m),d=k=>Math.abs(a.now[k]-a.base[k]);
+  const hk=d("muscle")>=d("fat")?(d("muscle")>0.05?"muscle":null):(d("fat")>0.05?"fat":null);
+  $("#hl").disabled=!hk;if(window.Body3D)window.Body3D.show(a.now,a.base,{mode:S.mode,female:S.sex==="F",highlight:S.hl&&hk?hk:null});
+  $("#regions").innerHTML=regionsText(a);const u=unsupText(m);$("#unsup").hidden=!u;$("#unsup").innerHTML=u;
+  $("#stats").style.display=sim?"":"none";$("#vis").style.display=sim?"":"none";$("#demo").hidden=sim;
+  $("#simnote").innerHTML=sim?(a.wild?"<b>⚠ Several hormones are far outside their ranges at once.</b> Real bodies do not respond to that in a predictable way, so the model shows only a mild change and no exact outcome.":"The body shows the <i>direction</i> of change for this hormone scenario. It is an illustration, not a prediction from blood-test values, and the size of each change is limited on purpose."):"";
+  [["muscle",v=>v>5?"more":v<-5?"less":"typical"],["fat",v=>v>5?"more":v<-5?"less":"typical"],["beard",v=>v+"%"],["bhair",v=>v+"%"]].forEach(([k,f])=>{const v=Math.round(S.app[k]*100);$("#a_"+k).value=v;$("#a_"+k+"_l").textContent=f(v)})}
+ document.querySelectorAll("#modeseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===S.mode));document.querySelectorAll("#srcseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.s===S.src));
+ $("#hl").setAttribute("aria-pressed",S.hl);$("#hl").classList.toggle("on",S.hl);$("#tml").textContent=MON[S.ti][1];capList()}
 function sliderVal(h,pos){const m=smax(h);return h.pow===2?m*Math.pow(pos/1000,2):m*pos/1000}
 function slidePos(h,v){const m=smax(h);return Math.round(1000*(h.pow===2?Math.sqrt(clamp(v/m)):clamp(v/m)))}
 function pane(){
@@ -355,7 +400,7 @@ function pane(){
    <div class="rng">Typical for ${S.sex==="M"?"men":"women"}${S.sex==="F"?" ("+PH.find(p=>p[0]===S.ph)[1].toLowerCase()+")":""}: <b>${a} – ${b} ${h.unit}</b></div>
    <div class="trk"><div class="base"></div><div class="band" style="left:${pa}%;width:${Math.max(pb-pa,1.2)}%"></div><input type="range" min="0" max="1000" value="${slidePos(h,S.v[h.id])}" aria-label="${h.name}"></div>
    <p class="what">${h.what}</p></div>`}).join("");
-  el.querySelectorAll(".sl").forEach(d=>{const h=H.find(x=>x.id===d.dataset.h);d.querySelector("input").oninput=e=>{let v=sliderVal(h,+e.target.value);v=v>=100?Math.round(v):v>=10?+v.toFixed(1):+v.toFixed(2);S.v[h.id]=v;const l=level(h);d.querySelector("[data-v]").textContent=fmt(v)+" "+h.unit;const f=d.querySelector("[data-f]");f.className="flag "+l;f.textContent=LBL[l];S.case=S.case;paint()}});
+  el.querySelectorAll(".sl").forEach(d=>{const h=H.find(x=>x.id===d.dataset.h);d.querySelector("input").oninput=e=>{let v=sliderVal(h,+e.target.value);v=v>=100?Math.round(v):v>=10?+v.toFixed(1):+v.toFixed(2);S.v[h.id]=v;S.touched=true;const l=level(h);d.querySelector("[data-v]").textContent=fmt(v)+" "+h.unit;const f=d.querySelector("[data-f]");f.className="flag "+l;f.textContent=LBL[l];S.case=S.case;paint()}});
  } else if(S.tab==="lab"){
   el.innerHTML=`<p class="src" style="margin-top:0">Lab report for the ${S.sex==="M"?"man":"woman"} on screen. The green zone is the typical range; the black mark is this result.</p><table><thead><tr><th>Test</th><th>Result</th><th></th><th>Typical</th><th>Flag</th></tr></thead><tbody>${H.map(h=>{const [a,b]=rng(h),m=smax(h),l=level(h),pa=slidePos(h,a)/10,pb=slidePos(h,b)/10,pv=slidePos(h,S.v[h.id])/10;
    return `<tr><td><b>${h.name}</b></td><td>${fmt(S.v[h.id])} <small>${h.unit}</small></td><td><div class="pos"><i style="left:${pa}%;width:${Math.max(pb-pa,1.5)}%"></i><u style="left:calc(${pv}% - 2px)"></u></div></td><td>${a}–${b}</td><td><span class="flag ${l}">${LBL[l]}</span></td></tr>`}).join("")}</tbody></table>
@@ -370,7 +415,7 @@ function pane(){
    ${c.tx.length?`<h4>Treatment idea</h4><ul>${c.tx.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>`).join("")||`<p>Move a slider outside the green zone to see which patterns fit.</p>`;
  } else {
   el.innerHTML=`<p class="src" style="margin-top:0">Pick a case. The sliders jump to that person's lab results. Read the story, look at the Lab report, guess, then open Analysis.</p><div class="cases">${CASES.map((c,i)=>`<button class="case" data-c="${i}"><b>${c.t}</b><span>${c.s}</span></button>`).join("")}</div>`;
-  el.querySelectorAll(".case").forEach(b=>b.onclick=()=>{const c=CASES[+b.dataset.c];S.case=+b.dataset.c;S.sex=c.sex;S.ph=c.ph;typical();Object.assign(S.v,c.set);$("#sM").setAttribute("aria-pressed",c.sex==="M");$("#sF").setAttribute("aria-pressed",c.sex==="F");$("#phases").hidden=c.sex!=="F";S.tab="lab";tabs();render();window.scrollTo({top:0,behavior:"smooth"})});
+  el.querySelectorAll(".case").forEach(b=>b.onclick=()=>{const c=CASES[+b.dataset.c];S.case=+b.dataset.c;S.touched=false;S.sex=c.sex;S.ph=c.ph;typical();Object.assign(S.v,c.set);$("#sM").setAttribute("aria-pressed",c.sex==="M");$("#sF").setAttribute("aria-pressed",c.sex==="F");$("#phases").hidden=c.sex!=="F";S.tab="lab";tabs();render();window.scrollTo({top:0,behavior:"smooth"})});
  }
 }
 function tabs(){document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===S.tab))}
@@ -381,10 +426,15 @@ $("#reset").onclick=()=>{S.case=null;typical();render()};
 $("#inside").onclick=e=>{S.inside=!S.inside;e.currentTarget.setAttribute("aria-pressed",S.inside);e.currentTarget.classList.toggle("on",S.inside);paint()};
 $("#speak").onclick=speak;
 $("#tm").oninput=e=>{S.ti=+e.target.value;paint()};
-$("#cmp").onclick=e=>{S.cmp=!S.cmp;e.currentTarget.setAttribute("aria-pressed",S.cmp);e.currentTarget.classList.toggle("on",S.cmp);paint()};
+$("#modeseg").onclick=e=>{const x=e.target.closest("button");if(!x)return;S.mode=x.dataset.m;paint()};
+$("#srcseg").onclick=e=>{const x=e.target.closest("button");if(!x)return;S.src=x.dataset.s;paint()};
+$("#hl").onclick=()=>{S.hl=!S.hl;paint()};
+let playT;$("#play").onclick=()=>{clearTimeout(playT);S.mode="before";paint();playT=setTimeout(()=>{S.mode="after";paint()},1600)};
+["muscle","fat","beard","bhair"].forEach(k=>$("#a_"+k).oninput=e=>{S.app[k]=+e.target.value/100;paint()});
+$("#a_reset").onclick=()=>{S.app={muscle:0,fat:0,beard:.3,bhair:.3};paint()};
 const q=new URLSearchParams(location.search);if(q.get("sex")==="F")S.sex="F";
 typical();$("#sM").setAttribute("aria-pressed",S.sex==="M");$("#sF").setAttribute("aria-pressed",S.sex==="F");$("#phases").hidden=S.sex!=="F";render();
 </script>
 <script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js","three/addons/":"./js/vendor/three/jsm/"}}</script>
-<script type="module" src="js/body3d.js?v=4"></script>
+<script type="module" src="js/body3d.js?v=5"></script>
 </body></html>
