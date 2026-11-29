@@ -392,27 +392,53 @@
     else if (t.k === "present" && dt.kind === "day") core = dt.day + "s";
     const text = [prep, core].filter(Boolean).join(" ");
     let tip = "";
-    if (side && side !== "now" && t.z !== "now" && side !== t.z) tip = side === "past" ? `⚠️ ${core} is in the past. Slide to the PAST side?` : `⚠️ ${core} is in the future. Slide to the FUTURE side?`;
+    const nowWrong = t.z === "now" && !/perf/.test(t.k) && (side === "past" || (side === "future" && t.k === "present"));
+    if (side && side !== "now" && ((t.z !== "now" && side !== t.z) || nowWrong)) tip = side === "past" ? `⚠️ ${core} is in the past. Slide to the PAST side?` : `⚠️ ${core} is in the future. Slide to the FUTURE side?`;
     return { text, side, tip };
+  }
+  // 📅 exact time panel, shared by every sentence box. tk: the data- attribute that picks a time on the line
+  function datePanel(st, t, tk) {
+  tk = tk || "data-tk";
+    const tabs = [["date", "📅 Date"], ["time", "🕒 Time"], ["dt", "📅🕒 Date & time"], ["day", "📆 Day"], ["year", "🎂 Year"]], k = st.dk, d = st.dt && st.dt.kind === k ? st.dt : {};
+    const today = ymd(new Date()), ny = new Date().getFullYear();
+    let body = "";
+    if (k === "date" || k === "dt") body = `<div class="tm-dt"><input type="date" data-dd value="${esc(d.date || "")}" aria-label="Choose a date">${k === "dt" ? `<input type="time" data-dtm value="${esc(d.time || "")}" aria-label="Choose a time">` : ""}
+        <span class="tm-quick">${[[-1, "Yesterday"], [0, "Today"], [1, "Tomorrow"]].map(([n, l]) => `<button type="button" class="tm-o${d.date === addDays(n) ? " on" : ""}" data-dq="${addDays(n)}"><b>${l}</b></button>`).join("")}</span></div>`;
+    else if (k === "time") body = `<div class="tm-dt"><input type="time" data-dtm value="${esc(d.time || "")}" aria-label="Choose a time"><span class="tm-quick">${[["07:00", "🌅"], ["12:00", "☀️"], ["17:00", "🌇"], ["21:00", "🌙"]].map(([v, i]) => `<button type="button" class="tm-o${d.time === v ? " on" : ""}" data-tq="${v}"><b>${i} ${timeWords(v)}</b></button>`).join("")}</span></div>`;
+    else if (k === "day") body = `<div class="tm-opts">${DAYS.map(x => `<button type="button" class="tm-o${d.day === x ? " on" : ""}" data-dday="${x}"><b>${x}</b></button>`).join("")}</div>`;
+    else body = `<div class="tm-dt"><input type="number" data-dy min="1" max="3000" placeholder="${ny}" value="${esc(d.year || "")}" aria-label="Type a year" style="width:7em"><span class="tm-quick">${[[-1, "Last year"], [0, "This year"], [1, "Next year"]].map(([n, l]) => `<button type="button" class="tm-o${+d.year === ny + n ? " on" : ""}" data-yq="${ny + n}"><b>${l}</b><small>${ny + n}</small></button>`).join("")}</span></div>`;
+    const w = st.dw;
+    return `<div class="tm-whop tm-datep"><div class="tm-tabs">${tabs.map(([x, l]) => `<button type="button" data-dk="${x}" aria-selected="${k === x}">${l}</button>`).join("")}${st.dt ? `<button type="button" data-dclr="1" style="margin-left:auto">✕ Clear</button>` : ""}</div>${body}
+      ${w && w.tip ? `<p class="tm-tip" style="color:#b45309;font-weight:700">${esc(w.tip)}${w.block ? ` <button type="button" class="tm-o" ${tk}="past" style="display:inline-grid"><b>⬅️ Past simple</b></button>` : w.side === "past" || w.side === "future" ? ` <button type="button" class="tm-o" ${tk}="${w.side === "past" ? "past" : "future"}" style="display:inline-grid"><b>${w.side === "past" ? "⬅️ Past" : "➡️ Future"}</b></button>` : ""}</p>` : `<p class="tm-tip">Pick one: it takes the place of the time words.</p>`}</div>`;
+  }
+  // the time-word chips + "📅 Exact time…" button
+  function timeChipsHtml(st, t, tw, tk) {
+    const lab = t.need === "yes" ? "⏰ Time words (needed)" : t.need === "never" ? "➕ Time words" : "🕒 Time words";
+    return `<div class="tm-sig tm-sig2"><span class="lab">${lab}</span>${(t.sig || []).map(w => `<button type="button" class="tm-w add${!st.dt && st.when === w ? " on" : ""}" ${tw}="${esc(w)}" aria-pressed="${!st.dt && st.when === w}">${!st.dt && st.when === w ? "✓ " : ""}${esc(w)}</button>`).join("")}<button type="button" class="tm-w add tm-cal${st.dt ? " on" : ""}" data-dtog="1" aria-expanded="${!!st.dOpen}">${st.dt && st.dw && st.dw.text ? "✓ 📅 " + esc(st.dw.text) : "📅 Exact time…"}</button></div>${st.dOpen ? datePanel(st, t, tk) : ""}`;
+  }
+  // clicks and changes inside the date panel; returns true when handled (then redraw)
+  function dateClick(e, st) {
+    const g = a => e.target.closest(`[${a}]`);
+    const setDt = v => { const keep = st.dt && st.dt.kind === st.dk ? st.dt : {}; st.dt = { kind: st.dk, ...keep, ...v }; return true; };
+    if (g("data-dtog")) { st.dOpen = !st.dOpen; return true; }
+    let x;
+    if ((x = g("data-dk"))) { st.dk = x.dataset.dk; return true; }
+    if (g("data-dclr")) { st.dt = null; st.when = ""; return true; }
+    if ((x = g("data-dq"))) return setDt({ date: x.dataset.dq });
+    if ((x = g("data-tq"))) return setDt({ time: x.dataset.tq });
+    if ((x = g("data-dday"))) return setDt({ day: x.dataset.dday });
+    if ((x = g("data-yq"))) return setDt({ year: +x.dataset.yq });
+    return false;
+  }
+  function dateChange(e, st) {
+    const x = e.target, keep = st.dt && st.dt.kind === st.dk ? st.dt : {}, set = v => { st.dt = { kind: st.dk, ...keep, ...v }; return true; };
+    if (x.matches("[data-dd]")) return set({ date: x.value }); if (x.matches("[data-dtm]")) return set({ time: x.value }); if (x.matches("[data-dy]") && +x.value > 0) return set({ year: Math.round(+x.value) });
+    return false;
   }
   function mount(el, o) {
     addCss();
     // the time words for this time: always there (small), so the sentence can be finished
-    const timeChips = t => { const lab = t.need === "yes" ? "⏰ Time words (needed)" : t.need === "never" ? "➕ Time words" : "🕒 Time words";
-      return `<div class="tm-sig tm-sig2"><span class="lab">${lab}</span>${t.sig.map(w => `<button type="button" class="tm-w add${!st.dt && st.when === w ? " on" : ""}" data-tw="${esc(w)}" aria-pressed="${!st.dt && st.when === w}">${!st.dt && st.when === w ? "✓ " : ""}${esc(w)}</button>`).join("")}<button type="button" class="tm-w add tm-cal${st.dt ? " on" : ""}" data-dtog="1" aria-expanded="${st.dOpen}">${st.dt && st.dw && st.dw.text ? "✓ 📅 " + esc(st.dw.text) : "📅 Exact time…"}</button></div>${st.dOpen ? datePanel(t) : ""}`; };
-    function datePanel(t) {
-      const tabs = [["date", "📅 Date"], ["time", "🕒 Time"], ["dt", "📅🕒 Date & time"], ["day", "📆 Day"], ["year", "🎂 Year"]], k = st.dk, d = st.dt && st.dt.kind === k ? st.dt : {};
-      const today = ymd(new Date()), ny = new Date().getFullYear();
-      let body = "";
-      if (k === "date" || k === "dt") body = `<div class="tm-dt"><input type="date" data-dd value="${esc(d.date || "")}" aria-label="Choose a date">${k === "dt" ? `<input type="time" data-dtm value="${esc(d.time || "")}" aria-label="Choose a time">` : ""}
-          <span class="tm-quick">${[[-1, "Yesterday"], [0, "Today"], [1, "Tomorrow"]].map(([n, l]) => `<button type="button" class="tm-o${d.date === addDays(n) ? " on" : ""}" data-dq="${addDays(n)}"><b>${l}</b></button>`).join("")}</span></div>`;
-      else if (k === "time") body = `<div class="tm-dt"><input type="time" data-dtm value="${esc(d.time || "")}" aria-label="Choose a time"><span class="tm-quick">${[["07:00", "🌅"], ["12:00", "☀️"], ["17:00", "🌇"], ["21:00", "🌙"]].map(([v, i]) => `<button type="button" class="tm-o${d.time === v ? " on" : ""}" data-tq="${v}"><b>${i} ${timeWords(v)}</b></button>`).join("")}</span></div>`;
-      else if (k === "day") body = `<div class="tm-opts">${DAYS.map(x => `<button type="button" class="tm-o${d.day === x ? " on" : ""}" data-dday="${x}"><b>${x}</b></button>`).join("")}</div>`;
-      else body = `<div class="tm-dt"><input type="number" data-dy min="1" max="3000" placeholder="${ny}" value="${esc(d.year || "")}" aria-label="Type a year" style="width:7em"><span class="tm-quick">${[[-1, "Last year"], [0, "This year"], [1, "Next year"]].map(([n, l]) => `<button type="button" class="tm-o${+d.year === ny + n ? " on" : ""}" data-yq="${ny + n}"><b>${l}</b><small>${ny + n}</small></button>`).join("")}</span></div>`;
-      const w = st.dw;
-      return `<div class="tm-whop tm-datep"><div class="tm-tabs">${tabs.map(([x, l]) => `<button type="button" data-dk="${x}" aria-selected="${k === x}">${l}</button>`).join("")}${st.dt ? `<button type="button" data-dclr="1" style="margin-left:auto">✕ Clear</button>` : ""}</div>${body}
-        ${w && w.tip ? `<p class="tm-tip" style="color:#b45309;font-weight:700">${esc(w.tip)}${w.block ? ` <button type="button" class="tm-o" data-tk="past" style="display:inline-grid"><b>⬅️ Past simple</b></button>` : w.side === "past" || w.side === "future" ? ` <button type="button" class="tm-o" data-tk="${w.side === "past" ? "past" : "future"}" style="display:inline-grid"><b>${w.side === "past" ? "⬅️ Past" : "➡️ Future"}</b></button>` : ""}</p>` : `<p class="tm-tip">Pick one: it takes the place of the time words.</p>`}</div>`;
-    }
+    const timeChips = t => timeChipsHtml(st, t, "data-tw", "data-tk");
     let full = false; try { full = localStorage.getItem("tenseFull") === "1"; } catch (x) {}
     const F = forms(o.word), st = { full, k: o.tense || "past", p: o.person || ((o.cast || []).find(c => c && c.name) ? "c:" + (o.cast || []).find(c => c && c.name).name : "she"), d: depth(), when: o.when || "", dt: o.dt || null, dOpen: false, sh: o.shape && o.shape.k ? { ...o.shape } : { k: "verb" }, fam: null, dk: (o.dt && o.dt.kind) || "date" };
     const cast = (o.cast || []).filter(c => c && c.name);
@@ -545,14 +571,7 @@
       if (e.target.closest("[data-tm-say]") && window.Speak) { const shp = st.sh.k === "verb" ? null : st.sh; Speak.check(st.sh.k === "thing" ? thingPhrase(st.sh) : phrase(o.word, POf(shp)), el.querySelector(".tm-spk")); return; }
       if (e.target.closest("[data-tm-hear]")) { try { const u = new SpeechSynthesisUtterance(st.sh.k === "thing" ? thingPhrase(st.sh) : phrase(o.word, POf(st.sh.k === "verb" ? null : st.sh))); u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (x) {} return; }
       const tw = e.target.closest("[data-tw]"); if (tw) { const same = !st.dt && st.when === tw.dataset.tw; st.dt = null; st.dOpen = false; st.when = same ? "" : tw.dataset.tw; draw(false); return; }
-      if (e.target.closest("[data-dtog]")) { st.dOpen = !st.dOpen; draw(false); return; }
-      const dk = e.target.closest("[data-dk]"); if (dk) { st.dk = dk.dataset.dk; draw(false); return; }
-      if (e.target.closest("[data-dclr]")) { st.dt = null; st.when = ""; draw(false); return; }
-      const setDt = v => { const keep = st.dt && st.dt.kind === st.dk ? st.dt : {}; st.dt = { kind: st.dk, ...keep, ...v }; draw(false); };
-      const dq = e.target.closest("[data-dq]"); if (dq) { setDt({ date: dq.dataset.dq }); return; }
-      const tq = e.target.closest("[data-tq]"); if (tq) { setDt({ time: tq.dataset.tq }); return; }
-      const dd = e.target.closest("[data-dday]"); if (dd) { setDt({ day: dd.dataset.dday }); return; }
-      const yq = e.target.closest("[data-yq]"); if (yq) { setDt({ year: +yq.dataset.yq }); return; }
+      if (dateClick(e, st)) { draw(false); return; }
       if (e.target.closest("[data-tm-use]") && o.onPick) { const thing = st.sh.k === "thing", shp = st.sh.k === "verb" ? null : { ...st.sh };
           const PO = POf(shp), ph = thing ? thingPhrase(st.sh) : phrase(o.word, PO);
           o.onPick({ tense: thing ? null : st.k, person: st.p, who: subjOf(st.p), when: thing ? "" : st.when, dt: thing ? null : st.dt,
@@ -560,8 +579,7 @@
           phrase: ph, shape: shp, neg: thing ? false : st.neg, q: thing ? false : PO.q, modal: thing ? "" : PO.modal, imp: thing ? false : PO.imp, tag: thing ? false : PO.tag, tagPr: PO.tagPr, pas: thing ? null : PO.pas, sty: thing ? "" : PO.sty, invA: PO.invA,
           grammar: thing ? [] : chipsOf(F, T(st.k), st.p, PO).map(c => c.k) }); } };
     el.oninput = e => { if (e.target.matches && e.target.matches("[data-pobj]")) { st.pas.obj = e.target.value; clearTimeout(st.pt); st.pt = setTimeout(() => { const pos = e.target.selectionStart; draw(false); const i2 = el.querySelector("[data-pobj]"); if (i2) { i2.focus(); try { i2.setSelectionRange(pos, pos); } catch (x) {} } }, 500); } };
-    el.onchange = e => { if (e.target.matches("[data-negc]")) { st.neg = e.target.checked; st.gc = ""; draw(true); return; } const x = e.target, keep = st.dt && st.dt.kind === st.dk ? st.dt : {}, set = v => { st.dt = { kind: st.dk, ...keep, ...v }; draw(false); };
-      if (x.matches("[data-dd]")) set({ date: x.value }); else if (x.matches("[data-dtm]")) set({ time: x.value }); else if (x.matches("[data-dy]") && +x.value > 0) set({ year: Math.round(+x.value) }); };
+    el.onchange = e => { if (e.target.matches("[data-negc]")) { st.neg = e.target.checked; st.gc = ""; draw(true); return; } if (dateChange(e, st)) setTimeout(() => draw(false)); };
     el.onkeydown = e => { if (e.target.matches && e.target.matches("input")) return; if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; const L = shown(), j = L.findIndex(t => t.k === st.k) + (e.key === "ArrowLeft" ? -1 : 1); if (L[j]) { e.preventDefault(); st.k = L[j].k; draw(true); el.querySelector(".tm-stop.on")?.focus(); } };
     draw(false);
     if (window.App && App.client) family(o.word).then(f => { st.fam = f; if (st.sh.k !== "verb" && !f[st.sh.k].some(x => x.w === st.sh.w)) st.sh = { k: "verb" }; if (el.isConnected) draw(false); });
@@ -591,5 +609,5 @@
     const subj = subjOf(p), sj = PEOPLE.some(x => x[1] === subj) && subj !== "I" ? subj.toLowerCase() : subj;
     return [sj, v, (o.rest || "").trim()].filter(Boolean).join(" ");
   }
-  window.Tense = { lineHtml, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
+  window.Tense = { lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
 })();

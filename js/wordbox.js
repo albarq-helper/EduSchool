@@ -160,11 +160,11 @@
   function mount(el, o) {
     if (T.css) T.css();
     const v = o.v || {}, word = clean(o.word), k = o.kind || kind(v), cast = (o.cast || []).filter(c => c && c.name);
-    const st = Object.assign({ kind: k, k: "present", neg: false, q: false, imp: false, md: "", tag: false, when: "", gc: "", open: "" }, k === "adj" ? { cmp: "base", p: cast[0] ? "c:" + cast[0].name : "she", other: cast[1] ? cast[1].name : "", place: "" }
+    const st = Object.assign({ kind: k, k: "present", neg: false, q: false, imp: false, md: "", tag: false, when: "", dt: null, gc: "", open: "" }, k === "adj" ? { cmp: "base", p: cast[0] ? "c:" + cast[0].name : "she", other: cast[1] ? cast[1].name : "", place: "" }
       : { frame: "there", det: "", c: countable(word, v.tags), p: cast[0] ? "c:" + cast[0].name : "i", ptr: "this" }, o.state || {});
     if (!o.state || !o.state.k) st.k = (o.state && o.state.t) || "present";
     let full = false; try { full = localStorage.getItem("tenseFull") === "1"; } catch (x) {}
-    st.full = full; st.d = beDepth();
+    st.full = full; st.d = beDepth(); st.dOpen = false; st.dk = (st.dt && st.dt.kind) || "date";
     const ph = () => phrase(word, st, { cast, partners: o.partners });
     const pill = (attr, val, on, label, title) => `<button type="button" ${attr}="${esc(val)}" aria-pressed="${!!on}"${title ? ` title="${esc(title)}"` : ""}>${label}</button>`;
     // each choice shows only what is selected, plus "Change"; the full list opens below and closes after a pick
@@ -176,9 +176,9 @@
       + grp('Pronouns · <bdi lang="ar">ضمائر</bdi>', PERSON.map(([kk, l]) => pill("data-wp", kk, st.p === kk, kk === "i" ? "I" : l)).join("")));
     const L = () => beTimes(st.d).map(TI);
     function whenRows() {
-      const t = TI(st.k), sig = t.sig || [];
+      const t = TI(st.k);
       return pick("when", "When?", `${t.ico} ${esc(t.name)}`, T.lineHtml ? T.lineHtml(L(), st.k, "data-bk", x => x.name) : "")
-        + (sig.length ? `<div class="tm-sig tm-sig2"><span class="lab">🕒 Time words</span>${sig.map(w => `<button type="button" class="tm-w add${st.when === w ? " on" : ""}" data-btw="${esc(w)}" aria-pressed="${st.when === w}">${st.when === w ? "✓ " : ""}${esc(w)}</button>`).join("")}</div>` : "");
+        + (T.timeChipsHtml ? T.timeChipsHtml(st, t, "data-btw", "data-bk") : "");
     }
     function sayRow() {
       const tabs = [["s", "✔️ telling"], ["q", "❓ asking"]].concat(k === "adj" ? [["i", "👉 telling to"]] : []), cur = st.imp ? "i" : st.q ? "q" : "s";
@@ -210,6 +210,9 @@
     }
     function draw(anim) {
       if (!L().some(x => x.k === st.k)) st.k = "present";
+      // an exact date / time takes the place of the time words
+      st.dw = st.dt && T.dtWhen ? T.dtWhen(st.dt, TI(st.k)) : null;
+      if (st.dt) st.when = st.dw && !st.dw.block && !st.imp ? st.dw.text : "";
       const sent = ph(), GC = chipsNow(), gOpen = GC.find(c => c.k === st.gc), LL = L(), jx = LL.findIndex(x => x.k === st.k);
       let rows = "";
       if (k === "noun") {
@@ -234,14 +237,15 @@
         <div class="tm-spk" aria-live="polite" style="text-align:center"></div><div class="tm-nav">${window.Speak && Speak.ok ? `<button type="button" data-wb-say="1">🎤 Say it</button>` : ""}${st.imp ? "" : `<button type="button" data-bstep="-1" ${jx <= 0 ? "disabled" : ""}>◀ Earlier</button>`}${o.onPick ? `<button type="button" class="use" data-wb-use="1">Use "${esc(sent)}"</button>` : ""}${st.imp ? "" : `<button type="button" data-bstep="1" ${jx >= LL.length - 1 ? "disabled" : ""}>Later ▶</button>`}<button type="button" data-wb-hear="1">🔊 Hear</button></div>
         <button type="button" class="tm-more" data-bfull="1" aria-expanded="${st.full}">${st.full ? "✕ Less" : "ℹ️ Full details"}</button></div>`;
     }
-    const setK = kk => { st.k = kk; if (st.when && !(TI(kk).sig || []).includes(st.when)) st.when = ""; };
+    const setK = kk => { st.k = kk; if (!st.dt && st.when && !(TI(kk).sig || []).includes(st.when)) st.when = ""; };
     el.onclick = e => {
       const g = a => e.target.closest(`[${a}]`);
       let x;
       if ((x = g("data-open"))) { const kk = x.dataset.open; st.open = st.open === kk ? "" : kk; return draw(false); }
+      if (T.dateClick && T.dateClick(e, st)) return draw(false);
       if ((x = g("data-bk"))) { setK(x.dataset.bk); return draw(true); }
       if ((x = g("data-bstep"))) { const LL = L(), i = LL.findIndex(y => y.k === st.k) + +x.dataset.bstep; if (LL[i]) { setK(LL[i].k); draw(true); } return; }
-      if ((x = g("data-btw"))) { st.when = st.when === x.dataset.btw ? "" : x.dataset.btw; return draw(false); }
+      if ((x = g("data-btw"))) { const same = !st.dt && st.when === x.dataset.btw; st.dt = null; st.dOpen = false; st.when = same ? "" : x.dataset.btw; return draw(false); }
       if ((x = g("data-bmd"))) { st.md = x.dataset.bmd; st.gc = st.md ? "modal-" + st.md : ""; st.open = ""; return draw(true); }
       if (g("data-btag")) { st.tag = !st.tag; st.gc = st.tag ? "tag" : ""; st.open = ""; return draw(true); }
       if ((x = g("data-btd"))) { st.d = +x.dataset.btd; try { localStorage.setItem("tenseDepth", st.d); } catch (y) {} return draw(false); }
@@ -259,9 +263,9 @@
       if (g("data-wverb") && o.onVerb) return o.onVerb();
       if (g("data-wb-say") && window.Speak) { Speak.check(ph(), el.querySelector(".tm-spk")); return; }
       if (g("data-wb-hear")) { try { const u = new SpeechSynthesisUtterance(ph()); u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (er) {} return; }
-      if (g("data-wb-use") && o.onPick) { const s = { ...st }; ["gc", "open", "tm", "full", "d"].forEach(z => delete s[z]); s.t = TI(st.k).z === "now" ? "present" : TI(st.k).z; o.onPick({ phrase: ph(), state: s, grammar: chipsNow().map(c => c.k) }); }
+      if (g("data-wb-use") && o.onPick) { const s = { ...st }; ["gc", "open", "tm", "full", "d", "dOpen", "dw", "dk"].forEach(z => delete s[z]); s.t = TI(st.k).z === "now" ? "present" : TI(st.k).z; o.onPick({ phrase: ph(), state: s, grammar: chipsNow().map(c => c.k) }); }
     };
-    el.onchange = e => { if (e.target.matches("[data-neg]")) { st.neg = e.target.checked; draw(true); } };
+    el.onchange = e => { if (e.target.matches("[data-neg]")) { st.neg = e.target.checked; draw(true); return; } if (T.dateChange && T.dateChange(e, st)) setTimeout(() => draw(false)); };
     el.oninput = e => { if (e.target.matches("[data-othx]")) { st.other = e.target.value; clearTimeout(st.tm); st.tm = setTimeout(() => { draw(false); const i2 = el.querySelector("[data-othx]"); if (i2) { i2.focus(); const L2 = i2.value.length; i2.setSelectionRange(L2, L2); } }, 450); } };
     el.onkeydown = e => { if (e.target.matches && e.target.matches("input")) return; if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; const LL = L(), i = LL.findIndex(y => y.k === st.k) + (e.key === "ArrowLeft" ? -1 : 1); if (LL[i]) { e.preventDefault(); setK(LL[i].k); draw(true); } };
     draw(false);
