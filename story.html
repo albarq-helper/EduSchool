@@ -175,7 +175,7 @@
 .tchip{display:inline-block;margin-left:6px;font:800 .78rem var(--f-body);color:#4338ca;background:#e0e7ff;border-radius:999px;padding:1px 8px;vertical-align:middle}
 .wxdif{border-left:4px solid #f97316;padding:4px 0 4px 10px;margin:8px 0}.wxdif p{margin:2px 0 6px}.wxw.on{border-color:#fdba74;background:#fff7ed}
 </style>
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261129c1"></script><script src="js/wordbox.js?v=20261129c1"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261129c2"></script><script src="js/talk.js?v=20261128e"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261128e"></script><script src="js/montage.js?v=20261128e"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261129c1"></script><script src="js/wordbox.js?v=20261129c1"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261129c3"></script><script src="js/talk.js?v=20261128e"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261128e"></script><script src="js/montage.js?v=20261128e"></script>
 </head><body>
 <div class="wrap" style="max-width:1280px">
   <div class="head2">
@@ -417,7 +417,7 @@ $("board").addEventListener("input",e=>{const t=e.target;if(!t.dataset.drest)ret
 // joiner frames: slots, switches and small inputs (handled here, before the board's own click)
 $("board").addEventListener("click",e=>{const jb=e.target.closest(".jbox");if(!jb)return;e.stopPropagation();const t=e.target,d=x=>(t.closest(`[data-${x}]`)||{}).dataset;
   const pr=v=>v.split("|"),B=CUR.blocks;let x;
-  if((x=d("jop"))&&x.jop){const [k,key]=pr(x.jop);Joiners.open(+k,key);if(/^s\d+$/.test(key)){ACT=Joiners.isOpen(+k,key)?[+k,+key.slice(1)]:null;SEL=+k;}return drawBoard();}
+  if((x=d("jop"))&&x.jop){const [k,key]=pr(x.jop);Joiners.open(+k,key);if(key==="words"){const nx=Joiners.nextEmpty(B[+k],-1);ACT=Joiners.isOpen(+k,key)?[+k,nx>=0?nx:0]:null;SEL=+k;}return drawBoard();}
   if(t.closest(".jpanel [data-jc],.jpanel [data-jlv],.jpanel [data-jend],.jpanel [data-jopt]")&&(!Tense.autoClose||Tense.autoClose()))Joiners.shut();
   if((x=d("jx"))&&x.jx){const [k,n]=pr(x.jx).map(Number),b=B[k];if(Joiners.TYPES[b.t].kind==="cond"||b.s[n].cl)b.s[n].v="";else b.s[n]={};ACT=[k,n];changed();return drawBoard();}
   if((x=d("jadd"))&&x.jadd!=null){const k=+x.jadd;B[k].s.push({});ACT=[k,B[k].s.length-1];changed();return drawBoard();}
@@ -432,6 +432,7 @@ $("board").addEventListener("click",e=>{const jb=e.target.closest(".jbox");if(!j
   if((x=d("jslot"))&&x.jslot){const [k,n]=pr(x.jslot).map(Number);ACT=ACT&&ACT[0]===k&&ACT[1]===n?null:[k,n];SEL=k;drawBoard();}},true);
 $("board").addEventListener("change",e=>{const t=e.target;
   if(t.dataset.jwho){const [k,n]=t.dataset.jwho.split("|").map(Number);CUR.blocks[k].s[n].who=t.value;changed();drawBoard();}
+  else if(t.dataset.jvt||t.dataset.jwt){const [k,n]=(t.dataset.jvt||t.dataset.jwt).split("|").map(Number),b=CUR.blocks[k],v=t.value.trim().replace(/\s+/g," ");if(!v)return;if(t.dataset.jvt)b.s[n].v=v;else b.s[n]={t:v};const nx=Joiners.nextEmpty(b,n);ACT=nx>=0?[k,nx]:null;changed();drawBoard();}
   else if(t.dataset.jneg){const [k,n]=t.dataset.jneg.split("|").map(Number);CUR.blocks[k].s[n].neg=t.checked;changed();drawBoard();}
   else if(t.dataset.jw0){CUR.blocks[+t.dataset.jw0].w0=t.value;changed();drawBoard();}
   else if(t.dataset.jwho0){CUR.blocks[+t.dataset.jwho0].who0=t.value;changed();drawBoard();}
