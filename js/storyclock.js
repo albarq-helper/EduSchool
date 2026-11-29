@@ -35,7 +35,8 @@
     const b = sceneBlock(st, n); if (!b) return; if (t) b.time = t; else delete b.time;
   }
   // which side of the story's "now"
-  const zone = (t, T, nm) => !t ? null : t.v ? ({ long: "past", past: "past", now: "now", future: "future" }[t.v] || null) : !t.d ? null : t.d < T ? "past" : t.d > T ? "future"
+  const zone = (t, T, nm) => !t ? null : t.v ? ({ long: "past", past: "past", now: "now", future: "future" }[t.v] || null) : !t.d ? null
+    : t.d2 && t.d2 !== t.d ? (t.d2 < T ? "past" : t.d > T ? "future" : "now") : t.d < T ? "past" : t.d > T ? "future"
     : nm == null || !t.from ? "now" : mins(t.to || t.from) < nm ? "past" : mins(t.from) > nm ? "future" : "now";
 
   // ---- the time words ----
@@ -70,7 +71,15 @@
     for (let n = 1; n <= N; n++) {
       const t = timeOf(st, n), Z = zone(t, T, mins(nowTime(st))), say = (t && t.say) || defSay;
       let txt = "";
-      if (t && t.d) {
+      if (t && t.d && t.d2 && t.d2 !== t.d) {        // from … to …: "from 1 to 30 September 2026" / "for a month" / "these days"
+        const a = parse(t.d), b = parse(t.d2), len = days(t.d, t.d2) + 1, Zr = zone(t, T);
+        const exact = a.getFullYear() !== b.getFullYear() ? `from ${nice(t.d)} to ${nice(t.d2)}` : a.getMonth() !== b.getMonth() ? `from ${a.getDate()} ${MON[a.getMonth()]} to ${b.getDate()} ${MON[b.getMonth()]} ${b.getFullYear()}` : `from ${a.getDate()} to ${b.getDate()} ${MON[b.getMonth()]} ${b.getFullYear()}`;
+        const dur = len < 7 ? `for ${nw(len)} days` : len < 28 ? (Math.round(len / 7) === 1 ? "for a week" : `for ${nw(Math.round(len / 7))} weeks`) : len < 360 ? (Math.round(len / 30.4) === 1 ? "for a month" : `for ${nw(Math.round(len / 30.4))} months`) : Math.round(len / 365.25) === 1 ? "for a year" : `for ${nw(Math.round(len / 365.25))} years`;
+        const rel = Zr === "now" ? "these days" : Zr === "past" ? fromToday(days(T, t.d2)) : fromToday(days(T, t.d));
+        txt = say === "none" ? "" : say === "words" ? (Zr === "now" ? "these days" : `${rel}, ${dur}`) : say === "exact" ? exact
+          : Zr === "now" ? "these days" : prevD && Math.abs(days(prevD, t.d)) <= 730 && days(prevD, t.d) > 0 ? `${fromBefore(days(prevD, t.d))}, ${dur}` : exact;
+        prevD = t.d2;
+      } else if (t && t.d) {
         const exact = "on " + nice(t.d);
         txt = say === "none" ? "" : say === "exact" ? exact : say === "words" ? fromToday(days(T, t.d))
           : prevD && Math.abs(days(prevD, t.d)) <= 730 ? (days(prevD, t.d) === 0 ? "" : fromBefore(days(prevD, t.d)))   // smart: count from the scene before
@@ -110,7 +119,8 @@
       const dated = t && t.d, sameDay = dated && t.d === T;
       let prevWhen = "";
       W.forEach(w => {
-        if (w.s == null) { out.set(w.k, { tense: shift(w.b.tense || "present", Z0), when: "", why: "", zone: Z0, asp: "s" }); return; }
+        if (w.s == null) { const go = t && t.d2 && Z0 === "now" && (ASP[w.b.tense || "present"] || "s") === "s";
+          out.set(w.k, go ? { tense: "prescont", when: "", why: "🔄 It is still going on these days: am / is / are …-ing.", zone: Z0, asp: "c" } : { tense: shift(w.b.tense || "present", Z0), when: "", why: "", zone: Z0, asp: "s" }); return; }
         const others = W.filter(o => o !== w && o.s != null);
         const inside = (sameDay && w.range && nm > w.s && nm < w.e ? { s: nm, now: 1 } : null) || others.find(o => o.s > w.s && o.s < w.e);
         // a moment told before it, right when it ends: "Jad arrived at 3 pm. She had been studying for two hours."
@@ -207,7 +217,7 @@
 .ck3{max-height:92vh;overflow:auto;border-radius:22px;display:grid;gap:12px;padding:18px 20px;font:500 .9rem var(--f-body,system-ui);color:#1e1b4b}
 .ck-cal3 .air-datepicker{--adp-width:100%;--adp-border-color:#e0e7ff;--adp-border-radius:16px;--adp-cell-background-color-selected:#4338ca;--adp-cell-background-color-selected-hover:#3730a3;--adp-color-current-date:#f59e0b;--adp-day-cell-height:42px;--adp-font-family:var(--f-body,system-ui);--adp-font-size:15px;width:100%}
 .ck-cal3 .air-datepicker-cell.ck-today{box-shadow:inset 0 0 0 2px #f59e0b}.ck-cal3 .air-datepicker-cell.ck-has::after{content:"";position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#7c3aed}.ck-cal3 .air-datepicker-cell{position:relative}
-.ck-hrsw{display:inline-flex;gap:6px;align-items:center;font:800 .85rem var(--f-body,system-ui);color:#3730a3;cursor:pointer}.ck-hrsw input{width:16px;height:16px;accent-color:#4338ca}
+.ck-tip{margin:-4px 2px 0;font-size:.78rem}.ck-hrsw{display:inline-flex;gap:6px;align-items:center;font:800 .85rem var(--f-body,system-ui);color:#3730a3;cursor:pointer}.ck-hrsw input{width:16px;height:16px;accent-color:#4338ca}
 .ck-sl{margin:34px 14px 30px}.ck-sl.small{margin:30px 10px 26px}
 .ck3 .noUi-connect{background:#6366f1}.ck3 .noUi-target{border:0;background:#e0e7ff;box-shadow:none;height:8px}.ck3 .noUi-handle{border-radius:50%;width:22px!important;height:22px!important;right:-11px!important;top:-8px!important;border:3px solid #4338ca;box-shadow:none;cursor:grab}.ck3 .noUi-handle::before,.ck3 .noUi-handle::after{display:none}
 .ck3 .noUi-tooltip{font:800 .72rem var(--f-body,system-ui);border:0;background:#1e1b4b;color:#fff;border-radius:6px;padding:2px 6px}.ck3 .noUi-pips{color:#94a3b8;font:700 .65rem var(--f-body,system-ui)}.ck3 .noUi-marker{background:#e2e8f0}
@@ -234,7 +244,7 @@
     if (!t) return ` <button type="button" class="clk" data-clk="${n}" title="When does this scene happen?">📅 when?</button>`;
     const Z = zone(t, T), ico = { past: "⬅️", now: "🔄", future: "➡️" }[Z] || "📅";
     const said = (phrases(st)[n] || {}).text;
-    return ` <button type="button" class="clk on" data-clk="${n}" title="When this scene happens">📅 ${esc(t.d ? short(t.d) : VAGUE[t.v][0])} · ${ico} ${Z === "now" ? "now" : Z}${said ? ` · 🗣️ “${esc(said)}, …”` : ""}</button>`;
+    return ` <button type="button" class="clk on" data-clk="${n}" title="When this scene happens">📅 ${esc(t.d ? short(t.d) + (t.d2 && t.d2 !== t.d ? " → " + short(t.d2) : "") : VAGUE[t.v][0])} · ${ico} ${Z === "now" ? "now" : Z}${said ? ` · 🗣️ “${esc(said)}, …”` : ""}</button>`;
   }
 
   // ---- the window: a ready-made date & time picker (flatpickr), a few clear choices, and an optional list of word times ----
@@ -266,6 +276,16 @@
         <div class="ck-sl small${a.from ? "" : " unset"}" data-wsl="${r.k}" title="${a.from ? "" : "No time yet: drag to give it one"}"></div>${r.p.why ? `<span class="why">${esc(r.p.why)}</span>` : ""}</div>`; }).join("")}</div>
       <p class="mut" style="margin:4px 0 0">Drag the two handles. Together = one moment. A long time with something else inside it becomes <b>-ing</b>.</p>`;
   }
+  // what the story will say, worked out by itself
+  function sugHtml() {
+    const st = S.st, n = S.n, t = timeOf(st, n), p = phrases(st)[n] || {}, Z = p.zone, sayK = t ? (t.say || (st.clock && st.clock.say) || "auto") : "auto";
+    const v = S.verb(n), ex = v && window.Tense && Z ? ` · ${esc(Tense.say(v.w, "present", v.p))} → <b>${esc(Tense.say(v.w, t && t.d2 && Z === "now" ? "prescont" : shift("present", Z), v.p))}</b>` : "";
+    return t ? `<span class="mut">The story will say</span><b>${p.text ? "“" + esc(p.text) + ", …”" : "(no time words)"}</b>
+          <span class="mut">${{ past: "⬅️ in the past", now: "🔄 now", future: "➡️ in the future" }[Z] || ""}${ex}</span>
+          <select data-cksay aria-label="How to say the time">${[["auto", "🤖 Smart"], ["exact", "📅 The date"], ["words", "💬 Time words"], ["none", "🚫 Don't say it"]].map(([k, l]) => `<option value="${k}"${sayK === k ? " selected" : ""}>${l}</option>`).join("")}</select>`
+        : `<span class="mut">✋ No time yet: pick a day, or choose the time in each sentence.</span>`;
+  }
+  const rest = () => { const el = document.getElementById("ckSug"); if (el) el.innerHTML = sugHtml(); };
   function draw() {
     FP.splice(0).forEach(f => { try { (f.destroy || f.remove).call(f); } catch (e) {} });
     const dlg = document.getElementById("clkDlg"), st = S.st, n = S.n, t = timeOf(st, n), P = phrases(st), p = P[n] || {}, Z = p.zone, sayK = t ? (t.say || (st.clock && st.clock.say) || "auto") : "auto";
@@ -274,23 +294,24 @@
     const hrsOn = !!(t && t.from);
     dlg.innerHTML = `<div class="ck3"><div class="ck-top"><h3>📅 Scene ${n}: when?</h3><button type="button" class="ck-x2" data-ckclose="1" aria-label="Close">✕</button></div>
       <div id="ckCal" class="ck-cal3"></div>
-      ${t && t.d ? `<label class="ck-hrsw"><input type="checkbox" data-ckhrs ${hrsOn ? "checked" : ""}> 🕐 Add hours</label>${hrsOn ? `<div class="ck-sl" id="ckHours"></div>` : ""}` : ""}
+      <p class="mut ck-tip">Tap a day. Tap a second day for <b>from … to …</b> (1 to 30 September).</p>
+      ${t && t.d && !t.d2 ? `<label class="ck-hrsw"><input type="checkbox" data-ckhrs ${hrsOn ? "checked" : ""}> 🕐 Add hours</label>${hrsOn ? `<div class="ck-sl" id="ckHours"></div>` : ""}` : ""}
       <div class="ck-nod"><span class="mut">No date?</span>${Q.map(([k, l]) => `<button type="button" data-ckv="${k}" aria-pressed="${!!(t && t.v === k)}">${l}</button>`).join("")}</div>
-      <div class="ck-sug">${t ? `<span class="mut">The story will say</span><b>${p.text ? "“" + esc(p.text) + ", …”" : "(no time words)"}</b>
-          <span class="mut">${{ past: "⬅️ in the past", now: "🔄 now", future: "➡️ in the future" }[Z] || ""}${ex}</span>
-          <select data-cksay aria-label="How to say the time">${[["auto", "🤖 Smart"], ["exact", "📅 The date"], ["words", "💬 Time words"], ["none", "🚫 Don't say it"]].map(([k, l]) => `<option value="${k}"${sayK === k ? " selected" : ""}>${l}</option>`).join("")}</select>`
-        : `<span class="mut">✋ No time yet: pick a day, or choose the time in each sentence.</span>`}</div>
-      ${t ? `<details class="ck-more"${S.words ? " open" : ""}><summary>🎬 Hours for each doing word <span class="mut">(optional)</span></summary>${words()}</details>` : ""}
+      <div class="ck-sug" id="ckSug">${sugHtml()}</div>
+      ${t && !t.d2 ? `<details class="ck-more"${S.words ? " open" : ""}><summary>🎬 Hours for each doing word <span class="mut">(optional)</span></summary>${words()}</details>` : ""}
       <div class="ck-ft3">${t ? `<button type="button" class="ck-lnk" data-ckv="">✋ No story clock</button>` : "<span></span>"}<span class="mut">🟠 Story's now: <input id="ckNow" class="ck-nowin" readonly value="${esc(nice(today(st)))}, ${esc(clockW(mins(nowTime(st))))} ✎" aria-label="The story's now: change the day and time"></span><button type="button" class="ck-done" data-ckclose="1">Done</button></div></div>`;
     const AD = window.AirDatepicker && (window.AirDatepicker.default || window.AirDatepicker); if (!AD) return;
     const T = today(st), marks = {}; for (let k = 1; k <= count(st); k++) { const x = timeOf(st, k); if (x && x.d && k !== n) (marks[x.d] = marks[x.d] || []).push(k); }
     const LOC = { days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], daysShort: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], daysMin: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
       months: MON, monthsShort: MON.map(m => m.slice(0, 3)), today: "Today", clear: "Clear", dateFormat: "d MMM yyyy", timeFormat: "h:mm aa", firstDay: 1 };
     // the calendar: tap a day — that's all; the words come by themselves
-    FP.push(new AD(dlg.querySelector("#ckCal"), { inline: true, locale: LOC, selectedDates: t && t.d ? [parse(t.d)] : [], startDate: parse(t && t.d ? t.d : (S.view + "-01")),
+    FP.push(new AD(dlg.querySelector("#ckCal"), { inline: true, range: true, locale: LOC, selectedDates: t && t.d ? (t.d2 && t.d2 !== t.d ? [parse(t.d), parse(t.d2)] : [parse(t.d)]) : [], startDate: parse(t && t.d ? t.d : (S.view + "-01")),
       onRenderCell: ({ date, cellType }) => { if (cellType !== "day") return; const s = ymd(date), c = []; if (s === T) c.push("ck-today"); if (marks[s]) c.push("ck-has"); return c.length ? { classes: c.join(" "), attrs: marks[s] ? { title: "Scene " + marks[s].join(", ") } : {} } : undefined; },
       onChangeViewDate: ({ month, year }) => { S.view = `${year}-${String(month + 1).padStart(2, "0")}`; },
-      onSelect: ({ date }) => { if (!date) return; const { v: _v, ...keep } = timeOf(S.st, S.n) || {}; setTime(S.st, S.n, { ...keep, d: ymd(date) }); setTimeout(commit); } }));
+      onSelect: ({ date }) => { const ds = (Array.isArray(date) ? date : [date]).filter(Boolean); if (!ds.length) return;
+        const { v: _v, d2: _e, ...keep } = timeOf(S.st, S.n) || {}, x = { ...keep, d: ymd(ds[0]) };
+        if (ds[1] && ymd(ds[1]) !== x.d) { x.d2 = ymd(ds[1]); delete x.from; delete x.to; }
+        setTime(S.st, S.n, x); S.onChange(); if (ds.length > 1) setTimeout(draw); else rest(); } }));
     // hours: one slider with two handles
     const sl = (el, a, b, done) => { if (!el || !window.noUiSlider) return; noUiSlider.create(el, { start: [a, b], connect: true, step: 15, range: { min: 0, max: 1425 }, behaviour: "tap-drag",
         tooltips: [{ to: m => clockW(Math.round(m)) }, { to: m => clockW(Math.round(m)) }], pips: { mode: "values", values: [0, 360, 720, 1080, 1425], density: 4, format: { to: m => ({ 0: "midnight", 360: "6 am", 720: "noon", 1080: "6 pm", 1425: "" }[Math.round(m)] || "") } } });
