@@ -135,22 +135,26 @@
 .jout{font:800 1.02rem var(--f-display,system-ui);color:#1e1b4b;background:#f5f3ff;border-radius:10px;padding:5px 10px}.jtip{font-size:.82rem;color:#6d28d9}.jtip.warn{color:#b45309;font-weight:700}
 .jmenu{width:min(680px,calc(100vw - 24px));max-height:70vh;overflow:auto;position:absolute;z-index:40;background:var(--sheet,#fff);border:1.5px solid var(--rule,#e2e8f0);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:8px;display:grid;gap:4px;min-width:250px}
 .jbox .wb-ic>button.todo .c{border-style:dashed;border-color:#a78bfa;color:#7c3aed}
-.jparts{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;justify-content:center;width:100%}
-.jparts>.jw,.jparts>small.jw{align-self:center;font:800 1rem var(--f-body,system-ui);color:#7c3aed}
-.jpc{flex:1 1 210px;max-width:300px;display:grid;gap:7px;align-content:start;background:#fff;border:1.5px solid #e9d5ff;border-radius:18px;padding:12px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
-.jpc:hover{border-color:#c4b5fd}.jpc.act{border-color:#7c3aed;box-shadow:0 0 0 4px #ede9fe}.jpc.full{background:#fdfcff}
-.jpc-who{flex:0 1 150px}
-.jswap{align-self:center;display:grid;justify-items:center;gap:2px;border:0;background:none;cursor:pointer;color:#7c3aed;padding:0}
-.jswap svg{width:40px;height:40px;padding:8px;box-sizing:border-box;border-radius:50%;border:1.5px solid #c4b5fd;background:#fff;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s,background .2s}
-.jswap:hover svg{background:#f5f3ff;transform:rotate(180deg)}.jswap small{font:800 .68rem var(--f-body,system-ui);text-transform:uppercase;letter-spacing:.05em}
-.jpc-h{font:800 .74rem var(--f-body,system-ui);text-transform:uppercase;letter-spacing:.05em;color:#7c3aed}
-.jpc-r{display:flex;align-items:center;gap:7px;min-width:0}.jpc-i{font-size:1.05rem}
-.jpc-v{font:800 1.2rem var(--f-display,system-ui);color:#1e1b4b;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.jpc select{flex:1;min-width:0;font:700 .9rem var(--f-body,system-ui);border:1.5px solid #ddd6fe;border-radius:10px;padding:5px 8px;background:#fff;color:#1e1b4b}
-.jpc input:not([type]){width:100%;box-sizing:border-box;font:600 .88rem var(--f-body,system-ui);border:1.5px solid #ede9fe;border-radius:10px;padding:6px 9px;background:#faf5ff;color:#1e1b4b}
-.jpc-pick{display:block;text-align:center;font:700 .82rem var(--f-body,system-ui);color:#7c3aed;border:1.5px dashed #c4b5fd;border-radius:12px;padding:9px 8px;background:#faf5ff}
+.jparts{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:center;width:100%}
+.jparts.two{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch}
+@media (max-width:640px){.jparts.two{grid-template-columns:1fr}.jparts.two .jswap{justify-self:center}.jparts.two .jswap svg{transform:rotate(90deg)}}
+.jparts>.jw,.jparts>small.jw{align-self:center;font:800 .9rem var(--f-body,system-ui);color:#7c3aed}
+.jpc{flex:1 1 170px;max-width:320px;display:grid;gap:6px;align-content:start;background:#fff;border:1.5px solid #e9d5ff;border-radius:14px;padding:9px 10px;cursor:pointer;transition:border-color .15s,box-shadow .15s;min-width:0}
+.jparts.two .jpc{max-width:none}
+.jpc:hover{border-color:#c4b5fd}.jpc.act{border-color:#7c3aed;box-shadow:0 0 0 3px #ede9fe}.jpc.full{background:#fdfcff}
+.jpc-who{flex:0 1 140px}
+.jpc-h{font:800 .66rem var(--f-body,system-ui);text-transform:uppercase;letter-spacing:.06em;color:#7c3aed}
+.jpc-r{display:flex;align-items:center;gap:6px;min-width:0}.jpc-i{font-size:.9rem;width:1.1rem;text-align:center}
+.jpc-v{font:800 1rem var(--f-display,system-ui);color:#1e1b4b;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jpc select{flex:1;min-width:0;font:700 .82rem var(--f-body,system-ui);border:1.5px solid #e9d5ff;border-radius:8px;padding:3px 6px;background:#fff;color:#1e1b4b;height:30px}
+.jpc input:not([type]){width:100%;box-sizing:border-box;font:600 .8rem var(--f-body,system-ui);border:1.5px solid #f3e8ff;border-radius:8px;padding:4px 8px;background:#faf5ff;color:#1e1b4b;height:30px}
+.jpc-pick{display:block;text-align:center;font:700 .76rem var(--f-body,system-ui);color:#7c3aed;border:1.5px dashed #c4b5fd;border-radius:10px;padding:6px;background:#faf5ff}
 .jpc.act .jpc-pick{animation:jglow 1.4s ease-in-out infinite}
-.jpc-not{display:inline-flex;align-items:center;gap:5px;font:700 .8rem var(--f-body,system-ui);color:#64748b;cursor:pointer}.jpc-not input{margin:0;accent-color:#7c3aed}
+.jpc .jx{font-size:.75rem}
+.jpc-not{display:inline-flex;align-items:center;gap:4px;font:700 .74rem var(--f-body,system-ui);color:#64748b;cursor:pointer}.jpc-not input{margin:0;width:14px;height:14px;accent-color:#7c3aed}
+.jswap{align-self:center;display:grid;justify-items:center;gap:2px;border:0;background:none;cursor:pointer;color:#7c3aed;padding:0}
+.jswap svg{width:34px;height:34px;padding:7px;box-sizing:border-box;border-radius:50%;border:1.5px solid #c4b5fd;background:#fff;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s,background .2s}
+.jswap:hover svg{background:#f5f3ff;transform:rotate(180deg)}.jswap small{font:800 .68rem var(--f-body,system-ui);text-transform:uppercase;letter-spacing:.05em}
 .jpanel .jcl,.jpanel .jslot{border-style:solid}
 .jpanel{border:1.5px dashed #ddd6fe;border-radius:14px;background:#fff;padding:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.jpanel .wb-card[aria-pressed="true"]{border-color:#7c3aed!important;background:#f5f3ff!important;box-shadow:0 0 0 3px #ede9fe}.jpanel .wb-card i{color:#6d28d9}
 .jbox .wb-ic{justify-content:flex-start}.jbox .wb-ic>button.on .c{background:#7c3aed;border-color:#7c3aed}.jbox .wb-ic>button[aria-expanded="true"] .c{box-shadow:0 0 0 4px #ede9fe;border-color:#7c3aed}
@@ -242,7 +246,7 @@
     const CARD = (...a) => window.Tense && Tense.card ? Tense.card(...a) : "", CARDS = h => window.Tense && Tense.cards ? Tense.cards(h) : h;
     const DEF = make(b.t) || {}, G = [], SEGI = { f: ["when", "When"], wt: ["when", "About"], vp: ["link", "Then"], pt: ["link", "Start"], sv: ["link", "Verb"], su: ["link", "so / such"], rp: ["link", "Joiner"] };
     const seg = (key, opts, cur) => { const [ic, nm] = SEGI[key] || ["form", key], c = opts.find(o2 => o2[0] === cur) || opts[0];
-      G.push({ k: key, ico: ic, name: nm, val: plainLab(c[1]), on: b[key] != null && cur !== (DEF[key] != null ? DEF[key] : opts[0][0]), html: CARDS(opts.map(([v, l, t2]) => { const m = String(l).match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u);
+      G.push({ k: key, ico: ic, name: nm, val: plainLab(c[1]), on: true, html: CARDS(opts.map(([v, l, t2]) => { const m = String(l).match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u);
         const X = SEGX[T.kind + "|" + key + "|" + v] || SEGX[key + "|" + v] || [];
         return CARD(`data-jopt="${k}|${key}|${v}"`, cur === v, m ? m[1] : X[2] || "", m ? m[2] : plainLab(l), X[0] || t2 || "", X[1] || "", X[3] || "", X[4] || ""); }).join("")) }); return ""; };
     const tog = (key, l, t2, ic) => { G.push({ k: key, ico: ic || "star", name: plainLab(l), val: plainLab(l), on: !!b[key], attr: `data-jopt="${k}|${key}|!" aria-pressed="${!!b[key]}"${t2 ? ` title="${esc(t2)}"` : ""}` }); return ""; };
@@ -252,7 +256,7 @@
         <input data-jrest="${k}|${n}" value="${esc(x.rest || "")}" placeholder="+ more words" aria-label="More words">${o2.noNeg ? "" : `<label><input type="checkbox" data-jneg="${k}|${n}"${x.neg ? " checked" : ""}> not</label>`}</span>`; };
     if (T.kind === "list") {
       body = (b.s || []).map((x, n) => (n ? `<span class="jw">${n === b.s.length - 1 ? esc(b.end || "and") : ","}</span>` : "") + wslot(x, n)).join("") + (b.s.length < 8 ? (G.push({ k: "add", ico: "more", name: "One more word", val: "one more", on: false, attr: `data-jadd="${k}" title="One more word"` }), "") : "");
-      G.push({ k: "end", ico: "list", name: "Last joiner", val: (b.end || "and") + " last", on: b.end === "or", html: CARDS(["and", "or"].map(e => CARD(`data-jend="${k}|${e}"`, (b.end || "and") === e, e === "and" ? "➕" : "🔀", `… ${e} last`, e === "and" ? "all of them" : "just one of them", e === "and" ? "We need milk, eggs and bread." : "Do you want tea, milk or juice?", e === "and" ? "when you mean every one" : "when you choose only one")).join("")) });
+      G.push({ k: "end", ico: "list", name: "Last joiner", val: (b.end || "and") + " last", on: true, html: CARDS(["and", "or"].map(e => CARD(`data-jend="${k}|${e}"`, (b.end || "and") === e, e === "and" ? "➕" : "🔀", `… ${e} last`, e === "and" ? "all of them" : "just one of them", e === "and" ? "We need milk, eggs and bread." : "Do you want tea, milk or juice?", e === "and" ? "when you mean every one" : "when you choose only one")).join("")) });
       if (A >= 10) G.push({ k: "ox", ico: "comma", name: "Oxford comma", val: "Oxford comma", on: !!b.ox, attr: `data-jox="${k}" aria-pressed="${!!b.ox}" title="A comma before and / or"` });
     } else if (T.kind === "cond") {
       const L = lvOf(b), C = CONJ.find(x => x.k === b.c) || CONJ[0];
@@ -267,8 +271,8 @@
       body = b.mf ? main + swap + first : first + swap + main;
       const live = ch => complete(b) ? text({ ...b, ...ch }, cast) : "";
       const invNow = b.inv && C.k === "if" && ["first", "second", "third"].includes(L.k);
-      G.push({ k: "c", ico: "link", name: "Joiner", val: invNow ? "if (hidden ✨)" : C.name, on: C.k !== "if" || invNow, html: CARDS(CONJ.filter(x => x.age <= A).map(x => CARD(`data-jc="${k}|${x.k}"`, C.k === x.k, x.i, x.name, x.m, x.ex, x.use, x.form)).join("")) });
-      G.push({ k: "lv", ico: "real", name: "How real is it?", val: L.name, on: L.k !== "first", html: CARDS(LV.filter(x => x.age <= A && (!C.real || ["zero", "first"].includes(x.k))).map(x => CARD(`data-jlv="${k}|${x.k}"`, L.k === x.k, x.i, x.name, x.m, x.ex, x.use, x.form)).join("")) });
+      G.push({ k: "c", ico: "link", name: "Joiner", val: invNow ? "if (hidden ✨)" : C.name, on: true, html: CARDS(CONJ.filter(x => x.age <= A).map(x => CARD(`data-jc="${k}|${x.k}"`, C.k === x.k, x.i, x.name, x.m, x.ex, x.use, x.form)).join("")) });
+      G.push({ k: "lv", ico: "real", name: "How real is it?", val: L.name, on: true, html: CARDS(LV.filter(x => x.age <= A && (!C.real || ["zero", "first"].includes(x.k))).map(x => CARD(`data-jlv="${k}|${x.k}"`, L.k === x.k, x.i, x.name, x.m, x.ex, x.use, x.form)).join("")) });
       if (A >= 12 && C.k === "if" && ["first", "second", "third"].includes(L.k)) tog("inv", "✨ Had I known…", "Formal: drop if and turn it round");
       tip = b.inv && C.k === "if" && ["first", "second", "third"].includes(L.k) ? "Formal style: leave out if and turn the first part round. Had I known (third), Were I to win (second), Should it rain (first)." : `${L.tip} ${C.tip}`;
     } else if (T.kind === "rel") {
@@ -306,7 +310,7 @@
     if (!T.kind) body = `<span class="jw">${esc(cap(T.parts[0]))}</span>` + body;
     const out = text(b, cast);
     if (SL.length) { const parts = SL.filter(x => x.n !== "w"), done = parts.every(x => x.full);
-      const W = { k: "words", ico: "parts", name: "The words", val: SL.map(x => x.val).join(" · "), on: done, todo: !done, html: `<div class="jparts">${body}</div>` };
+      const W = { k: "words", ico: "parts", name: "The words", val: SL.map(x => x.val).join(" · "), on: done, todo: !done, html: `<div class="jparts${T.kind === "cond" ? " two" : ""}">${body}</div>` };
       G.splice(T.kind === "list" || !T.kind || !G.length ? 0 : 1, 0, W); }
     if (act && act[0] === k && SL.length && (OPEN[k] === undefined || OPEN[k] === "words")) OPEN[k] = "words";
     const op = G.some(g => g.k === OPEN[k] && g.html) ? OPEN[k] : "";
