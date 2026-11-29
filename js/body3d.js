@@ -113,7 +113,7 @@ if (renderer) {
     MATS.set(root, mats);
   }
 
-  new GLTFLoader().load("assets/models/adult_male.glb?v=10", g => {
+  new GLTFLoader().load("assets/models/adult_male.glb?v=11", g => {
     main = g.scene; prep(main); rig.add(main);
     ghost = main.clone(true); prep(ghost); ghost.visible = false; rig.add(ghost);
     // baseline outline: depth-only pass, then an inflated back-face hull in a flat colour, so only the baseline's silhouette line is drawn
