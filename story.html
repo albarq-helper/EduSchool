@@ -53,6 +53,7 @@
 .bk .ctl button:hover{background:var(--chip);color:var(--ink)}
 .scene{display:flex;align-items:center;gap:8px;font:800 .82rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);padding:6px 4px 0}
 .scene::after{content:"";flex:1;height:2px;background:var(--accent-soft)}
+.owt{flex:1;display:grid;gap:3px;min-width:0}.owt input{width:100%}.ckw{font:700 .74rem var(--f-body);color:#b45309;background:#fffbeb;border-radius:8px;padding:3px 8px}
 .scene .ctl button{border:0;background:none;color:var(--muted);cursor:pointer}
 .adds{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .adds .chipb{font:700 .85rem var(--f-body);border:1px solid var(--chip-edge);background:var(--chip);color:var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer}
@@ -175,7 +176,7 @@
 .tchip{display:inline-block;margin-left:6px;font:800 .78rem var(--f-body);color:#4338ca;background:#e0e7ff;border-radius:999px;padding:1px 8px;vertical-align:middle}
 .wxdif{border-left:4px solid #f97316;padding:4px 0 4px 10px;margin:8px 0}.wxdif p{margin:2px 0 6px}.wxw.on{border-color:#fdba74;background:#fff7ed}
 </style>
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261129c5"></script><script src="js/wordbox.js?v=20261129c1"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261129p"></script><script src="js/storyclock.js?v=20261129k"></script><script src="js/talk.js?v=20261128e"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261129c5"></script><script src="js/wordbox.js?v=20261129c1"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261129p"></script><script src="js/storyclock.js?v=20261129m"></script><script src="js/talk.js?v=20261128e"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
 </head><body>
 <div class="wrap" style="max-width:1280px">
   <div class="head2">
@@ -347,6 +348,13 @@ const clkChip=n=>window.Clock&&CUR?Clock.chip(CUR,n):"";
 function sceneOfBlock(k){let n=1;(CUR?CUR.blocks:[]).slice(0,k).forEach(b=>{if(b.k==="s")n++;});return n;}
 function sceneZone(n){const P=window.Clock&&CUR?Clock.phrases(CUR):[];return (P[n]||{}).zone||null;}
 function firstVerb(n){let s=1;for(const b of CUR.blocks){if(b.k==="s"){s++;continue;}if(s===n&&b.k==="w"&&Tense.isVerb(D[wi(b.w)]))return {w:b.vb||b.w,p:b.per||"she"};}return null;}
+// her own typed words don't change by themselves: say so when they disagree with the scene's time
+function ownClockHint(t,n){if(!window.Clock||!CUR)return "";const p=(Clock.phrases(CUR)[n])||{};if(!p.zone)return "";const s=" "+t.toLowerCase()+" ",out=[];
+  if(p.text&&/\b(one day|once upon a time|yesterday|tomorrow|today|tonight|last (week|month|year|night)|next (week|month|year)|ago|later|soon|long ago)\b/.test(s))out.push(`⏰ The story clock already starts this scene with “${esc(p.text)}”. Take the time words out of your own words, or choose 🚫 Don't say it.`);
+  if(p.zone==="future"&&/\b(was|were|did|had)\b/.test(s))out.push("➡️ This scene is in the future: your own words say the past. Try will / will be.");
+  else if(p.zone==="past"&&/\b(will|is|are|am)\b/.test(s))out.push("⬅️ This scene is in the past: try was / were instead.");
+  else if(p.zone==="now"&&/\b(was|were|will)\b/.test(s))out.push("🔄 This scene is happening now: try is / are.");
+  if(out.length)out.push("✋ Your own words don't change by themselves.");return out.join(" ");}
 function openClock(n){Clock.open(CUR,n,{onChange:()=>{changed();drawBoard();},verb:firstVerb});}
 function applyClock(){const P=window.Clock&&CUR?Clock.phrases(CUR):[];let s=1;
   (CUR?CUR.blocks:[]).forEach(b=>{if(b.k==="s"){s++;return;}const Z=(P[s]||{}).zone||null;
@@ -367,7 +375,7 @@ function drawBoard(){if(ACT&&!(CUR&&CUR.blocks[ACT[0]]&&/^[jd]$/.test(CUR.blocks
     else if(b.k==="d")rows.push(`<li class="${cls}" data-k="${k}" draggable="true">${grip}${Talk.frame(b,k,ACT,cast())}${ctl}</li>`);
     else if(b.k==="j")rows.push(`<li class="${cls}" data-k="${k}" draggable="true">${grip}${Joiners.frame(b,k,ACT,cast().map(castName).filter(Boolean))}${ctl}</li>`);
     else if(b.k==="q")rows.push(`<li class="${cls}" data-k="${k}" draggable="true">${grip}<span class="thw"><span class="th qth">📜</span>${spkDot(b,k)}</span><span class="tx"><b class="qt">“${esc(b.w)}”</b>${spkLine(b)}<small>${esc(b.a||"")}</small></span>${hearBtn(k)}${ctl}</li>`);
-    else rows.push(`<li class="${cls}" data-k="${k}" draggable="true">${grip}<input value="${esc(b.t||"")}" maxlength="300" placeholder="Type your own words…" aria-label="My own words" data-t="${k}">${ctl}</li>`);});
+    else{const ck=ownClockHint(b.t||"",scene);rows.push(`<li class="${cls}" data-k="${k}" draggable="true">${grip}<span class="owt"><input value="${esc(b.t||"")}" maxlength="300" placeholder="Type your own words…" aria-label="My own words" data-t="${k}">${ck?`<small class="ckw">${ck}</small>`:""}</span>${ctl}</li>`);}});
   let SL=$("speakerList");if(!SL){SL=document.createElement("datalist");SL.id="speakerList";document.body.appendChild(SL);}
   SL.innerHTML=speakers().map(x=>`<option value="${esc(x)}">`).join("");
   drawHearBar();$("board").innerHTML=B.length?rows.join(""):`<li class="empty">Your story is empty.<br>Add words from the library, or press <b>✏️ Add my own words</b>.</li>`;

@@ -122,7 +122,8 @@
     addCss(); const t = timeOf(st, n), T = today(st);
     if (!t) return ` <button type="button" class="clk" data-clk="${n}" title="When does this scene happen?">📅 when?</button>`;
     const Z = zone(t, T), ico = { past: "⬅️", now: "🔄", future: "➡️" }[Z] || "📅";
-    return ` <button type="button" class="clk on" data-clk="${n}" title="When this scene happens">📅 ${esc(t.d ? short(t.d) : VAGUE[t.v][0])} · ${ico} ${Z === "now" ? "now" : Z}</button>`;
+    const said = (phrases(st)[n] || {}).text;
+    return ` <button type="button" class="clk on" data-clk="${n}" title="When this scene happens">📅 ${esc(t.d ? short(t.d) : VAGUE[t.v][0])} · ${ico} ${Z === "now" ? "now" : Z}${said ? ` · 🗣️ “${esc(said)}, …”` : ""}</button>`;
   }
 
   // ---- the calendar window ----
@@ -138,9 +139,9 @@
   function timeline() {
     const st = S.st, T = today(st), N = count(st), P = phrases(st), ds = [T];
     for (let n = 1; n <= N; n++) { const t = timeOf(st, n); if (t && t.d) ds.push(t.d); }
-    const lo = ds.reduce((a, b) => a < b ? a : b), hi = ds.reduce((a, b) => a > b ? a : b), span = Math.max(1, days(lo, hi));
-    const X = d => 12 + 76 * days(lo, d) / span, nowX = X(T);
-    const vx = { long: 3, past: Math.max(6, nowX - 8), now: nowX, future: Math.min(97, nowX + 8) };
+    const far = Math.max(365, ...ds.map(d => Math.abs(days(T, d)))), L = Math.log(1 + far);
+    const X = d => { const n = days(T, d); return 50 + Math.sign(n) * 42 * Math.log(1 + Math.abs(n)) / L; }, nowX = 50;
+    const vx = { long: 5, past: 30, now: 50, future: 70 };
     const dots = [];
     for (let n = 1; n <= N; n++) { const t = timeOf(st, n); if (!t) continue;
       const x = t.d ? X(t.d) : vx[t.v]; dots.push(`<button type="button" class="dot${n === S.n ? " on" : ""}${t.v ? " v" : ""}" style="left:${x}%" data-ckn="${n}" title="Scene ${n}: ${esc(t.d ? nice(t.d) : VAGUE[t.v][0])}">${n}</button>`); }
