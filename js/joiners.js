@@ -133,7 +133,7 @@
 .jseg{display:flex;flex-wrap:wrap;gap:4px}.jseg button{border:1.5px solid #ddd6fe;background:#fff;border-radius:999px;padding:3px 9px;font:800 .78rem var(--f-body,system-ui);cursor:pointer;color:#1e1b4b}
 .jseg button[aria-pressed=true]{background:#7c3aed;border-color:#7c3aed;color:#fff}
 .jout{font:800 1.02rem var(--f-display,system-ui);color:#1e1b4b;background:#f5f3ff;border-radius:10px;padding:5px 10px}.jtip{font-size:.82rem;color:#6d28d9}.jtip.warn{color:#b45309;font-weight:700}
-.jmenu{position:absolute;z-index:40;background:var(--sheet,#fff);border:1.5px solid var(--rule,#e2e8f0);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:8px;display:grid;gap:4px;min-width:250px}
+.jmenu{width:min(680px,calc(100vw - 24px));max-height:70vh;overflow:auto;position:absolute;z-index:40;background:var(--sheet,#fff);border:1.5px solid var(--rule,#e2e8f0);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:8px;display:grid;gap:4px;min-width:250px}
 .jbox .wb-ic>button.todo .c{border-style:dashed;border-color:#a78bfa;color:#7c3aed}
 .jparts{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;justify-content:center;width:100%}
 .jparts>.jw,.jparts>small.jw{align-self:center;font:800 1rem var(--f-body,system-ui);color:#7c3aed}
@@ -151,18 +151,45 @@
 .jpanel .jcl,.jpanel .jslot{border-style:solid}
 .jpanel{border:1.5px dashed #ddd6fe;border-radius:14px;background:#fff;padding:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.jpanel .wb-card[aria-pressed="true"]{border-color:#7c3aed!important;background:#f5f3ff!important;box-shadow:0 0 0 3px #ede9fe}.jpanel .wb-card i{color:#6d28d9}
 .jbox .wb-ic{justify-content:flex-start}.jbox .wb-ic>button.on .c{background:#7c3aed;border-color:#7c3aed}.jbox .wb-ic>button[aria-expanded="true"] .c{box-shadow:0 0 0 4px #ede9fe;border-color:#7c3aed}
-.jmenu button{all:unset;cursor:pointer;padding:7px 10px;border-radius:10px;font:700 .92rem var(--f-body,system-ui);display:grid}.jmenu button:hover{background:#f5f3ff}.jmenu small{color:#64748b;font-weight:600}`;
+.jmenu button:not(.wb-card){all:unset;cursor:pointer;padding:7px 10px;border-radius:10px;font:700 .92rem var(--f-body,system-ui);display:grid}.jmenu button:hover{background:#f5f3ff}.jmenu small{color:#64748b;font-weight:600}`;
   // round choices (same look as the sentence boxes): which panel is open, per block (not saved)
   const OPEN = {};
   // fixed teaching examples for the option cards: [meaning, example, icon, when we use it]
+  // fixed teaching cards for every joiner option: [meaning, example, icon, when we use it, pattern]
+  // a key can start with the joiner kind ("rel|f|past") to be more exact than the general one ("f|past")
   const SEGX = {
-    "rp|who": ["for people", "the girl who won the race", "🧑", "to say which person"], "rp|which": ["for things", "the book which I read", "📘", "to say which thing"], "rp|that": ["people and things", "the dog that barked", "🔗", "for both, in everyday English"],
-    "f|past": ["it already happened", "", "", ""], "f|present": ["now, or every day", "", "", ""], "f|will": ["later", "", "", ""],
-    "wt|now": ["", "I wish I had a dog.", "", "a wish about now goes one step back"], "wt|past": ["", "I wish I had listened.", "", "to say sorry about the past"], "wt|would": ["", "I wish you would stop!", "", "to complain about what someone keeps doing"],
-    "su|so": ["so + describing word", "It was so cold that we stayed home.", "💥", ""], "su|such": ["such a + describing word + thing", "It was such a cold day that we stayed home.", "🌨️", ""],
-    "pt|having": ["", "Having finished her homework, she went out.", "", "the first thing was finished before the second"], "pt|ing": ["", "Walking home, she saw a cat.", "", "two things at the same time"],
-    "vp|to": ["", "I like to swim.", "", ""], "vp|ing": ["", "I like swimming.", "", ""],
-    "sv|suggest": ["", "I suggest that she be on time.", "💡", ""], "sv|insist": ["", "He insists that we stay.", "✊", ""], "sv|recommend": ["", "I recommend that he rest.", "👍", ""], "sv|demand": ["", "They demand that it stop.", "📢", ""], "sv|important": ["", "It is important that you be kind.", "⭐", ""]
+    "rp|who": ["for people", "the girl who won the race", "🧑", "to say which person you mean", "person + who + doing word"],
+    "rp|which": ["for things and animals", "the book which I read", "📘", "to say which thing you mean", "thing + which + …"],
+    "rp|that": ["for people and things", "the dog that barked", "🔗", "in everyday English, for both (not after a comma)", "person / thing + that + …"],
+    "f|past": ["it already happened", "", "", "for stories and finished things", ""], "f|present": ["now, or every day", "", "", "for now and habits", ""], "f|will": ["later", "", "", "for the future", ""],
+    "rel|f|past": ["it already happened", "the man who helped me", "", "for stories and finished things", "who + past"],
+    "rel|f|present": ["now, or every day", "the man who helps me", "", "for now and habits", "who + present"],
+    "rel|f|will": ["later", "the man who will help me", "", "for the future", "who + will + verb"],
+    "vv|f|past": ["it already happened", "I wanted to read.", "", "for finished things", "past + to / -ing"],
+    "vv|f|present": ["now, or every day", "I want to read.", "", "for now and habits", "present + to / -ing"],
+    "vv|f|will": ["later", "I will want to read.", "", "for the future", "will + verb + to / -ing"],
+    "part|f|past": ["it already happened", "Having eaten, she left.", "", "for stories", "…, + past"],
+    "part|f|present": ["now, or every day", "Having eaten, she leaves.", "", "for now and habits", "…, + present"],
+    "part|f|will": ["later", "Having eaten, she will leave.", "", "for the future", "…, + will + verb"],
+    "so|f|past": ["it already happened", "It was so cold that we stayed home.", "", "for stories", "was / were so … that + past"],
+    "so|f|present": ["now, or every day", "It is so cold that we stay home.", "", "for now", "is / are so … that + present"],
+    "so|f|will": ["later", "It will be so cold that we will stay home.", "", "for the future", "will be so … that + will"],
+    "sub|f|past": ["it already happened", "I suggested that she be on time.", "", "", "suggested that + base verb"],
+    "sub|f|present": ["now", "I suggest that she be on time.", "", "", "suggest that + base verb"],
+    "wt|now": ["a wish about now", "I wish I had a dog.", "😔", "go one step back in time", "I wish + past"],
+    "wt|past": ["a wish about the past", "I wish I had listened.", "⏪", "to say sorry about something that is over", "I wish + had done"],
+    "wt|would": ["please stop!", "I wish you would stop!", "🙄", "to complain about what someone keeps doing (not about I)", "I wish + someone + would"],
+    "su|so": ["so + describing word", "It was so cold that we stayed home.", "💥", "when only a describing word comes next", "so + cold + that"],
+    "su|such": ["such a + describing word + thing", "It was such a cold day that we stayed home.", "🌨️", "when a thing word comes after it", "such a + cold day + that"],
+    "pt|having": ["first one, then the other", "Having finished her homework, she went out.", "⏮️", "the first thing was finished before the second", "Having + done, …"],
+    "pt|ing": ["both at the same time", "Walking home, she saw a cat.", "🔄", "two things happening together", "-ing, …"],
+    "vp|to": ["to + base verb", "I like to swim.", "➡️", "for a plan or a choice", "like + to + swim"],
+    "vp|ing": ["-ing", "I like swimming.", "🏊", "for the activity itself", "like + swimming"],
+    "sv|suggest": ["give an idea", "I suggest that she be on time.", "💡", "to give an idea politely", "suggest that + base verb"],
+    "sv|insist": ["say it strongly", "He insists that we stay.", "✊", "when you won't change your mind", "insist that + base verb"],
+    "sv|recommend": ["advise", "I recommend that he rest.", "👍", "to give advice", "recommend that + base verb"],
+    "sv|demand": ["order", "They demand that it stop.", "📢", "for a strong order", "demand that + base verb"],
+    "sv|important": ["it matters", "It is important that you be kind.", "⭐", "to say something really matters", "it is important that + base verb"]
   };
   const SV = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
   const JICO = {
@@ -213,8 +240,8 @@
     const DEF = make(b.t) || {}, G = [], SEGI = { f: ["when", "When"], wt: ["when", "About"], vp: ["link", "Then"], pt: ["link", "Start"], sv: ["link", "Verb"], su: ["link", "so / such"], rp: ["link", "Joiner"] };
     const seg = (key, opts, cur) => { const [ic, nm] = SEGI[key] || ["form", key], c = opts.find(o2 => o2[0] === cur) || opts[0];
       G.push({ k: key, ico: ic, name: nm, val: plainLab(c[1]), on: b[key] != null && cur !== (DEF[key] != null ? DEF[key] : opts[0][0]), html: CARDS(opts.map(([v, l, t2]) => { const m = String(l).match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u);
-        const X = SEGX[key + "|" + v] || [];
-        return CARD(`data-jopt="${k}|${key}|${v}"`, cur === v, m ? m[1] : X[2] || "", m ? m[2] : plainLab(l), t2 || X[0] || "", X[1] || "", X[3] || ""); }).join("")) }); return ""; };
+        const X = SEGX[T.kind + "|" + key + "|" + v] || SEGX[key + "|" + v] || [];
+        return CARD(`data-jopt="${k}|${key}|${v}"`, cur === v, m ? m[1] : X[2] || "", m ? m[2] : plainLab(l), X[0] || t2 || "", X[1] || "", X[3] || "", X[4] || ""); }).join("")) }); return ""; };
     const tog = (key, l, t2, ic) => { G.push({ k: key, ico: ic || "star", name: plainLab(l), val: plainLab(l), on: !!b[key], attr: `data-jopt="${k}|${key}|!" aria-pressed="${!!b[key]}"${t2 ? ` title="${esc(t2)}"` : ""}` }); return ""; };
     const TIMES = [["past", "⬅️ past"], ["present", "🔄 now"], ["will", "➡️ future"]];
     const clSlotH = (x, n, lab, o2) => { o2 = o2 || {}; return `<span class="jcl${x.v ? " full" : ""}${on(n) ? " act" : ""}" data-jslot="${k}|${n}" title="Tap, then pick a doing word on the left">
@@ -290,8 +317,10 @@
   function menu(anchor, onPick) {
     addCss(); document.querySelectorAll(".jmenu").forEach(m => m.remove());
     const A = age(), m = document.createElement("div"); m.className = "jmenu"; m.setAttribute("role", "menu");
-    m.innerHTML = Object.entries(TYPES).filter(([, T]) => T.age <= A).map(([k, T]) => `<button type="button" role="menuitem" data-jpick="${k}">${T.i} ${esc(T.name)}<small>${esc({ cond: "If it rains, we will stay home.", list: "milk, eggs and bread", rel: "the girl who won the race", part: "Having finished her homework, she went out.", sub: "I suggest that she be on time.", vv: "I enjoy reading · I want to read", so: "It was so cold that we stayed home.", wish: "I wish I had a dog." }[k] || `${T.parts[0]} this ${T.parts[1]} that`)}</small></button>`).join("");
-    document.body.appendChild(m); const r = anchor.getBoundingClientRect(); m.style.left = Math.max(8, r.left + scrollX) + "px"; m.style.top = (r.bottom + scrollY + 4) + "px";
+    const MEAN = { list: "join many words", either: "one of the two", both: "the two together", neither: "not this and not that", notonly: "and even more", cond: "a condition and its result", rel: "say which one you mean", vv: "one doing word after another", so: "how much, and what happened", part: "start with an -ing word", sub: "ideas, advice and orders", wish: "things you wish were different" };
+    const EX = { cond: "If it rains, we will stay home.", list: "milk, eggs and bread", either: "either tea or juice", both: "both Jad and Reem", neither: "neither cats nor dogs", notonly: "not only smart but also kind", rel: "the girl who won the race", part: "Having finished her homework, she went out.", sub: "I suggest that she be on time.", vv: "I enjoy reading · I want to read", so: "It was so cold that we stayed home.", wish: "I wish I had a dog." };
+    m.innerHTML = `<div class="wb-ctl">🔗 Pick a joiner</div><div class="wb-cards">${Object.entries(TYPES).filter(([, T]) => T.age <= A).map(([k, T]) => window.Tense && Tense.card ? Tense.card(`role="menuitem" data-jpick="${k}"`, false, T.i, T.name, MEAN[k] || T.tip.split(/[.:;]/)[0], EX[k] || "") : `<button type="button" role="menuitem" data-jpick="${k}">${T.i} ${esc(T.name)}</button>`).join("")}</div>`;
+    document.body.appendChild(m); const r = anchor.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8) + scrollX) + "px"; m.style.top = (r.bottom + scrollY + 4) + "px";
     const off = e => { if (!m.contains(e.target) && e.target !== anchor) { m.remove(); document.removeEventListener("click", off, true); } };
     setTimeout(() => document.addEventListener("click", off, true));
     m.onclick = e => { const b = e.target.closest("[data-jpick]"); if (!b) return; m.remove(); document.removeEventListener("click", off, true); onPick(b.dataset.jpick); };
