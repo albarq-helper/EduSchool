@@ -224,7 +224,8 @@
       const invOn = b.inv && C.k === "if" && ["first", "second", "third"].includes(L.k), lab0 = invOn ? { third: "had…", second: "were … to", first: "should…" }[L.k] : C.name, first = cl(b.s[0], 0, b.mf ? lab0 : cap(lab0)), main = cl(b.s[1], 1, b.mf ? "what happens" : "then");
       body = b.mf ? main + first : first + main;
       const live = ch => complete(b) ? text({ ...b, ...ch }, cast) : "";
-      G.push({ k: "c", ico: "link", name: "Joiner", val: C.name, on: C.k !== "if", html: CARDS(CONJ.filter(x => x.age <= A).map(x => CARD(`data-jc="${k}|${x.k}"`, C.k === x.k, x.i, x.name, x.m, live({ c: x.k, lv: x.real && !["zero", "first"].includes(b.lv) ? "first" : b.lv, inv: false }) || x.ex)).join("")) });
+      const invNow = b.inv && C.k === "if" && ["first", "second", "third"].includes(L.k);
+      G.push({ k: "c", ico: "link", name: "Joiner", val: invNow ? "if (hidden ✨)" : C.name, on: C.k !== "if" || invNow, html: CARDS(CONJ.filter(x => x.age <= A).map(x => CARD(`data-jc="${k}|${x.k}"`, C.k === x.k, x.i, x.name, x.m, live({ c: x.k, lv: x.real && !["zero", "first"].includes(b.lv) ? "first" : b.lv, inv: false }) || x.ex)).join("")) });
       G.push({ k: "lv", ico: "real", name: "How real is it?", val: L.name, on: L.k !== "first", html: CARDS(LV.filter(x => x.age <= A && (!C.real || ["zero", "first"].includes(x.k))).map(x => CARD(`data-jlv="${k}|${x.k}"`, L.k === x.k, x.i, x.name, x.m, live({ lv: x.k }) || x.ex)).join("")) });
       G.push({ k: "mf", ico: "swap", name: "Order", val: b.mf ? `${C.name} part last` : `${C.name} part first`, on: !!b.mf, attr: `data-jmf="${k}" aria-pressed="${!!b.mf}" title="Swap the two parts"` });
       if (A >= 12 && C.k === "if" && ["first", "second", "third"].includes(L.k)) tog("inv", "✨ Had I known…", "Formal: drop if and turn it round");
