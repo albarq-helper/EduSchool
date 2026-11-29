@@ -167,6 +167,7 @@
     const p0 = st.p, c0 = st.c;
     st.full = full; st.d = beDepth(); st.dOpen = false; st.dk = (st.dt && st.dt.kind) || "date";
     const ph = () => phrase(word, st, { cast, partners: o.partners });
+    const ex = ch => phrase(word, { ...st, ...ch }, { cast, partners: o.partners });
     const pill = (attr, val, on, label, title) => `<button type="button" ${attr}="${esc(val)}" aria-pressed="${!!on}"${title ? ` title="${esc(title)}"` : ""}>${label}</button>`;
     // each choice shows only what is selected, plus "Change"; the full list opens below and closes after a pick
     // every choice is a round button; its options open below (one at a time)
@@ -192,7 +193,7 @@
       if (st.imp) return "";
       const MD = T.MODALS || [], m = MD.find(x => x.k === st.md);
       const cur = [m ? `${m.ico} ${esc(m.name)}` : "", st.tag && canTag() ? "🏷️ …, isn't it?" : ""].filter(Boolean).join(" · ") || "＋ add";
-      return pick("more", "More", cur, grp("Can / must / should", pill("data-bmd", "", !st.md, "none") + MD.map(x => `<button type="button" class="md" data-bmd="${x.k}" aria-pressed="${st.md === x.k}" title="${esc(x.what)}">${x.ico} ${esc(x.name)}</button>`).join(""))
+      return pick("more", "More", cur, T.cards(T.card('data-bmd=""', !st.md, "✏️", "plain", "just say it", ex({ md: "", tag: false })) + MD.map(x => T.card(`data-bmd="${x.k}"`, st.md === x.k, x.ico, x.name, x.what, ex({ md: x.k, tag: false }))).join(""), "Can / must / should")
         + (canTag() ? grp("Check", `<button type="button" data-btag="1" aria-pressed="${!!st.tag}" title="Add a short question at the end">🏷️ …, isn't it?</button>`) : ""));
     }
     function chipsNow() {
@@ -222,17 +223,18 @@
         const dets = DETS.filter(d => d[3] === "b" || (d[3] === "c") === !!st.c), FR = [["there", "🏠 There is…"], ["have", "🎒 I have…"], ["point", "👉 This is…"]];
         if (st.frame === "have") whoItem();
         const fr = (FR.find(f => f[0] === st.frame) || FR[0])[1];
-        pick("fr", "Say it with", fr, FR.map(f => pill("data-fr", f[0], st.frame === f[0], f[1])).join(""), `<span class="lab">Can you count it?</span>${pill("data-cnt", "1", st.c, st.c ? "🧮 can count" : "🫗 can't count", "Tap to change")}`);
+        pick("fr", "Say it with", fr, T.cards(FR.map(f => T.card(`data-fr="${f[0]}"`, st.frame === f[0], f[1].split(" ")[0], f[1].replace(/^\S+ /, ""), { there: "it is there", have: "someone owns it", point: "showing it" }[f[0]], ex({ frame: f[0], neg: false, q: false }))).join("")), `<span class="lab">Can you count it?</span>${pill("data-cnt", "1", st.c, st.c ? "🧮 can count" : "🫗 can't count", "Tap to change")}`);
         items.push({ k: "fr", ico: "frame", name: "Say it with", val: plain(fr), on: st.frame !== "there" || st.c !== c0 });
         if (st.frame === "point") { pick("det", "Which?", st.ptr, ["this", "that"].concat(st.c ? ["these", "those"] : []).map(x => pill("data-ptr", x, st.ptr === x, x)).join("")); items.push({ k: "det", ico: "many", name: "Which", val: st.ptr, on: st.ptr !== "this" }); }
         else { const cur = st.det || (st.c ? "a" : "some"); pick("det", "How many?", "", dets.map(d => pill("data-det", d[0], cur === d[0], esc(d[1]))).join("")); items.push({ k: "det", ico: "many", name: "How many", val: (DETS.find(d => d[0] === cur) || DETS[0])[1], on: !!st.det && st.det !== (st.c ? "a" : "some") }); }
       } else {
         if (!st.imp) whoItem();
-        let cp = CMPS.map(([kk, l]) => pill("data-cmp", kk, st.cmp === kk, esc(l))).join("");
+        const CMI = { base: ["✏️", "just the word"], very: ["💪", "a lot"], er: ["⚖️", "more than another"], est: ["🏆", "the most of all"], asas: ["🟰", "the same"], too: ["🚨", "more than is OK"], enough: ["👌", "as much as needed"] };
+        let cp = "";
         if (st.cmp === "er" || st.cmp === "asas") cp += `<div class="tm-sayit"><span class="lab">${st.cmp === "er" ? "than" : "as"}</span>${cast.filter(c => "c:" + c.name !== st.p).map(c => pill("data-oth", c.name, st.other === c.name, `${esc(c.emoji || "🙂")} ${esc(c.name)}`)).join("")}
           <input type="text" maxlength="30" data-othx value="${esc(cast.some(c => c.name === st.other) ? "" : st.other)}" placeholder="someone or something" style="border:1.5px solid #c7d2fe;border-radius:999px;padding:3px 10px;font:inherit;min-width:10em"></div>`;
         if (st.cmp === "est") cp += `<div class="tm-sayit"><span class="lab">Of what?</span>${[["", "—"], ["in the class", "in the class"], ["in the world", "in the world"], ["in the family", "in the family"], ["of all", "of all"]].map(([v2, l]) => pill("data-plc", v2, st.place === v2, esc(l))).join("")}</div>`;
-        P.cmp = `<div class="tm-sayit">${CMPS.map(([kk, l]) => pill("data-cmp", kk, st.cmp === kk, esc(l))).join("")}</div>` + cp.slice(CMPS.map(([kk, l]) => pill("data-cmp", kk, st.cmp === kk, esc(l))).join("").length); items.push({ k: "cmp", ico: "cmp", name: "Compare", val: (CMPS.find(c => c[0] === st.cmp) || CMPS[0])[1], on: st.cmp !== "base" });
+        P.cmp = T.cards(CMPS.map(([kk, l]) => T.card(`data-cmp="${kk}"`, st.cmp === kk, CMI[kk][0], l, CMI[kk][1], ex({ cmp: kk }))).join("")) + cp; items.push({ k: "cmp", ico: "cmp", name: "Compare", val: (CMPS.find(c => c[0] === st.cmp) || CMPS[0])[1], on: st.cmp !== "base" });
       }
       if (!st.imp) { whenRows(); items.push({ k: "when", ico: "when", name: "When", val: st.when || TI(st.k).name.replace(/ simple$/, ""), on: st.k !== "present" || !!st.when }); }
       P.say = sayRow(); items.push({ k: "say", ico: "say", name: "Say it", val: (st.imp ? "telling to" : st.q ? "asking" : "telling") + (st.neg ? " · not" : ""), on: st.imp || st.q || st.neg });

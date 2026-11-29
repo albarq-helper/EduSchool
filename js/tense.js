@@ -126,17 +126,17 @@
   const NEG = { am: "am not", is: "isn't", are: "aren't", was: "wasn't", were: "weren't", has: "hasn't", have: "haven't", had: "hadn't", will: "won't", do: "don't", does: "doesn't", did: "didn't",
     can: "can't", could: "couldn't", must: "mustn't", should: "shouldn't", might: "might not", may: "may not", would: "wouldn't" };
   const MODALS = [
-    { k: "can", ico: "💪", name: "can", what: "able to, or allowed", now: (F) => `can ${F.base}`, past: (F) => `could ${F.base}`, future: (F) => `will be able to ${F.base}`,
+    { k: "can", ex: "She can swim.", ico: "💪", name: "can", what: "able to, or allowed", now: (F) => `can ${F.base}`, past: (F) => `could ${F.base}`, future: (F) => `will be able to ${F.base}`,
       rule: "can = able to, or allowed. After it, the base verb: she can swim (no -s, no to). Past: could. Future: will be able to.", ar: "‏can = يستطيع أو مسموح له، وبعدها الفعل في أصله: she can swim. الماضي could والمستقبل will be able to." },
-    { k: "must", ico: "❗", name: "must", what: "a strong rule", now: (F) => `must ${F.base}`, past: (F) => `had to ${F.base}`, future: (F) => `will have to ${F.base}`, dsPast: true,
+    { k: "must", ex: "You must stop.", ico: "❗", name: "must", what: "a strong rule", now: (F) => `must ${F.base}`, past: (F) => `had to ${F.base}`, future: (F) => `will have to ${F.base}`, dsPast: true,
       rule: "must = a strong rule or a need: you must stop. Past: had to. mustn't = it is not allowed.", ar: "‏must = قاعدة قوية أو ضرورة. في الماضي had to. و mustn't = ممنوع." },
-    { k: "haveto", ico: "📋", name: "have to", what: "a rule from outside", now: (F, p) => `${hv(p)} to ${F.base}`, past: (F) => `had to ${F.base}`, future: (F) => `will have to ${F.base}`, ds: true,
+    { k: "haveto", ex: "I have to go to school.", ico: "📋", name: "have to", what: "a rule from outside", now: (F, p) => `${hv(p)} to ${F.base}`, past: (F) => `had to ${F.base}`, future: (F) => `will have to ${F.base}`, ds: true,
       rule: "have to = a rule from outside (school, parents). It works like a normal verb: she has to go, does she have to go? don't have to = it is not needed.", ar: "‏have to = إلزام من الخارج، ويعامل كفعل عادي: does she have to go? و don't have to = غير ضروري." },
-    { k: "sure", ico: "🔎", name: "must (I'm sure)", what: "I'm sure it's true", now: (F) => `must be ${F.ing}`, past: (F) => `must have ${F.pp}`, future: (F) => `must be going to ${F.base}`,
+    { k: "sure", ex: "She must be tired.", ico: "🔎", name: "must (I'm sure)", what: "I'm sure it's true", now: (F) => `must be ${F.ing}`, past: (F) => `must have ${F.pp}`, future: (F) => `must be going to ${F.base}`,
       rule: "must = I'm sure it's true: she must be swimming. can't = I'm sure it's not true: she can't be swimming. About the past: must have / can't have + past participle.", ar: "‏must هنا = أنا متأكد أنه صحيح، و can't = متأكد أنه غير صحيح. وعن الماضي must have / can't have + التصريف الثالث." },
-    { k: "should", ico: "💡", name: "should", what: "good advice", now: (F) => `should ${F.base}`, past: (F) => `should have ${F.pp}`, future: (F) => `should ${F.base}`,
+    { k: "should", ex: "You should rest.", ico: "💡", name: "should", what: "good advice", now: (F) => `should ${F.base}`, past: (F) => `should have ${F.pp}`, future: (F) => `should ${F.base}`,
       rule: "should = good advice: you should rest. About the past: should have + past participle (you should have rested) = it was a good idea, but it didn't happen.", ar: "‏should = نصيحة. وعن الماضي should have + التصريف الثالث: كان الأفضل لكنه لم يحدث." },
-    { k: "might", ico: "🤔", name: "might", what: "maybe", now: (F) => `might ${F.base}`, past: (F) => `might have ${F.pp}`, future: (F) => `might ${F.base}`,
+    { k: "might", ex: "It might rain.", ico: "🤔", name: "might", what: "maybe", now: (F) => `might ${F.base}`, past: (F) => `might have ${F.pp}`, future: (F) => `might ${F.base}`,
       rule: "might = maybe: it might rain. About the past: might have + past participle (she might have forgotten).", ar: "‏might = ربما. وعن الماضي might have + التصريف الثالث." }];
   const MD = k => MODALS.find(m => m.k === k);
   // the verb phrase for a tense (or a modal), then not / question: returns { vp, aux, rest, dsup }
@@ -366,6 +366,13 @@
 .wb-nv>button:hover{border-color:#818cf8}.wb-nv>button[disabled]{opacity:.35;cursor:default}
 .wb-nv>button.use{width:auto;height:40px;border-radius:999px;padding:0 18px;background:#4338ca;border-color:#4338ca;color:#fff;font:800 .9rem var(--f-body,system-ui);max-width:24em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .wb .tm-more{opacity:.8}
+.wb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;width:100%}
+.wb-ctl{width:100%;text-align:left;font:800 .74rem var(--f-body,system-ui);color:#64748b;margin:2px 2px 0}
+.wb-card{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:2px;border:1.5px solid #e2e8f0!important;background:#fff!important;border-radius:16px!important;padding:10px 8px!important;cursor:pointer;color:#1e1b4b!important;font:inherit!important;transition:border-color .15s,box-shadow .15s,transform .15s}
+.wb-card:hover{border-color:#a5b4fc!important;transform:translateY(-1px)}
+.wb-card .i{font-size:1.9rem;line-height:1.1;margin-bottom:2px}.wb-card b{font:800 .92rem var(--f-body,system-ui)}
+.wb-card small{font:600 .74rem var(--f-body,system-ui);color:#64748b;line-height:1.25}.wb-card i{font:italic 600 .76rem var(--f-body,system-ui);color:#4338ca;line-height:1.25;margin-top:3px}
+.wb-card[aria-pressed="true"]{border-color:#4338ca!important;background:#eef2ff!important;box-shadow:0 0 0 3px #e0e7ff}
 .wb-ac{display:flex;align-items:center;gap:4px;justify-content:flex-end;width:100%;font:600 .72rem var(--f-body,system-ui);color:#94a3b8;cursor:pointer;margin-top:2px}.wb-ac input{width:13px;height:13px;margin:0;accent-color:#6366f1}
 @media (prefers-reduced-motion:reduce){.tm-stop,.tm-say{transition:none;animation:none}}`;
   // the time line, shared by every sentence box. L: times to show, cur: chosen key, attr: the data- attribute the stops carry
@@ -398,6 +405,10 @@
   const autoClose = () => { try { return localStorage.getItem("wbAutoClose") !== "0"; } catch (e) { return true; } };
   const acBox = () => `<label class="wb-ac" title="Untick to keep the options open and watch the sentence change"><input type="checkbox" data-wbac ${autoClose() ? "checked" : ""}> close after I pick</label>`;
   if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("change", e => { if (e.target && e.target.matches && e.target.matches("[data-wbac]")) { try { localStorage.setItem("wbAutoClose", e.target.checked ? "1" : "0"); } catch (x) {} document.querySelectorAll("[data-wbac]").forEach(i => { i.checked = e.target.checked; }); } }, true);
+  // a picture card: big icon, name, what it means, an example
+  const card = (attr, on, ico, name, mean, ex) => `<button type="button" class="wb-card" ${attr} aria-pressed="${!!on}">${ico ? `<span class="i" aria-hidden="true">${ico}</span>` : ""}<b>${esc(name)}</b>${mean ? `<small>${esc(mean)}</small>` : ""}${ex ? `<i>${esc(ex)}</i>` : ""}</button>`;
+  const dot = x => /[.?!]$/.test(x) ? x : x + ".";
+  const cards = (html, title) => `${title ? `<div class="wb-ctl">${title}</div>` : ""}<div class="wb-cards">${html}</div>`;
   const addCss = () => { if (!document.getElementById("tense-css")) { const s = document.createElement("style"); s.id = "tense-css"; s.textContent = css; document.head.appendChild(s); } };
   // the examples: when a time word is needed, which ones go with it, and a common mistake
   function examples(t, F, st, subj) {
@@ -560,7 +571,7 @@
       const m0 = MODALS.find(m => m.k === st.md), styOk = !shp && !st.imp && !st.q;
       const moreCur = [m0 && !shp && !st.imp ? `${m0.ico} ${esc(m0.name)}` : "", st.tag && canTag ? "🏷️ …, isn't it?" : "", st.pas.on && canP ? "🔄 the thing first" : "", st.sty && styOk ? (st.sty === "inv" ? "✨ Rarely does…" : "✨ It was … who") : ""].filter(Boolean).join(" · ") || "＋ add";
       const moreRow = st.imp && !canP ? "" : pick("more", "More", moreCur,
-        (shp || st.imp ? "" : grp("Can / must / should", `<button type="button" data-md="" aria-pressed="${!st.md}">none</button>` + MODALS.map(m => `<button type="button" class="md" data-md="${m.k}" aria-pressed="${st.md === m.k}" title="${esc(m.what)}">${m.ico} ${esc(m.name)}</button>`).join("")))
+        (shp || st.imp ? "" : cards(card('data-md=""', !st.md, "✏️", "plain", "just say it", dot(phrase(o.word, { ...PO, modal: "", tag: false }))) + MODALS.map(m => card(`data-md="${m.k}"`, st.md === m.k, m.ico, m.name, m.what, dot(phrase(o.word, { ...PO, modal: m.k, tag: false, sty: "" })))).join(""), "Can / must / should"))
         + (canTag || canP ? grp("Check / turn", `${canTag ? `<button type="button" data-tag="1" aria-pressed="${st.tag}" title="Add a short question at the end">🏷️ …, isn't it?</button>` : ""}${canP ? `<button type="button" data-pas="1" aria-pressed="${st.pas.on}" title="Start with the thing it happens to">🔄 the thing first</button>` : ""}`) : "")
         + (styOk ? grp("✨ Style", `<button type="button" data-sty="" aria-pressed="${!st.sty}">plain</button><button type="button" data-sty="inv" aria-pressed="${st.sty === "inv"}">Rarely does…</button><button type="button" data-sty="cleft" aria-pressed="${st.sty === "cleft"}">It was … who</button>
           ${st.sty === "inv" ? ["never", "rarely", "seldom", "hardly ever", "little"].map(a => `<button type="button" class="md" data-inva="${a}" aria-pressed="${st.invA === a}">${a}</button>`).join("") : ""}`) : ""));
@@ -655,5 +666,5 @@
     const subj = subjOf(p), sj = PEOPLE.some(x => x[1] === subj) && subj !== "I" ? subj.toLowerCase() : subj;
     return [sj, v, (o.rest || "").trim()].filter(Boolean).join(" ");
   }
-  window.Tense = { autoClose, acBox, icoRow, icoNav, ICO, lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
+  window.Tense = { card, cards, autoClose, acBox, icoRow, icoNav, ICO, lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
 })();

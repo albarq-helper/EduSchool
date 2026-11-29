@@ -24,18 +24,18 @@
   const vvKind = v => { const b = clean(v).toLowerCase().split(" ")[0]; return VV_ING.has(b) ? "ing" : VV_BOTH.has(b) ? "both" : "to"; };
   // how real is it? each stop fixes the verb forms of both parts
   const LV = [
-    { k: "zero", i: "✅", name: "Always true", age: 8, f: ["present", "present"], ex: "If you heat ice, it melts.", tip: "Always true, like a science fact. Here \"if\" and \"when\" mean the same." },
-    { k: "first", i: "🌦️", name: "Might happen", age: 8, f: ["present", "will"], ex: "If it rains, we will stay home.", tip: "It might really happen. After \"if\", use the present (not \"will\"); in the other part, use \"will\"." },
-    { k: "second", i: "🦄", name: "Imaginary now", age: 10, f: ["past", "would"], ex: "If I had wings, I would fly.", tip: "Not real now, just imagined. Past after \"if\", \"would\" in the other part. With \"be\", say \"were\": If I were a bird…" },
-    { k: "third", i: "⏪", name: "Imaginary past", age: 10, f: ["pastperf", "wouldhave"], ex: "If I had studied, I would have passed.", tip: "It didn't happen, and it can't change now. \"had + done\" after \"if\", \"would have + done\" in the other part." },
-    { k: "mixed", i: "🔀", name: "Past → now", age: 10, f: ["pastperf", "would"], ex: "If I had slept, I wouldn't be tired now.", tip: "An imagined past with a result now." },
+    { k: "zero", m: "Always true, like a fact", i: "✅", name: "Always true", age: 8, f: ["present", "present"], ex: "If you heat ice, it melts.", tip: "Always true, like a science fact. Here \"if\" and \"when\" mean the same." },
+    { k: "first", m: "It could really happen", i: "🌦️", name: "Might happen", age: 8, f: ["present", "will"], ex: "If it rains, we will stay home.", tip: "It might really happen. After \"if\", use the present (not \"will\"); in the other part, use \"will\"." },
+    { k: "second", m: "Not real now, just imagined", i: "🦄", name: "Imaginary now", age: 10, f: ["past", "would"], ex: "If I had wings, I would fly.", tip: "Not real now, just imagined. Past after \"if\", \"would\" in the other part. With \"be\", say \"were\": If I were a bird…" },
+    { k: "third", m: "It didn't happen: imagining the past", i: "⏪", name: "Imaginary past", age: 10, f: ["pastperf", "wouldhave"], ex: "If I had studied, I would have passed.", tip: "It didn't happen, and it can't change now. \"had + done\" after \"if\", \"would have + done\" in the other part." },
+    { k: "mixed", m: "Imagined past, result now", i: "🔀", name: "Past → now", age: 10, f: ["pastperf", "would"], ex: "If I had slept, I wouldn't be tired now.", tip: "An imagined past with a result now." },
   ];
   const CONJ = [
-    { k: "if", name: "if", age: 8, tip: "If = maybe it happens." },
-    { k: "when", name: "when", age: 8, real: 1, tip: "When = you are sure it will happen (When Dad comes home, we'll eat)." },
-    { k: "unless", name: "unless", age: 10, tip: "Unless = if … not (Unless it rains = If it doesn't rain). Don't add another \"not\" after it." },
-    { k: "as soon as", name: "as soon as", age: 10, real: 1, tip: "As soon as = right at the moment it happens." },
-    { k: "in case", name: "in case", age: 10, real: 1, tip: "In case = to be ready if it happens (Take a coat in case it rains)." },
+    { k: "if", i: "🤔", m: "maybe it happens", ex: "If it rains, we will stay in.", name: "if", age: 8, tip: "If = maybe it happens." },
+    { k: "when", i: "⏰", m: "sure it will happen", ex: "When Dad comes, we will eat.", name: "when", age: 8, real: 1, tip: "When = you are sure it will happen (When Dad comes home, we'll eat)." },
+    { k: "unless", i: "🚫", m: "if … not", ex: "Unless it rains, we will play.", name: "unless", age: 10, tip: "Unless = if … not (Unless it rains = If it doesn't rain). Don't add another \"not\" after it." },
+    { k: "as soon as", i: "⚡", m: "right at that moment", ex: "As soon as I get home, I will call.", name: "as soon as", age: 10, real: 1, tip: "As soon as = right at the moment it happens." },
+    { k: "in case", i: "☂️", m: "to be ready, just in case", ex: "Take a coat in case it rains.", name: "in case", age: 10, real: 1, tip: "In case = to be ready if it happens (Take a coat in case it rains)." },
   ];
   const age = () => { try { const p = App.profile || {}; if (p.role === "teacher" || p.is_admin) return 99; const b = p.birth_date; if (!b) return 10;
     const d = new Date(b), n = new Date(); let a = n.getFullYear() - d.getFullYear(); if (n < new Date(n.getFullYear(), d.getMonth(), d.getDate())) a--; return a; } catch (e) { return 10; } };
@@ -134,7 +134,7 @@
 .jseg button[aria-pressed=true]{background:#7c3aed;border-color:#7c3aed;color:#fff}
 .jout{font:800 1.02rem var(--f-display,system-ui);color:#1e1b4b;background:#f5f3ff;border-radius:10px;padding:5px 10px}.jtip{font-size:.82rem;color:#6d28d9}.jtip.warn{color:#b45309;font-weight:700}
 .jmenu{position:absolute;z-index:40;background:var(--sheet,#fff);border:1.5px solid var(--rule,#e2e8f0);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:8px;display:grid;gap:4px;min-width:250px}
-.jpanel{border:1.5px dashed #ddd6fe;border-radius:12px;background:#fff;padding:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.jpanel{border:1.5px dashed #ddd6fe;border-radius:14px;background:#fff;padding:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.jpanel .wb-card[aria-pressed="true"]{border-color:#7c3aed!important;background:#f5f3ff!important;box-shadow:0 0 0 3px #ede9fe}.jpanel .wb-card i{color:#6d28d9}
 .jbox .wb-ic{justify-content:flex-start}.jbox .wb-ic>button.on .c{background:#7c3aed;border-color:#7c3aed}.jbox .wb-ic>button[aria-expanded="true"] .c{box-shadow:0 0 0 4px #ede9fe;border-color:#7c3aed}
 .jmenu button{all:unset;cursor:pointer;padding:7px 10px;border-radius:10px;font:700 .92rem var(--f-body,system-ui);display:grid}.jmenu button:hover{background:#f5f3ff}.jmenu small{color:#64748b;font-weight:600}`;
   // round choices (same look as the sentence boxes): which panel is open, per block (not saved)
@@ -164,9 +164,11 @@
     const wslot = (x, n) => `<span class="jslot${filled(x) ? " full" : ""}${on(n) ? " act" : ""}" data-jslot="${k}|${n}" role="button" tabindex="0" title="Tap, then pick a word on the left">${filled(x) ? `${canArt(x, cast) ? `<button type="button" class="jart${x.a ? " on" : ""}" data-jart="${k}|${n}" title="${x.a ? "Tap to change: a/an → the → nothing" : "Does it need a, an or the? Tap to add"}">${x.a ? esc(artOf(x, wordOf(x, cast, true))) : "＋a/the"}</button>` : ""}${esc(wordOf(x, cast, true))}<button type="button" class="jx" data-jx="${k}|${n}" aria-label="Empty this box">✕</button>` : `<span class="ph">⬚ ${on(n) ? "pick a word" : "tap here"}</span>`}</span>`;
     let body = "", ctl = "", tip = T.tip, warn = "";
     // every control becomes a round button: G = [{k, ico, name, val, on, html (panel) | attr (one-tap toggle)}]
+    const CARD = (...a) => window.Tense && Tense.card ? Tense.card(...a) : "", CARDS = h => window.Tense && Tense.cards ? Tense.cards(h) : h;
     const DEF = make(b.t) || {}, G = [], SEGI = { f: ["when", "When"], wt: ["when", "About"], vp: ["link", "Then"], pt: ["link", "Start"], sv: ["link", "Verb"], su: ["link", "so / such"], rp: ["link", "Joiner"] };
     const seg = (key, opts, cur) => { const [ic, nm] = SEGI[key] || ["form", key], c = opts.find(o2 => o2[0] === cur) || opts[0];
-      G.push({ k: key, ico: ic, name: nm, val: plainLab(c[1]), on: b[key] != null && cur !== (DEF[key] != null ? DEF[key] : opts[0][0]), html: opts.map(([v, l, t2]) => `<button type="button" data-jopt="${k}|${key}|${v}" aria-pressed="${cur === v}"${t2 ? ` title="${esc(t2)}"` : ""}>${l}</button>`).join("") }); return ""; };
+      G.push({ k: key, ico: ic, name: nm, val: plainLab(c[1]), on: b[key] != null && cur !== (DEF[key] != null ? DEF[key] : opts[0][0]), html: CARDS(opts.map(([v, l, t2]) => { const m = String(l).match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u);
+        return CARD(`data-jopt="${k}|${key}|${v}"`, cur === v, m ? m[1] : "", m ? m[2] : plainLab(l), t2 || "", complete(b) ? text({ ...b, [key]: v }, cast) : ""); }).join("")) }); return ""; };
     const tog = (key, l, t2, ic) => { G.push({ k: key, ico: ic || "star", name: plainLab(l), val: plainLab(l), on: !!b[key], attr: `data-jopt="${k}|${key}|!" aria-pressed="${!!b[key]}"${t2 ? ` title="${esc(t2)}"` : ""}` }); return ""; };
     const TIMES = [["past", "⬅️ past"], ["present", "🔄 now"], ["will", "➡️ future"]];
     const clSlot = (x, n, lab, o2) => { o2 = o2 || {}; return `<span class="jcl${x.v ? " full" : ""}${on(n) ? " act" : ""}" data-jslot="${k}|${n}" title="Tap, then pick a doing word on the left">
@@ -174,7 +176,7 @@
         <input data-jrest="${k}|${n}" value="${esc(x.rest || "")}" placeholder="+ more words" aria-label="More words">${o2.noNeg ? "" : `<label><input type="checkbox" data-jneg="${k}|${n}"${x.neg ? " checked" : ""}> not</label>`}</span>`; };
     if (T.kind === "list") {
       body = (b.s || []).map((x, n) => (n ? `<span class="jw">${n === b.s.length - 1 ? esc(b.end || "and") : ","}</span>` : "") + wslot(x, n)).join("") + (b.s.length < 8 ? `<button type="button" class="jslot" data-jadd="${k}" title="One more">＋</button>` : "");
-      G.push({ k: "end", ico: "list", name: "Last joiner", val: (b.end || "and") + " last", on: b.end === "or", html: ["and", "or"].map(e => `<button type="button" data-jend="${k}|${e}" aria-pressed="${(b.end || "and") === e}">… ${e} last</button>`).join("") });
+      G.push({ k: "end", ico: "list", name: "Last joiner", val: (b.end || "and") + " last", on: b.end === "or", html: CARDS(["and", "or"].map(e => CARD(`data-jend="${k}|${e}"`, (b.end || "and") === e, e === "and" ? "➕" : "🔀", `… ${e} last`, e === "and" ? "all of them" : "just one of them", complete(b) ? text({ ...b, end: e }, cast) : e === "and" ? "milk, eggs and bread" : "tea, milk or juice")).join("")) });
       if (A >= 10) G.push({ k: "ox", ico: "comma", name: "Oxford comma", val: "Oxford comma", on: !!b.ox, attr: `data-jox="${k}" aria-pressed="${!!b.ox}" title="A comma before and / or"` });
     } else if (T.kind === "cond") {
       const L = lvOf(b), C = CONJ.find(x => x.k === b.c) || CONJ[0];
@@ -185,8 +187,9 @@
         <input data-jrest="${k}|${n}" value="${esc(x.rest || "")}" placeholder="+ more words" aria-label="More words"><label><input type="checkbox" data-jneg="${k}|${n}"${x.neg ? " checked" : ""}> not</label></span>`;
       const invOn = b.inv && C.k === "if" && ["first", "second", "third"].includes(L.k), lab0 = invOn ? { third: "had…", second: "were … to", first: "should…" }[L.k] : C.name, first = cl(b.s[0], 0, b.mf ? lab0 : cap(lab0)), main = cl(b.s[1], 1, b.mf ? "" : "then");
       body = b.mf ? main + first : first + main;
-      G.push({ k: "c", ico: "link", name: "Joiner", val: C.name, on: C.k !== "if", html: CONJ.filter(x => x.age <= A).map(x => `<button type="button" data-jc="${k}|${x.k}" aria-pressed="${C.k === x.k}" title="${esc(x.tip)}">${esc(x.name)}</button>`).join("") });
-      G.push({ k: "lv", ico: "real", name: "How real is it?", val: L.name, on: L.k !== "first", html: LV.filter(x => x.age <= A && (!C.real || ["zero", "first"].includes(x.k))).map(x => `<button type="button" data-jlv="${k}|${x.k}" aria-pressed="${L.k === x.k}" title="${esc(x.ex)}">${x.i} ${esc(x.name)}</button>`).join("") });
+      const live = ch => complete(b) ? text({ ...b, ...ch }, cast) : "";
+      G.push({ k: "c", ico: "link", name: "Joiner", val: C.name, on: C.k !== "if", html: CARDS(CONJ.filter(x => x.age <= A).map(x => CARD(`data-jc="${k}|${x.k}"`, C.k === x.k, x.i, x.name, x.m, live({ c: x.k, lv: x.real && !["zero", "first"].includes(b.lv) ? "first" : b.lv, inv: false }) || x.ex)).join("")) });
+      G.push({ k: "lv", ico: "real", name: "How real is it?", val: L.name, on: L.k !== "first", html: CARDS(LV.filter(x => x.age <= A && (!C.real || ["zero", "first"].includes(x.k))).map(x => CARD(`data-jlv="${k}|${x.k}"`, L.k === x.k, x.i, x.name, x.m, live({ lv: x.k }) || x.ex)).join("")) });
       G.push({ k: "mf", ico: "swap", name: "Order", val: b.mf ? `${C.name} part last` : `${C.name} part first`, on: !!b.mf, attr: `data-jmf="${k}" aria-pressed="${!!b.mf}" title="Swap the two parts"` });
       if (A >= 12 && C.k === "if" && ["first", "second", "third"].includes(L.k)) tog("inv", "✨ Had I known…", "Formal: drop if and turn it round");
       tip = b.inv && C.k === "if" && ["first", "second", "third"].includes(L.k) ? "Formal style: leave out if and turn the first part round. Had I known (third), Were I to win (second), Should it rain (first)." : `${L.tip} ${C.tip}`;
@@ -227,7 +230,7 @@
     const op = G.some(g => g.k === OPEN[k] && g.html) ? OPEN[k] : "";
     const row = G.length ? `<div class="wb-ic" role="toolbar">${G.map(g => g.html ? `<button type="button" data-jop="${k}|${g.k}" class="${g.on ? "on" : ""}" aria-expanded="${op === g.k}" title="${esc(g.name)}: ${esc(g.val)}"><span class="c">${ico(g.ico)}</span><span class="v">${esc(g.val)}</span></button>`
       : `<button type="button" ${g.attr} class="${g.on ? "on" : ""}"><span class="c">${ico(g.ico)}</span><span class="v">${esc(g.val)}</span></button>`).join("")}</div>` : "";
-    const panel = op ? `<div class="jpanel jseg">${G.find(g => g.k === op).html}${window.Tense && Tense.acBox ? Tense.acBox() : ""}</div>` : "";
+    const panel = op ? `<div class="jpanel">${G.find(g => g.k === op).html}${window.Tense && Tense.acBox ? Tense.acBox() : ""}</div>` : "";
     return `<span class="jbox"><span class="jhd"><span class="jt">🔗 ${esc(T.i)} ${esc(T.name)}</span>${ctl}</span>${complete(b) ? `<span class="jout">${esc(out)}</span>` : ""}${row}${panel}<span class="jslots">${body}</span>
       <span class="jtip${warn ? " warn" : ""}">${warn ? "⚠️ " + esc(warn) : "💡 " + esc(tip)}</span>${T.ar && !warn ? `<span class="jtip" dir="rtl" lang="ar">${esc(T.ar)}</span>` : ""}</span>`;
   }
