@@ -192,7 +192,8 @@ if (renderer) {
     // now: the changed body; base: the same person before the change; opt.mode: "after" | "before" | "side"
     show(now, base, opt) {
       const sw = STYLE[opt.beardStyle] || STYLE.none, sty = { wStub: sw[0], wMesh: sw[1], wShort: sw[2] };
-      Object.assign(st.now, Z0, now, sty); Object.assign(st.base, Z0, base, sty);
+      const sb = STYLE[opt.baseBeardStyle] || sw, styB = { wStub: sb[0], wMesh: sb[1], wShort: sb[2] };   // the saved baseline keeps its own beard (e.g. before hair removal)
+      Object.assign(st.now, Z0, now, sty); Object.assign(st.base, Z0, base, styB);
       st.female = !!opt.female; const pend = $("#pend"); if (pend) pend.hidden = !st.female;
       st.hlTo = opt.highlight ? 1 : 0; if (opt.highlight) st.hlName = opt.highlight;
       st.outline = !!opt.outline;

@@ -36,3 +36,6 @@ Beard styles are a grooming choice separate from growth density: shaved, stubble
 
 ## v9
 Two soft-tissue morph targets for the defined scenario "sustained estrogen exposure with suppressed testosterone": breast_dev (from MakeHuman breast cup/firmness targets) and fat_gynoid (buttocks volume, upper-leg fat, a hip/thigh band of the weight target, cheek volume). No scale, pelvis or shoulder targets are used, so the skeleton is unchanged. Hormone values never change the beard or body hair; the earlier automatic beard thinning was removed.
+
+## v10
+No model change. The viewer accepts a separate beard style for the saved baseline, so "hormones plus facial hair removal" can be compared with the bearded baseline.
