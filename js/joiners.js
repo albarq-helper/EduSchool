@@ -80,7 +80,7 @@
       if (b.inv && c === "if" && ["first", "second", "third"].includes(L.k) && b.s[0] && b.s[0].v) {   // ✨ Had I known… · Were I to win… · Should it rain…
         const x = b.s[0], S = Tense.subjOf(x.who || "she"), Sx = S === "I" || !/^(He|She|It|We|They|You)$/.test(S) ? S : S.toLowerCase(), F = Tense.forms(x.v), r = (x.rest || "").trim();
         const lead = L.k === "third" ? `had ${Sx}${x.neg ? " not" : ""} ${F.pp}` : L.k === "second" ? `were ${Sx}${x.neg ? " not" : ""} to ${F.base}` : `should ${Sx}${x.neg ? " not" : ""} ${F.base}`;
-        return `${cap(lead)}${r ? " " + r : ""}, ${m}.`; }
+        return b.mf ? `${cap(m)} ${lead}${r ? " " + r : ""}.` : `${cap(lead)}${r ? " " + r : ""}, ${m}.`; }
       return b.mf ? `${cap(m)} ${c} ${a}.` : `${cap(c)} ${a}, ${m}.`; }
     if (T.kind === "rel") { const x0 = b.s[0] || {}, bare = wordOf(x0, names, true), np = !bare ? "…" : b.many && !isName(bare, names) ? [x0.a === "the" ? "the" : "", Tense.PL(bare)].filter(Boolean).join(" ") : wordOf(x0, names), x = b.s[1] || {}, rp = relOf(b, names), f = b.f || "past";
       let cl = "…";
@@ -183,7 +183,7 @@
       const cl = (x, n, lab) => `<span class="jcl${x.v ? " full" : ""}${on(n) ? " act" : ""}" data-jslot="${k}|${n}" title="Tap, then pick a doing word on the left">
         <small class="jw">${lab}</small>${whoSel(k, n, x, cast)}${x.v ? `<span class="jv">${esc(clean(x.v).toLowerCase())}</span><button type="button" class="jx" data-jx="${k}|${n}" aria-label="Take away the verb">✕</button>` : `<span class="ph" style="color:#7c3aed;font-weight:700">⬚ ${on(n) ? "pick a doing word" : "doing word"}</span>`}
         <input data-jrest="${k}|${n}" value="${esc(x.rest || "")}" placeholder="+ more words" aria-label="More words"><label><input type="checkbox" data-jneg="${k}|${n}"${x.neg ? " checked" : ""}> not</label></span>`;
-      const first = cl(b.s[0], 0, b.mf ? C.name : cap(C.name)), main = cl(b.s[1], 1, b.mf ? "" : "then");
+      const invOn = b.inv && C.k === "if" && ["first", "second", "third"].includes(L.k), lab0 = invOn ? { third: "had…", second: "were … to", first: "should…" }[L.k] : C.name, first = cl(b.s[0], 0, b.mf ? lab0 : cap(lab0)), main = cl(b.s[1], 1, b.mf ? "" : "then");
       body = b.mf ? main + first : first + main;
       G.push({ k: "c", ico: "link", name: "Joiner", val: C.name, on: C.k !== "if", html: CONJ.filter(x => x.age <= A).map(x => `<button type="button" data-jc="${k}|${x.k}" aria-pressed="${C.k === x.k}" title="${esc(x.tip)}">${esc(x.name)}</button>`).join("") });
       G.push({ k: "lv", ico: "real", name: "How real is it?", val: L.name, on: L.k !== "first", html: LV.filter(x => x.age <= A && (!C.real || ["zero", "first"].includes(x.k))).map(x => `<button type="button" data-jlv="${k}|${x.k}" aria-pressed="${L.k === x.k}" title="${esc(x.ex)}">${x.i} ${esc(x.name)}</button>`).join("") });
