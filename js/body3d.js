@@ -58,8 +58,9 @@ if (renderer) {
   for (const n of ["muscle", "fat"]) { const t = new THREE.TextureLoader().load("assets/models/region_" + n + ".jpg?v=5"); t.flipY = false; t.colorSpace = THREE.NoColorSpace; regionTex[n] = t; }
 
   const AN = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const MATS = new Map();
   function prep(root) {
-    const mats = {};
+    const mats = {}, spawn = [], first = !root.userData.spawned;
     root.traverse(o => {
       if (!o.isMesh || !o.material) return;
       o.castShadow = true; o.receiveShadow = true;
@@ -70,7 +71,13 @@ if (renderer) {
           sheen: 0.18, sheenRoughness: 0.7, sheenColor: new THREE.Color(0xffd2bd), emissive: 0x000000, emissiveMap: regionTex.muscle });
       } else {
         o.material = old.clone();
-        if (nm === "Shorts") {
+        if (nm === "Shorts" && o.userData.band) {   // waistband and hem trim: thin bands of the same fitted surface
+          const b = o.userData.band;
+          o.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -b[0]), new THREE.Plane(new THREE.Vector3(0, -1, 0), b[1])];
+          Object.assign(o.material, { clipShadows: true, side: THREE.DoubleSide, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+          o.material.color.set(b[2]); o.castShadow = false;
+        } else if (nm === "Shorts") {
+          if (first) { spawn.push([o, { band: [0.951, 0.972, 0x8f9bd0] }]); spawn.push([o, { band: [0.74, 0.7515, 0xb9c1e6] }]); }
           o.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.74), new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.972)];
           o.material.clipShadows = true; o.material.side = THREE.DoubleSide; o.material.roughness = 0.92; o.castShadow = false;
         }
@@ -81,7 +88,9 @@ if (renderer) {
         }
         if (nm === "Hair") {   // fitted hair mesh with an alpha texture: cut-out with coverage anti-aliasing, so strands sort correctly from every angle
           Object.assign(o.material, { transparent: false, alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.62, envMapIntensity: 0.35 });
-          o.material.color.set(0xa08878); o.renderOrder = 1; o.receiveShadow = false; o.castShadow = false;
+          o.material.color.set(0x8c7566); o.renderOrder = 1; o.receiveShadow = false; o.castShadow = false;
+          if (o.userData.soft) Object.assign(o.material, { alphaTest: 0.03, alphaToCoverage: false, transparent: true, depthWrite: false }), o.renderOrder = 4;   // second pass: soft, blended strand tips over the solid pass
+          else { o.material.alphaTest = 0.55; if (first) spawn.push([o, { soft: true }]); }
         }
         if (nm === "Beard" || nm === "BodyHair") {
           // the texture holds three nested sets of hairs (R: first to appear, G: more, B: all). The level fades sets in one after another,
@@ -99,10 +108,12 @@ if (renderer) {
       o.material.name = nm; mats[nm] = o.material;
       if (o.morphTargetDictionary) o.userData.d = o.morphTargetDictionary;
     });
-    root.userData.mats = mats;
+    for (const [o, ud] of spawn) { const c = o.clone(); Object.assign(c.userData, ud); o.parent.add(c); }
+    if (spawn.length) { root.userData.spawned = true; return prep(root); }   // run once more so the new pieces get their own materials
+    MATS.set(root, mats);
   }
 
-  new GLTFLoader().load("assets/models/adult_male.glb?v=9", g => {
+  new GLTFLoader().load("assets/models/adult_male.glb?v=10", g => {
     main = g.scene; prep(main); rig.add(main);
     ghost = main.clone(true); prep(ghost); ghost.visible = false; rig.add(ghost);
     // baseline outline: depth-only pass, then an inflated back-face hull in a flat colour, so only the baseline's silhouette line is drawn
@@ -128,7 +139,7 @@ if (renderer) {
     a.fix_mmax_wmax = a.muscle_max * a.weight_max; a.fix_mmax_wmin = a.muscle_max * a.weight_min;
     a.fix_mmin_wmax = a.muscle_min * a.weight_max; a.fix_mmin_wmin = a.muscle_min * a.weight_min;
     root.traverse(o => { const d = o.userData.d; if (d) for (const k in a) if (d[k] !== undefined) o.morphTargetInfluences[d[k]] = a[k]; });
-    const m = root.userData.mats;
+    const m = MATS.get(root);
     m.Skin.color.copy(WHITE).lerp(YEL, clamp(c.tint) * 0.55);
     m.Skin.emissive.copy(HLC).multiplyScalar(hl * 0.38);
     if (st.hlName && m.Skin.emissiveMap !== regionTex[st.hlName]) { m.Skin.emissiveMap = regionTex[st.hlName]; m.Skin.needsUpdate = true; }

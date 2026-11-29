@@ -24,3 +24,6 @@ Beard and body-hair textures now hold three nested sets of hairs in the R, G and
 
 ## v5 (MakeHuman system assets)
 Skin texture, hair, eyebrows, eyelashes now come from the official "MakeHuman system assets" pack (makehuman_system_assets_cc0.zip, CC0, https://static.makehumancommunity.org/assets/assetpacks/index.html): skins/young_caucasian_male, hair/short04, eyebrows/eyebrow001, eyelashes/eyelashes01. They are fitted with their .mhclo files to the base mesh and to every morph target, so they follow body-shape changes. Beard, body hair and shorts are still generated for this page.
+
+## v6
+Ambient occlusion baked in Blender 5.3 (Cycles, headless) from the posed body and multiplied into the skin texture. Beard and body-hair strand maps drawn at 4096 px with a soft under-shade for fuller growth. Hair rendered in two passes (solid cut-out plus soft blended tips). Shorts get waistband and hem trim.
