@@ -396,6 +396,7 @@
     many: SV('<circle cx="8" cy="9" r="2.2"/><circle cx="16" cy="9" r="2.2"/><circle cx="8" cy="16" r="2.2"/><circle cx="16" cy="16" r="2.2"/>'),
     mic: SV('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>'),
     hear: SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>'),
+    add: SV('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/>'),
     left: SV('<path d="M14.5 6l-6 6 6 6"/>'), right: SV('<path d="M9.5 6l6 6-6 6"/>')
   };
   // a row of round choices: items [{k, ico, name, val, on}] — on: something other than the plain start
@@ -409,6 +410,27 @@
   // a picture card: big icon, name, what it means, an example
   // use: when we use it · form: the pattern
   const card = (attr, on, ico, name, mean, ex, use, form) => `<button type="button" class="wb-card" ${attr} aria-pressed="${!!on}">${ico ? `<span class="i" aria-hidden="true">${ico}</span>` : ""}<b>${esc(name)}</b>${mean ? `<small>${esc(mean)}</small>` : ""}${use ? `<span class="u">🎯 ${esc(use)}</span>` : ""}${form ? `<code class="f">${esc(form)}</code>` : ""}${ex ? `<i>${esc(ex)}</i>` : ""}</button>`;
+  // ✨ word partners from the dictionary (heavy rain, rain heavily, completely exhausted): only the ones that contain the word,
+  // grouped by kind; one per kind. pairs: [{kind, phrase, tags}] · kinds: [[kind, title]] · chosen: [phrase]
+  const PK = { adjective: "🎨", adverb: "⏩", noun: "📦", verb: "🏃", preposition: "🔗" };
+  function pairsFor(pairs, word, kinds) {
+    const ws = (allForms(word) || [String(word)]).map(x => String(x).toLowerCase().split(" ")[0]).filter(Boolean);
+    const re = new RegExp(`\\b(${[...new Set(ws)].map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "i"), seen = new Set();
+    return kinds.map(([k, title]) => ({ k, title, items: (pairs || []).filter(x => x && x.kind === k && x.phrase && re.test(x.phrase) && !seen.has(x.phrase.toLowerCase()) && seen.add(x.phrase.toLowerCase())) })).filter(g => g.items.length);
+  }
+  function pairPanel(groups, chosen, attr) {
+    const lc = (chosen || []).map(x => x.toLowerCase());
+    return groups.map(g => { const rk = x => { const tg = (x.tags || []).find(s => /^📶\s/.test(s)); return tg ? +String(tg).split(":").pop() : null; };
+      const items = [...g.items].sort((a, b) => (rk(a) ?? 0) - (rk(b) ?? 0)), rs = items.map(rk).filter(r => r != null), lo = Math.min(...rs), hi = Math.max(...rs);
+      return `<div class="wb-ctl">${PK[g.k] || "✨"} ${esc(g.title)}</div><div class="wb-cards">${items.map(x => { const r = rk(x), lvl = r == null || hi === lo ? "" : "▮".repeat(1 + Math.round(3 * (r - lo) / (hi - lo))) + "▯".repeat(3 - Math.round(3 * (r - lo) / (hi - lo)));
+        return card(`${attr}="${esc(x.phrase)}" data-pk="${g.k}"`, lc.includes(x.phrase.toLowerCase()), PK[g.k] || "✨", x.phrase, lvl ? `strength ${lvl}` : (x.partner ? `with “${x.partner}”` : ""), ""); }).join("")}</div>`; }).join("")
+      + `<p class="wb-ctl" style="font-weight:600">From the dictionary: words that really go with this word. Tap again to take it away.</p>`;
+  }
+  // one partner per kind: tapping swaps it in, tapping again takes it out
+  function pairToggle(list, phrase, kind, groups) {
+    const same = new Set(((groups.find(g => g.k === kind) || {}).items || []).map(x => x.phrase.toLowerCase())), on = list.some(x => x.toLowerCase() === phrase.toLowerCase());
+    const out = list.filter(x => !same.has(x.toLowerCase())); if (!on) out.push(phrase); return out;
+  }
   const dot = x => /[.?!]$/.test(x) ? x : x + ".";
   const cards = (html, title) => `${title ? `<div class="wb-ctl">${title}</div>` : ""}<div class="wb-cards">${html}</div>`;
   const addCss = () => { if (!document.getElementById("tense-css")) { const s = document.createElement("style"); s.id = "tense-css"; s.textContent = css; document.head.appendChild(s); } };
@@ -497,10 +519,10 @@
     // who the tag is about: "she" for Rover the girl, "they" for many, nothing when we can't know
     const tagPrOf = p => { if (PRON.some(r => r.k === p)) return p; const n = String(p); if (/^c:/.test(n)) { const c = cast.find(x => "c:" + x.name === n); return c ? prOf(c) : ""; }
       if (/^n2:/.test(n)) return "they"; if (/(son|father|brother|grandfather|uncle)$/i.test(n)) return "he"; if (/(daughter|mother|sister|grandmother|aunt)$/i.test(n)) return "she"; return ""; };
-    const POf = shp => ({ tense: st.k, person: st.p, when: st.when, partners: o.partners, shape: shp, neg: st.neg, q: st.q && !st.imp, modal: shp || st.imp ? "" : st.md, imp: st.imp,
+    const POf = shp => ({ tense: st.k, person: st.p, when: st.when, partners: st.pp, shape: shp, neg: st.neg, q: st.q && !st.imp, modal: shp || st.imp ? "" : st.md, imp: st.imp,
       tag: st.tag && !st.q && !st.imp && st.md !== "sure" && st.md !== "might", tagPr: tagPrOf(st.p), pas: st.pas.on && st.pas.obj.trim() && !shp && !st.imp ? { obj: st.pas.obj.trim(), many: st.pas.many, by: st.pas.by } : null,
       sty: !shp && !st.imp && !st.q ? st.sty : "", invA: st.invA });
-    st.wt = cast.length ? "char" : "pron"; st.wc = cast[0] ? cast[0].name : ""; st.ws = "self"; st.own = "name"; st.whoOpen = false; st.open = ""; const p0 = st.p, k0 = st.k;
+    st.pp = (o.partners || []).slice(); st.wt = cast.length ? "char" : "pron"; st.wc = cast[0] ? cast[0].name : ""; st.ws = "self"; st.own = "name"; st.whoOpen = false; st.open = ""; const p0 = st.p, k0 = st.k;
     function whoPanel() {
       if (st.sh.k === "thing") return whoseBar();
       const cur = subjOf(st.p), c = cast.find(x => x.name === st.wc), pr = c ? PRON.find(x => x.k === prOf(c)) : null;
@@ -578,10 +600,13 @@
         + (styOk ? grp("✨ Style", `<button type="button" data-sty="" aria-pressed="${!st.sty}">plain</button><button type="button" data-sty="inv" aria-pressed="${st.sty === "inv"}">Rarely does…</button><button type="button" data-sty="cleft" aria-pressed="${st.sty === "cleft"}">It was … who</button>
           ${st.sty === "inv" ? ["never", "rarely", "seldom", "hardly ever", "little"].map(a => `<button type="button" class="md" data-inva="${a}" aria-pressed="${st.invA === a}">${a}</button>`).join("") : ""}`) : ""));
       if (st.open === "when" && st.imp) st.open = "";
+      const PG = pairsFor(o.pairs, o.word, [["adverb", "How? (adverbs)"], ["noun", "What? (nouns)"], ["preposition", "Little words"]]);
+      if (PG.length) P.pairs = pairPanel(PG, st.pp, "data-tpp");
       const sayVal = (st.imp ? "telling to" : st.q ? "asking" : "telling") + (st.neg ? " · not" : "");
       const items = [{ k: "who", ico: "who", name: "Who", val: subj.charAt(0).toUpperCase() + subj.slice(1), on: st.p !== p0 }]
         .concat(st.imp ? [] : [{ k: "when", ico: "when", name: "When", val: st.when || t.name.replace(/ simple$/, ""), on: st.k !== "present" || !!st.when }])
         .concat([{ k: "say", ico: "say", name: "Say it", val: sayVal, on: st.imp || st.q || st.neg }])
+        .concat(PG.length && !shp ? [{ k: "pairs", ico: "add", name: "Add a word", val: st.pp.filter(x => PG.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))).join(" · ") || "add a word", on: st.pp.some(x => PG.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))) }] : [])
         .concat(P.more !== undefined ? [{ k: "more", ico: "more", name: "More", val: moreCur === "＋ add" ? "more" : moreCur.replace(/^\S+ /, ""), on: moreCur !== "＋ add" }] : []);
       const panel = st.open === "who" ? whoPanel().replace(/<\/div>\s*$/, acBox() + "</div>") : P[st.open] ? `<div class="wb-opts">${P[st.open]}${acBox()}</div>` : "";
       const sayit = `${icoRow(items, st.open)}${panel}
@@ -601,6 +626,7 @@
       const sm = e.target.closest("[data-sm]"); if (sm) { const v = sm.dataset.sm;
         st.imp = v === "i"; st.q = v === "q"; st.open = st.open === "when" && st.imp ? "" : st.open; st.gc = ""; draw(true); return; }
       if (e.target.closest("[data-openwhen]")) { st.open = "when"; draw(false); return; }
+      const tpp = e.target.closest("[data-tpp]"); if (tpp) { st.pp = pairToggle(st.pp, tpp.dataset.tpp, tpp.dataset.pk, pairsFor(o.pairs, o.word, [[tpp.dataset.pk, ""]])); if (autoClose()) st.open = ""; draw(true); return; }
       const op = e.target.closest("[data-open]"); if (op) { st.open = st.open === op.dataset.open ? "" : op.dataset.open; draw(false); return; }
       const sy = e.target.closest("[data-sty]"); if (sy) { st.sty = sy.dataset.sty; st.gc = st.sty === "inv" ? "inversion" : st.sty === "cleft" ? "cleft" : ""; draw(true); return; }
       const ia = e.target.closest("[data-inva]"); if (ia) { st.invA = ia.dataset.inva; draw(true); return; }
@@ -633,7 +659,7 @@
       if (dateClick(e, st)) { draw(false); return; }
       if (e.target.closest("[data-tm-use]") && o.onPick) { const thing = st.sh.k === "thing", shp = st.sh.k === "verb" ? null : { ...st.sh };
           const PO = POf(shp), ph = thing ? thingPhrase(st.sh) : phrase(o.word, PO);
-          o.onPick({ tense: thing ? null : st.k, person: st.p, who: subjOf(st.p), when: thing ? "" : st.when, dt: thing ? null : st.dt,
+          o.onPick({ partners: st.pp.slice(), tense: thing ? null : st.k, person: st.p, who: subjOf(st.p), when: thing ? "" : st.when, dt: thing ? null : st.dt,
           form: thing ? (st.sh.many ? PL(st.sh.w) : st.sh.w) : PO.imp || PO.pas ? ph : (() => { const X = Tense_vp(F, T(st.k), st.p, PO); return st.neg ? [NEG[X.aux] || X.aux + " not", X.rest].filter(Boolean).join(" ") : X.vp; })(),
           phrase: ph, shape: shp, neg: thing ? false : st.neg, q: thing ? false : PO.q, modal: thing ? "" : PO.modal, imp: thing ? false : PO.imp, tag: thing ? false : PO.tag, tagPr: PO.tagPr, pas: thing ? null : PO.pas, sty: thing ? "" : PO.sty, invA: PO.invA,
           grammar: thing ? [] : chipsOf(F, T(st.k), st.p, PO).map(c => c.k) }); } };
@@ -668,5 +694,5 @@
     const subj = subjOf(p), sj = PEOPLE.some(x => x[1] === subj) && subj !== "I" ? subj.toLowerCase() : subj;
     return [sj, v, (o.rest || "").trim()].filter(Boolean).join(" ");
   }
-  window.Tense = { card, cards, autoClose, acBox, icoRow, icoNav, ICO, lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
+  window.Tense = { pairsFor, pairPanel, pairToggle, card, cards, autoClose, acBox, icoRow, icoNav, ICO, lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
 })();

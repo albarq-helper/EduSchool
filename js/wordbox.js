@@ -75,20 +75,31 @@
   }
   const tagOf = (p, cast) => { if (/^c:/.test(p)) { const c = (cast || []).find(x => "c:" + x.name === p); return c && T.prOf ? T.prOf(c) : "they"; } return p; };
   const KT = st => st.k || st.t || "present";
+  // ✨ a dictionary partner that contains the word takes its place: rain → heavy rain, exhausted → completely exhausted
+  const hasW = (x, w) => { const ws = [clean(w).toLowerCase(), plural(w).toLowerCase()]; return ws.some(y => new RegExp(`(^|\\s)${y.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`, "i").test(x)); };
+  function withPartner(n, word, partners) {        // n: "cat" or "cats" → "black cats"
+    const p = (partners || []).find(x => hasW(x, word)); if (!p) return n;
+    const w = clean(word).toLowerCase(), core = String(p).toLowerCase().replace(/^(a|an|the|some)\s+/, "");
+    return core.replace(new RegExp(`(^|\\s)(${plural(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}|${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(?=\\s|$)`, "i"), (m, a) => a + n);
+  }
+  const reArt = np => np.replace(/^(a|an) (\S+)/i, (m, a, x) => `${T.AN(x)} ${x}`);
   function nounSentence(word, st, o) {
     o = o || {}; const c = st.c, k = KT(st), neg = !!st.neg, q = !!st.q, md = st.md || "", when = st.when || "";
     if (st.frame === "point") {
       const ptr = ["this", "that", "these", "those"].includes(st.ptr) ? st.ptr : "this", many = (ptr === "these" || ptr === "those") && c;
-      const np = many ? plural(word) : c ? `${T.AN(clean(word).toLowerCase())} ${clean(word).toLowerCase()}` : clean(word).toLowerCase();
+      const n0 = withPartner(many ? plural(word) : clean(word).toLowerCase(), word, o.partners);
+      const np = many || !c ? n0 : `${T.AN(n0)} ${n0}`;
       return beSentence(ptr, many ? "they" : "it", np, { k, md, neg, q, when, tag: st.tag && md !== "might" && md !== "sure", tagPr: many ? "they" : "it" });
     }
-    const np = nounPhrase(word, st, c, neg, q), many = isMany({ det: st.det || (c ? "a" : "some") }, c);
-    const extra = (o.partners || []).filter(Boolean).join(" "), tail = extra ? " " + extra : "";
+    const many = isMany({ det: st.det || (c ? "a" : "some") }, c), n1 = many ? plural(word) : clean(word).toLowerCase(), np0 = nounPhrase(word, st, c, neg, q);
+    const np = reArt(np0.replace(new RegExp(`${n1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), withPartner(n1, word, o.partners)));
+    const amt = (o.partners || []).find(x => hasW(x, word) && /^(a|an)\s/i.test(x)), np2 = amt && !many && !neg && !q ? reArt(String(amt).toLowerCase()) : np;
+    const extra = (o.partners || []).filter(x => x && !hasW(x, word)).join(" "), tail = extra ? " " + extra : "";
     if (st.frame === "have") {
-      const p = st.p || "i", r = T.phrase("have", { tense: k, person: p, partners: [np + tail], neg, q, modal: md, when, tag: st.tag && !q && md !== "sure" && md !== "might", tagPr: tagOf(p, o.cast) });
+      const p = st.p || "i", r = T.phrase("have", { tense: k, person: p, partners: [np2 + tail], neg, q, modal: md, when, tag: st.tag && !q && md !== "sure" && md !== "might", tagPr: tagOf(p, o.cast) });
       return /[.?!]$/.test(r) ? r : r + ".";
     }
-    return beSentence("there", many ? "they" : "it", np + tail, { k, md, neg, q, when, tag: st.tag && md !== "might" && md !== "sure", tagPr: "there" });
+    return beSentence("there", many ? "they" : "it", np2 + tail, { k, md, neg, q, when, tag: st.tag && md !== "might" && md !== "sure", tagPr: "there" });
   }
   function nounChips(word, st) {
     const out = [], c = st.c, det = st.det || (c ? "a" : "some");
@@ -126,7 +137,7 @@
   function adjSentence(word, st, o) {
     o = o || {}; const w = clean(word).toLowerCase(), C = cmp(w), p = st.p || "she";
     const S = whoName(p, o.cast), other = (st.other || "").trim() || "the others", place = st.place || "";
-    const X = { base: w, very: "very " + w, er: `${C.er} than ${other}`, est: `the ${C.est}${place ? " " + place : ""}`, asas: `as ${w} as ${other}`, too: "too " + w, enough: w + " enough" }[st.cmp || "base"];
+    const pw = (o.partners || []).find(x => hasW(x, w)), X = { base: pw ? String(pw).toLowerCase() : w, very: "very " + w, er: `${C.er} than ${other}`, est: `the ${C.est}${place ? " " + place : ""}`, asas: `as ${w} as ${other}`, too: "too " + w, enough: w + " enough" }[st.cmp || "base"];
     return beSentence(S, p, X, { k: KT(st), md: st.md || "", neg: !!st.neg, q: !!st.q && !st.imp, imp: !!st.imp, when: st.imp ? "" : st.when || "", tag: !!st.tag && st.md !== "might" && st.md !== "sure", tagPr: tagOf(p, o.cast) });
   }
   function adjChips(word, st) {
@@ -166,8 +177,11 @@
     let full = false; try { full = localStorage.getItem("tenseFull") === "1"; } catch (x) {}
     const p0 = st.p, c0 = st.c;
     st.full = full; st.d = beDepth(); st.dOpen = false; st.dk = (st.dt && st.dt.kind) || "date";
-    const ph = () => phrase(word, st, { cast, partners: o.partners });
-    const ex = ch => phrase(word, { ...st, ...ch }, { cast, partners: o.partners });
+    let pp = (o.partners || []).slice();
+    const PKINDS = k === "adj" ? [["adverb", "How much? (adverbs)"]] : [["adjective", "What kind? (adjectives)"], ["noun", "How much? (amounts)"]];
+    const PG = () => T.pairsFor ? T.pairsFor(o.pairs, word, PKINDS) : [];
+    const ph = () => phrase(word, st, { cast, partners: pp });
+    const ex = ch => phrase(word, { ...st, ...ch }, { cast, partners: pp });
     const pill = (attr, val, on, label, title) => `<button type="button" ${attr}="${esc(val)}" aria-pressed="${!!on}"${title ? ` title="${esc(title)}"` : ""}>${label}</button>`;
     // each choice shows only what is selected, plus "Change"; the full list opens below and closes after a pick
     // every choice is a round button; its options open below (one at a time)
@@ -240,6 +254,8 @@
       P.say = sayRow(); items.push({ k: "say", ico: "say", name: "Say it", val: (st.imp ? "telling to" : st.q ? "asking" : "telling") + (st.neg ? " · not" : ""), on: st.imp || st.q || st.neg });
       if (!st.imp) { moreRow(); const m = (T.MODALS || []).find(x => x.k === st.md), mv = [m ? m.name : "", st.tag && canTag() ? "…, isn't it?" : ""].filter(Boolean).join(" · ");
         items.push({ k: "more", ico: "more", name: "More", val: mv || "more", on: !!mv }); }
+      const pg = PG(); if (pg.length) { P.pairs = T.pairPanel(pg, pp, "data-wpp"); const on = pp.filter(x => pg.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase())));
+        items.splice(Math.min(items.length, k === "adj" ? 2 : 3), 0, { k: "pairs", ico: "add", name: "Add a word", val: on.join(" · ") || "add a word", on: !!on.length }); }
       if (st.open && !P[st.open]) st.open = "";
       const rows = (T.icoRow ? T.icoRow(items, st.open) : "") + (st.open ? `<div class="wb-opts">${P[st.open]}${T.acBox ? T.acBox() : ""}</div>` : "");
       const chipsHtml = GC.length ? `<div class="tm-gcs">${GC.map(c => `<button type="button" class="tm-gc" data-gc="${c.k}" aria-expanded="${st.gc === c.k}">🧩 ${esc(c.name)}</button>`).join("")}</div>${gOpen ? `<div class="tm-gr">${esc(gOpen.rule)}<span class="ar" dir="rtl" lang="ar">${esc(gOpen.ar)}</span></div>` : ""}` : "";
@@ -254,6 +270,7 @@
     el.onclick = e => {
       const g = a => e.target.closest(`[${a}]`);
       let x;
+      if ((x = g("data-wpp"))) { pp = T.pairToggle(pp, x.dataset.wpp, x.dataset.pk, PG()); if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
       if ((x = g("data-open"))) { const kk = x.dataset.open; st.open = st.open === kk ? "" : kk; return draw(false); }
       if (T.dateClick && T.dateClick(e, st)) return draw(false);
       if ((x = g("data-bk"))) { setK(x.dataset.bk); return draw(true); }
@@ -276,7 +293,7 @@
       if (g("data-wverb") && o.onVerb) return o.onVerb();
       if (g("data-wb-say") && window.Speak) { Speak.check(ph(), el.querySelector(".tm-spk")); return; }
       if (g("data-wb-hear")) { try { const u = new SpeechSynthesisUtterance(ph()); u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (er) {} return; }
-      if (g("data-wb-use") && o.onPick) { const s = { ...st }; ["gc", "open", "tm", "full", "d", "dOpen", "dw", "dk"].forEach(z => delete s[z]); s.t = TI(st.k).z === "now" ? "present" : TI(st.k).z; o.onPick({ phrase: ph(), state: s, grammar: chipsNow().map(c => c.k) }); }
+      if (g("data-wb-use") && o.onPick) { const s = { ...st }; ["gc", "open", "tm", "full", "d", "dOpen", "dw", "dk"].forEach(z => delete s[z]); s.t = TI(st.k).z === "now" ? "present" : TI(st.k).z; o.onPick({ phrase: ph(), state: s, partners: pp.slice(), grammar: chipsNow().map(c => c.k) }); }
     };
     el.onchange = e => { if (e.target.matches("[data-neg]")) { st.neg = e.target.checked; draw(true); return; } if (T.dateChange && T.dateChange(e, st)) setTimeout(() => draw(false)); };
     el.oninput = e => { if (e.target.matches("[data-othx]")) { st.other = e.target.value; clearTimeout(st.tm); st.tm = setTimeout(() => { draw(false); const i2 = el.querySelector("[data-othx]"); if (i2) { i2.focus(); const L2 = i2.value.length; i2.setSelectionRange(L2, L2); } }, 450); } };
