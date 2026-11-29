@@ -161,6 +161,13 @@
 .jmenu button:not(.wb-card){all:unset;cursor:pointer;padding:7px 10px;border-radius:10px;font:700 .92rem var(--f-body,system-ui);display:grid}.jmenu button:hover{background:#f5f3ff}.jmenu small{color:#64748b;font-weight:600}`;
   // round choices (same look as the sentence boxes): which panel is open, per block (not saved)
   const OPEN = {};
+  // the word pairs are one joiner: [type, icon, meaning, when we use it, pattern, example]
+  const PAIRS = [
+    ["both", "🤝", "the two together", "when both are true", "both A and B", "Both Jad and Reem laughed."],
+    ["either", "🔀", "one of the two, not both", "when there is a choice", "either A or B", "You can have either tea or juice."],
+    ["neither", "🚫", "not this one and not that one", "when both are not true", "neither A nor B", "Neither cats nor dogs can fly."],
+    ["notonly", "➕", "this, and even more", "when the second part is a surprise", "not only A but also B", "She is not only smart but also kind."]
+  ];
   // fixed teaching examples for the option cards: [meaning, example, icon, when we use it]
   // fixed teaching cards for every joiner option: [meaning, example, icon, when we use it, pattern]
   // a key can start with the joiner kind ("rel|f|past") to be more exact than the general one ("f|past")
@@ -306,12 +313,16 @@
         + (b.su === "such" ? `<label class="jw" style="display:inline-flex;gap:6px;align-items:center">which thing? <input data-jtxt="${k}|noun" value="${esc(b.noun || "")}" placeholder="day, dog…" aria-label="Which thing?" style="width:7em;font:700 .88rem var(--f-body,system-ui);border:1.5px solid #ddd6fe;border-radius:8px;padding:3px 6px"></label>` : "")
         + `<span class="jw">that</span>` + clSlot(b.s[1] || {}, 1, "");
       ctl = seg("su", [["so", "so …"], ["such", "such a …"]], b.su || "so") + seg("f", TIMES, b.f || "past");
-    } else body = wslot(b.s[0], 0) + `<span class="jw">${esc(T.parts[1])}</span>` + wslot(b.s[1], 1);
+    } else {
+      body = wslot(b.s[0], 0) + `<span class="jw">${esc(T.parts[1])}</span>` + wslot(b.s[1], 1);
+      // one joiner for all the word pairs: switch between them, the second word follows by itself
+      G.push({ k: "t", ico: "link", name: "Pair", val: T.parts.join(" … "), on: true, html: CARDS(PAIRS.filter(p => TYPES[p[0]].age <= A).map(([t2, i, mean, use, form, ex]) => CARD(`data-jopt="${k}|t|${t2}"`, b.t === t2, i, TYPES[t2].parts.join(" … "), mean, ex, use, form)).join("")) });
+    }
     if (!T.kind) body = `<span class="jw">${esc(cap(T.parts[0]))}</span>` + body;
     const out = text(b, cast);
     if (SL.length) { const parts = SL.filter(x => x.n !== "w"), done = parts.every(x => x.full);
       const W = { k: "words", ico: "parts", name: "The words", val: SL.map(x => x.val).join(" · "), on: done, todo: !done, html: `<div class="jparts${T.kind === "cond" ? " two" : ""}">${body}</div>` };
-      G.splice(T.kind === "list" || !T.kind || !G.length ? 0 : 1, 0, W); }
+      G.splice(G.length ? 1 : 0, 0, W); }
     if (act && act[0] === k && SL.length && (OPEN[k] === undefined || OPEN[k] === "words")) OPEN[k] = "words";
     const op = G.some(g => g.k === OPEN[k] && g.html) ? OPEN[k] : "";
     const row = G.length ? `<div class="wb-ic" role="toolbar">${G.map(g => g.html ? `<button type="button" data-jop="${k}|${g.k}" class="${g.on ? "on" : ""}${g.todo ? " todo" : ""}" aria-expanded="${op === g.k}" title="${esc(g.name)}: ${esc(g.val)}"><span class="c">${ico(g.ico)}</span><span class="v">${esc(g.val)}</span></button>`
@@ -326,7 +337,11 @@
     const A = age(), m = document.createElement("div"); m.className = "jmenu"; m.setAttribute("role", "menu");
     const MEAN = { list: "join many words", either: "one of the two", both: "the two together", neither: "not this and not that", notonly: "and even more", cond: "a condition and its result", rel: "say which one you mean", vv: "one doing word after another", so: "how much, and what happened", part: "start with an -ing word", sub: "ideas, advice and orders", wish: "things you wish were different" };
     const EX = { cond: "If it rains, we will stay home.", list: "milk, eggs and bread", either: "either tea or juice", both: "both Jad and Reem", neither: "neither cats nor dogs", notonly: "not only smart but also kind", rel: "the girl who won the race", part: "Having finished her homework, she went out.", sub: "I suggest that she be on time.", vv: "I enjoy reading · I want to read", so: "It was so cold that we stayed home.", wish: "I wish I had a dog." };
-    m.innerHTML = `<div class="wb-ctl">🔗 Pick a joiner</div><div class="wb-cards">${Object.entries(TYPES).filter(([, T]) => T.age <= A).map(([k, T]) => window.Tense && Tense.card ? Tense.card(`role="menuitem" data-jpick="${k}"`, false, T.i, T.name, MEAN[k] || T.tip.split(/[.:;]/)[0], EX[k] || "") : `<button type="button" role="menuitem" data-jpick="${k}">${T.i} ${esc(T.name)}</button>`).join("")}</div>`;
+    const card = k => { const T = TYPES[k]; if (!T || T.age > A) return "";
+      const nm = k === "either" ? "both / either / neither…" : T.name, mn = k === "either" ? "pairs of words (and … or … nor)" : MEAN[k] || T.tip.split(/[.:;]/)[0], ex = k === "either" ? "both Jad and Reem · either tea or juice" : EX[k] || "";
+      return window.Tense && Tense.card ? Tense.card(`role="menuitem" data-jpick="${k}"`, false, k === "either" ? "🤝" : T.i, nm, mn, ex) : `<button type="button" role="menuitem" data-jpick="${k}">${T.i} ${esc(nm)}</button>`; };
+    const grp = (title, ks) => { const h = ks.map(card).join(""); return h ? `<div class="wb-ctl">${title}</div><div class="wb-cards">${h}</div>` : ""; };
+    m.innerHTML = grp("🧩 Join words", ["list", "either"]) + grp("🔗 Join two sentences", ["cond", "rel", "so", "part"]) + grp("✨ Special patterns", ["vv", "wish", "sub"]);
     document.body.appendChild(m); const r = anchor.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8) + scrollX) + "px"; m.style.top = (r.bottom + scrollY + 4) + "px";
     const off = e => { if (!m.contains(e.target) && e.target !== anchor) { m.remove(); document.removeEventListener("click", off, true); } };
     setTimeout(() => document.addEventListener("click", off, true));
