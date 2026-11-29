@@ -9,7 +9,8 @@
   const busy = new Set();
 
   const typeOf = v => window.Tense && Tense.isVerb(v) ? "verb" : window.WordBox ? (WordBox.kind(v) === "adj" ? "adj" : WordBox.kind(v) === "noun" ? "noun" : "") : "";
-  const base = v => String(v.w || "").trim().toLowerCase();
+  // doing words may be saved as "Insisted": ask about the base form "insist"
+  const base = v => { const w = String(v.w || "").trim().toLowerCase(); if (window.Tense && Tense.isVerb(v) && Tense.forms) { const f = Tense.forms(w); if (f && f.base) return String(f.base).toLowerCase(); } return w; };
   const hasWord = (phrase, v) => { const ws = (window.Tense && Tense.forms ? Object.values(Tense.forms(base(v)) || {}) : []).concat([base(v)]).filter(x => typeof x === "string").map(x => x.toLowerCase().split(" ")[0]);
     return ws.some(w => w && new RegExp(`(^|\\s)${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`, "i").test(phrase)); };
 
