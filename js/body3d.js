@@ -8,9 +8,9 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const host = document.getElementById("view3d"), canvas = host.querySelector("canvas");
 const $ = s => document.querySelector(s), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const KEYS = ["muscle", "fat", "beard", "bhair", "tint", "wStub", "wMesh", "wShort"];
+const KEYS = ["muscle", "fat", "beard", "bhair", "tint", "breast", "gyn", "wStub", "wMesh", "wShort"];
 const STYLE = { none: [0, 0, 1], stubble: [1, 0, 1], short: [0, 1, 1], full: [0, 1, 0] };   // [stubble layer, beard mesh, trimmed close]
-const Z0 = { muscle: 0, fat: 0, beard: 0, bhair: 0, tint: 0, wStub: 0, wMesh: 0, wShort: 1 };
+const Z0 = { muscle: 0, fat: 0, beard: 0, bhair: 0, tint: 0, breast: 0, gyn: 0, wStub: 0, wMesh: 0, wShort: 1 };
 let renderer, scene, camera, controls, rig, main, ghost, ready = false;
 const st = { cur: { ...Z0 }, now: { ...Z0 }, base: { ...Z0 }, mode: "after", female: false, x: 0, hl: 0, hlTo: 0, hlName: null, view: "front", tw: null, snap: false };
 const FOV = 30;
@@ -127,7 +127,7 @@ if (renderer) {
     MATS.set(root, mats);
   }
 
-  new GLTFLoader().load("assets/models/adult_male.glb?v=13", g => {
+  new GLTFLoader().load("assets/models/adult_male.glb?v=16", g => {
     main = g.scene; prep(main); rig.add(main);
     ghost = main.clone(true); prep(ghost); ghost.visible = false; rig.add(ghost);
     // baseline outline: depth-only pass, then an inflated back-face hull in a flat colour, so only the baseline's silhouette line is drawn
@@ -152,6 +152,7 @@ if (renderer) {
     // corrective shapes: exact MakeHuman body for combined muscle + weight, instead of simply adding the two changes
     a.fix_mmax_wmax = a.muscle_max * a.weight_max; a.fix_mmax_wmin = a.muscle_max * a.weight_min;
     a.fix_mmin_wmax = a.muscle_min * a.weight_max; a.fix_mmin_wmin = a.muscle_min * a.weight_min;
+    a.breast_dev = clamp(c.breast); a.fat_gynoid = clamp(c.gyn);   // soft-tissue shapes of the feminizing-exposure scenario
     a.beard_short = c.wShort;   // beard length is a grooming choice (style), separate from growth density
     root.traverse(o => { const d = o.userData.d; if (d) for (const k in a) if (d[k] !== undefined) o.morphTargetInfluences[d[k]] = a[k]; });
     const m = MATS.get(root);
@@ -164,7 +165,7 @@ if (renderer) {
   }
 
   const VIEWS = {
-    front: { d: [0, 0.02, 1], t: [0, 0.875, 0], h: 1.86, w: 0.98, full: 1 }, side: { d: [1, 0.02, 0], t: [0, 0.875, 0], h: 1.86, w: 0.6, full: 1 }, back: { d: [0, 0.02, -1], t: [0, 0.875, 0], h: 1.86, w: 0.98, full: 1 },
+    front: { d: [0, 0.02, 1], t: [0, 0.875, 0], h: 1.86, w: 0.98, full: 1 }, three: { d: [0.7, 0.02, 0.72], t: [0, 0.875, 0], h: 1.86, w: 0.9, full: 1 }, torso34: { d: [0.7, 0.03, 0.72], t: [0, 1.15, 0.02], h: 0.95, w: 0.6 }, torsoside: { d: [1, 0.02, 0.02], t: [0, 1.15, 0.02], h: 0.95, w: 0.5 }, side: { d: [1, 0.02, 0], t: [0, 0.875, 0], h: 1.86, w: 0.6, full: 1 }, back: { d: [0, 0.02, -1], t: [0, 0.875, 0], h: 1.86, w: 0.98, full: 1 },
     face: { d: [0, 0, 1], t: [0, 1.61, 0.06], h: 0.36, w: 0.3 }, face34: { d: [0.7, 0.02, 0.72], t: [0, 1.61, 0.05], h: 0.36, w: 0.3 }, faceside: { d: [1, 0, 0.05], t: [0, 1.61, 0.04], h: 0.36, w: 0.3 }, chest: { d: [0.25, 0.05, 1], t: [0, 1.33, 0.04], h: 0.6, w: 0.66 },
     arm: { d: [0.45, 0.05, 0.9], t: [0.3, 1.14, 0], h: 0.85, w: 0.5 }, belly: { d: [0.25, 0, 1], t: [0, 1.08, 0.04], h: 0.55, w: 0.55 }, legs: { d: [0, 0.05, 1], t: [0, 0.44, 0], h: 0.98, w: 0.62 }
   };

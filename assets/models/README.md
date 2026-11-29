@@ -33,3 +33,6 @@ Beard is now a fitted mesh: grinsegold_beard_sigmund from the MakeHuman communit
 
 ## v8
 Beard styles are a grooming choice separate from growth density: shaved, stubble (fine strand layer drawn only on face triangles), short and full (the fitted beard mesh at two lengths, with border vertices kept close to the skin and a vertex-alpha fade so the edges are soft). The beard texture's alpha is a growth field, so lower density opens strand-shaped gaps. The hormone scenario does not change beard or visible body hair.
+
+## v9
+Two soft-tissue morph targets for the defined scenario "sustained estrogen exposure with suppressed testosterone": breast_dev (from MakeHuman breast cup/firmness targets) and fat_gynoid (buttocks volume, upper-leg fat, a hip/thigh band of the weight target, cheek volume). No scale, pelvis or shoulder targets are used, so the skeleton is unchanged. Hormone values never change the beard or body hair; the earlier automatic beard thinning was removed.
