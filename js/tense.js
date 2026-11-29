@@ -351,6 +351,21 @@
 .wb .wb-tabs{display:inline-flex;border:1.5px solid #c7d2fe;border-radius:999px;overflow:hidden}.wb .wb-tabs button{border:0!important;border-radius:0!important}
 .wb .wb-not{display:inline-flex;align-items:center;gap:4px;font:700 .85rem var(--f-body,system-ui);color:#3730a3;margin-left:6px;cursor:pointer}.wb .wb-not input{width:16px;height:16px;accent-color:#4338ca}
 .wb .tm-sig2{margin-top:0}.wb .tm-say{margin-bottom:2px}
+/* gentle round choices */
+.wb-ic{display:flex;justify-content:center;gap:10px 16px;flex-wrap:wrap;margin:2px 0}
+.wb-ic>button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none!important;border:0!important;padding:0!important;cursor:pointer;width:84px;font:700 .74rem var(--f-body,system-ui);color:#475569}
+.wb-ic .c{width:48px;height:48px;border-radius:50%;border:1.5px solid #cbd5e1;background:#fff;display:grid;place-items:center;color:#334155;transition:background .2s,color .2s,box-shadow .2s,border-color .2s}
+.wb-ic .c svg,.wb-nv svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wb-ic>button:hover .c{border-color:#818cf8}
+.wb-ic>button.on .c{background:#4338ca;border-color:#4338ca;color:#fff}
+.wb-ic>button[aria-expanded="true"] .c{box-shadow:0 0 0 4px #e0e7ff;border-color:#4338ca}
+.wb-ic>button[aria-expanded="true"]{color:#3730a3}
+.wb-ic .v{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wb-nv{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.wb-nv>button{width:40px;height:40px;border-radius:50%;border:1.5px solid #cbd5e1;background:#fff;color:#334155;display:grid;place-items:center;cursor:pointer;padding:0}
+.wb-nv>button:hover{border-color:#818cf8}.wb-nv>button[disabled]{opacity:.35;cursor:default}
+.wb-nv>button.use{width:auto;height:40px;border-radius:999px;padding:0 18px;background:#4338ca;border-color:#4338ca;color:#fff;font:800 .9rem var(--f-body,system-ui);max-width:24em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.wb .tm-more{opacity:.8}
 @media (prefers-reduced-motion:reduce){.tm-stop,.tm-say{transition:none;animation:none}}`;
   // the time line, shared by every sentence box. L: times to show, cur: chosen key, attr: the data- attribute the stops carry
   function lineHtml(L, cur, attr, title) {
@@ -360,6 +375,24 @@
       <div class="tm-track"><div class="tm-now" style="left:calc(${nowAt}% - 1px)" title="Now"></div><span class="tm-nowl" style="left:${nowAt}%">NOW</span></div>
       <div class="tm-stops">${L.map((x, n) => `<button type="button" class="tm-stop${x.k === cur ? " on" : ""}" style="left:${pos(n)}%" ${attr}="${x.k}" title="${esc(title ? title(x) : x.name)}" aria-label="${esc(x.name)}" aria-pressed="${x.k === cur}">${x.ico}</button>`).join("")}</div></div>`;
   }
+  // line icons for the round choices
+  const SV = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  const ICO = {
+    who: SV('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.8 4-5.5 7.5-5.5s6.7 1.7 7.5 5.5"/>'),
+    when: SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    cmp: SV('<path d="M12 4v16M7 20h10M5 8h14"/><path d="M5 8l-2.5 6h5zM19 8l-2.5 6h5z"/>'),
+    say: SV('<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>'),
+    more: SV('<path d="M12 6v12M6 12h12"/>'),
+    frame: SV('<path d="M4 11l8-6.5 8 6.5"/><path d="M6 10v9.5h12V10"/>'),
+    many: SV('<circle cx="8" cy="9" r="2.2"/><circle cx="16" cy="9" r="2.2"/><circle cx="8" cy="16" r="2.2"/><circle cx="16" cy="16" r="2.2"/>'),
+    mic: SV('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>'),
+    hear: SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>'),
+    left: SV('<path d="M14.5 6l-6 6 6 6"/>'), right: SV('<path d="M9.5 6l6 6-6 6"/>')
+  };
+  // a row of round choices: items [{k, ico, name, val, on}] — on: something other than the plain start
+  const icoRow = (items, open) => `<div class="wb-ic" role="toolbar">${items.map(i => `<button type="button" data-open="${i.k}" class="${i.on ? "on" : ""}" aria-expanded="${open === i.k}" title="${esc(i.name)}: ${esc(i.val)}" aria-label="${esc(i.name)}: ${esc(i.val)}"><span class="c">${ICO[i.ico]}</span><span class="v">${esc(i.val)}</span></button>`).join("")}</div>`;
+  // round buttons under the sentence: btns [{ico, attr, title, dis}] plus the Use pill in the middle
+  const icoNav = (btns, use) => `<div class="wb-nv">${btns.map(b => b === "USE" ? (use || "") : b ? `<button type="button" ${b.attr} title="${esc(b.title)}" aria-label="${esc(b.title)}" ${b.dis ? "disabled" : ""}>${ICO[b.ico]}</button>` : "").join("")}</div>`;
   const addCss = () => { if (!document.getElementById("tense-css")) { const s = document.createElement("style"); s.id = "tense-css"; s.textContent = css; document.head.appendChild(s); } };
   // the examples: when a time word is needed, which ones go with it, and a common mistake
   function examples(t, F, st, subj) {
@@ -440,7 +473,7 @@
     // the time words for this time: always there (small), so the sentence can be finished
     const timeChips = t => timeChipsHtml(st, t, "data-tw", "data-tk");
     let full = false; try { full = localStorage.getItem("tenseFull") === "1"; } catch (x) {}
-    const F = forms(o.word), st = { full, k: o.tense || "past", p: o.person || ((o.cast || []).find(c => c && c.name) ? "c:" + (o.cast || []).find(c => c && c.name).name : "she"), d: depth(), when: o.when || "", dt: o.dt || null, dOpen: false, sh: o.shape && o.shape.k ? { ...o.shape } : { k: "verb" }, fam: null, dk: (o.dt && o.dt.kind) || "date" };
+    const F = forms(o.word), st = { full, k: o.tense || "present", p: o.person || ((o.cast || []).find(c => c && c.name) ? "c:" + (o.cast || []).find(c => c && c.name).name : "she"), d: depth(), when: o.when || "", dt: o.dt || null, dOpen: false, sh: o.shape && o.shape.k ? { ...o.shape } : { k: "verb" }, fam: null, dk: (o.dt && o.dt.kind) || "date" };
     const cast = (o.cast || []).filter(c => c && c.name);
     st.neg = !!o.neg; st.q = !!o.q; st.md = o.modal || ""; st.gc = ""; st.imp = !!o.imp; st.tag = !!o.tag; st.sty = o.sty || ""; st.invA = o.invA || "rarely"; st.pas = o.pas ? { on: true, ...o.pas } : { on: false, obj: "", many: false, by: true };
     // who the tag is about: "she" for Rover the girl, "they" for many, nothing when we can't know
@@ -449,7 +482,7 @@
     const POf = shp => ({ tense: st.k, person: st.p, when: st.when, partners: o.partners, shape: shp, neg: st.neg, q: st.q && !st.imp, modal: shp || st.imp ? "" : st.md, imp: st.imp,
       tag: st.tag && !st.q && !st.imp && st.md !== "sure" && st.md !== "might", tagPr: tagPrOf(st.p), pas: st.pas.on && st.pas.obj.trim() && !shp && !st.imp ? { obj: st.pas.obj.trim(), many: st.pas.many, by: st.pas.by } : null,
       sty: !shp && !st.imp && !st.q ? st.sty : "", invA: st.invA });
-    st.wt = cast.length ? "char" : "pron"; st.wc = cast[0] ? cast[0].name : ""; st.ws = "self"; st.own = "name"; st.whoOpen = false; st.open = "";
+    st.wt = cast.length ? "char" : "pron"; st.wc = cast[0] ? cast[0].name : ""; st.ws = "self"; st.own = "name"; st.whoOpen = false; st.open = ""; const p0 = st.p, k0 = st.k;
     function whoPanel() {
       if (st.sh.k === "thing") return whoseBar();
       const cur = subjOf(st.p), c = cast.find(x => x.name === st.wc), pr = c ? PRON.find(x => x.k === prOf(c)) : null;
@@ -471,8 +504,7 @@
       else body = `<div class="tm-otherf"><input type="text" maxlength="40" data-oth placeholder="e.g. the old man, a little bird, the children" value="${esc(/^n[12]:/.test(st.p) && !cast.some(x => st.p.includes(x.name)) ? subjOf(st.p) : "")}">
           <span class="tm-sub2"><button type="button" data-on="1" aria-pressed="${st.on !== 2}">👤 one</button><button type="button" data-on="2" aria-pressed="${st.on === 2}">👥 many</button></span><button type="button" class="tm-o" data-othok="1"><b>✓ Use</b></button></div>
         <p class="tm-tip">One → "${esc("the old man")} <b>was</b> …" · Many → "the children <b>were</b> …"</p>`;
-      return `<div class="tm-sayit wb-row"><span class="lab">Who?</span><button type="button" class="wb-cur" data-whotog="1" aria-expanded="${st.whoOpen}">${esc(cur.charAt(0).toUpperCase() + cur.slice(1))}</button><button type="button" class="wb-chg" data-whotog="1" aria-expanded="${st.whoOpen}">${st.whoOpen ? "Close" : "Change"}</button></div>
-        ${st.whoOpen ? `<div class="tm-whop"><div class="tm-tabs">${tabs.map(([k, l]) => `<button type="button" data-wt="${k}" aria-selected="${st.wt === k}">${l}</button>`).join("")}</div>${body}</div>` : ""}`;
+      return `${st.whoOpen ? `<div class="tm-whop"><div class="tm-tabs">${tabs.map(([k, l]) => `<button type="button" data-wt="${k}" aria-selected="${st.wt === k}">${l}</button>`).join("")}</div>${body}</div>` : ""}`;
     }
     const isBe = () => st.sh.k === "describing" || st.sh.k === "person";
     const shown = () => TENSES.filter(t => t.lv <= st.d && (!isBe() || BE_TENSES.includes(t.k)));
@@ -492,6 +524,7 @@
           ${sh.c ? `<div class="tm-sub2"><button type="button" data-many="0" aria-pressed="${!sh.many}">👤 one ${esc(sh.w)}</button><button type="button" data-many="1" aria-pressed="${!!sh.many}">👥 many ${esc(PL(sh.w))}</button></div>` : ""}</div>` : ""}`;
     }
     function draw(anim) {
+      st.whoOpen = st.open === "who";
       const top = shapeBar();
       if (st.sh.k === "thing") {
         const full = thingPhrase(st.sh);
@@ -513,12 +546,11 @@
       const needWhen = t.need === "yes" && !st.when && !PO.q && !PO.imp, shown2 = vp ? esc(full).replace(esc(vp), `<b>${esc(vp)}</b>`) : esc(full);
       const GC = chipsOf(F, t, st.p, PO), gOpen = GC.find(c => c.k === st.gc);
       const canTag = !PO.q && !PO.imp && !!PO.tagPr && st.md !== "sure" && st.md !== "might", canP = !shp && !st.imp && canPas(o.word);
-      const pick = (key, label, cur, opts) => { const open = st.open === key;
-        return `<div class="tm-sayit wb-row"><span class="lab">${label}</span><button type="button" class="wb-cur" data-open="${key}" aria-expanded="${open}">${cur}</button><button type="button" class="wb-chg" data-open="${key}" aria-expanded="${open}">${open ? "Close" : "Change"}</button></div>${open ? `<div class="wb-opts">${opts}</div>` : ""}`; };
+      const P = {}, pick = (key, label, cur, opts) => { P[key] = opts; return ""; };
       const grp = (title, html) => `<div class="tm-sayit wb-grp"><span class="lab">${title}</span>${html}</div>`;
       const whenRow = st.imp ? "" : pick("when", "When?", `${t.ico} ${esc(t.name)}${st.when ? ` · ${esc(st.when)}` : ""}`, lineHtml(L, st.k, "data-tk", x => `${x.name}: ${vpOf(x)}`) + timeChips(t));
       const cur3 = st.imp ? "i" : st.q ? "q" : "s";
-      const sayRow = `<div class="tm-sayit wb-row"><span class="lab">Say it</span><span class="wb-tabs" role="tablist">${[["s", "✔️ telling"], ["q", "❓ asking"], ["i", "👉 telling to"]].map(([k, l]) => `<button type="button" role="tab" data-sm="${k}" aria-selected="${cur3 === k}" aria-pressed="${cur3 === k}">${l}</button>`).join("")}</span>
+      const sayRow = P.say = `<div class="tm-sayit wb-row"><span class="wb-tabs" role="tablist">${[["s", "✔️ telling"], ["q", "❓ asking"], ["i", "👉 telling to"]].map(([k, l]) => `<button type="button" role="tab" data-sm="${k}" aria-selected="${cur3 === k}" aria-pressed="${cur3 === k}">${l}</button>`).join("")}</span>
         <label class="wb-not"><input type="checkbox" data-negc ${st.neg ? "checked" : ""}> 🚫 not</label></div>`;
       const m0 = MODALS.find(m => m.k === st.md), styOk = !shp && !st.imp && !st.q;
       const moreCur = [m0 && !shp && !st.imp ? `${m0.ico} ${esc(m0.name)}` : "", st.tag && canTag ? "🏷️ …, isn't it?" : "", st.pas.on && canP ? "🔄 the thing first" : "", st.sty && styOk ? (st.sty === "inv" ? "✨ Rarely does…" : "✨ It was … who") : ""].filter(Boolean).join(" · ") || "＋ add";
@@ -527,16 +559,24 @@
         + (canTag || canP ? grp("Check / turn", `${canTag ? `<button type="button" data-tag="1" aria-pressed="${st.tag}" title="Add a short question at the end">🏷️ …, isn't it?</button>` : ""}${canP ? `<button type="button" data-pas="1" aria-pressed="${st.pas.on}" title="Start with the thing it happens to">🔄 the thing first</button>` : ""}`) : "")
         + (styOk ? grp("✨ Style", `<button type="button" data-sty="" aria-pressed="${!st.sty}">plain</button><button type="button" data-sty="inv" aria-pressed="${st.sty === "inv"}">Rarely does…</button><button type="button" data-sty="cleft" aria-pressed="${st.sty === "cleft"}">It was … who</button>
           ${st.sty === "inv" ? ["never", "rarely", "seldom", "hardly ever", "little"].map(a => `<button type="button" class="md" data-inva="${a}" aria-pressed="${st.invA === a}">${a}</button>`).join("") : ""}`) : ""));
-      const sayit = `${whenRow}${sayRow}${moreRow}
+      if (st.open === "when" && st.imp) st.open = "";
+      const sayVal = (st.imp ? "telling to" : st.q ? "asking" : "telling") + (st.neg ? " · not" : "");
+      const items = [{ k: "who", ico: "who", name: "Who", val: subj.charAt(0).toUpperCase() + subj.slice(1), on: st.p !== p0 }]
+        .concat(st.imp ? [] : [{ k: "when", ico: "when", name: "When", val: st.when || t.name.replace(/ simple$/, ""), on: st.k !== "present" || !!st.when }])
+        .concat([{ k: "say", ico: "say", name: "Say it", val: sayVal, on: st.imp || st.q || st.neg }])
+        .concat(P.more !== undefined ? [{ k: "more", ico: "more", name: "More", val: moreCur === "＋ add" ? "more" : moreCur.replace(/^\S+ /, ""), on: moreCur !== "＋ add" }] : []);
+      const panel = st.open === "who" ? whoPanel() : P[st.open] ? `<div class="wb-opts">${P[st.open]}</div>` : "";
+      const sayit = `${icoRow(items, st.open)}${panel}
         ${canP && st.pas.on ? `<div class="tm-sayit tm-pas"><span class="lab">What?</span><input type="text" maxlength="40" data-pobj value="${esc(st.pas.obj)}" placeholder="e.g. the cake, my homework" aria-label="What did it happen to?" style="border:1.5px solid #c7d2fe;border-radius:999px;padding:3px 10px;font:inherit;min-width:12em">
           <button type="button" data-pmany="0" aria-pressed="${!st.pas.many}">👤 one</button><button type="button" data-pmany="1" aria-pressed="${st.pas.many}">👥 many</button><button type="button" data-pby="1" aria-pressed="${st.pas.by}">by ${esc(subjOf(st.p).toLowerCase() === "i" ? "me" : (PRON.find(r => r.sub === subjOf(st.p).toLowerCase()) || {}).obj || subjOf(st.p))}</button></div>` : ""}
         ${GC.length ? `<div class="tm-gcs">${GC.map(c => `<button type="button" class="tm-gc" data-gc="${c.k}" aria-expanded="${st.gc === c.k}">🧩 ${esc(c.name)}</button>`).join("")}</div>${gOpen ? `<div class="tm-gr">${esc(gOpen.rule)}<span class="ar" dir="rtl" lang="ar">${esc(gOpen.ar)}</span></div>` : ""}` : ""}`;
       el.innerHTML = `<div class="tm wb" role="group" aria-label="Verb time line for ${esc(F.word)}">${top}
         <div class="tm-say"${anim ? "" : ' style="animation:none"'}>${st.full ? `<span class="n">${esc(t.name)} · ${t.z === "now" ? "now" : t.z}</span>` : ""}<span class="s">${shown2}${/[?!]$/.test(full) ? "" : "."}</span>${shp ? `<span class="wh">${SHI[shp.k][0]} "${esc(shp.w)}" is not a doing word, so "${esc(beOf(t, st.p))}" carries the time.</span>` : ""}${st.full && !shp && o.partners && o.partners.length ? `<span class="wh">✨ With your partner words: ${esc(o.partners.join(", "))}</span>` : ""}${st.full && !shp ? `<span class="wh">${esc(t.when)}</span>${examples(t, F, st, subj)}` : ""}${st.full && !shp && STATIVE.has(F.base.split(" ")[0]) && /ing\b/.test(vp) && !/going to/.test(vp) ? `<span class="wh" style="color:#b45309;font-weight:700">⚠️ "${esc(F.base)}" is a thinking or feeling word. We usually don't use it with "-ing": say "${esc(TENSES.find(x => x.k === (t.z === "past" ? "past" : t.z === "future" ? "future" : "present")).f(F, st.p))}" instead.</span>` : ""}</div>
         ${st.full && !shp ? `<div class="tm-top" style="justify-content:center"><div class="tm-forms">${[["Base", F.base], ["He/she", F.s], ["Past", F.past], ["Past participle", F.pp], ["-ing", F.ing]].map(([l, x], n) => `<span class="${F.irregular && (n === 2 || n === 3) ? "irr" : ""}"><small>${l}</small>${esc(x)}</span>`).join("")}</div></div>` : ""}
-        ${st.full && F.irregular && !shp ? `<small style="color:#b45309;font-weight:800;text-align:center">⚡ Irregular verb: its past is not "-ed"</small>` : ""}${whoPanel()}
+        ${st.full && F.irregular && !shp ? `<small style="color:#b45309;font-weight:800;text-align:center">⚡ Irregular verb: its past is not "-ed"</small>` : ""}
         ${sayit}
-        <div class="tm-spk" aria-live="polite" style="text-align:center"></div><div class="tm-nav">${window.Speak && Speak.ok ? `<button type="button" data-tm-say="1" title="Say the sentence; I listen">🎤 Say it</button>` : ""}${st.imp ? "" : `<button type="button" data-tm-step="-1" ${j === 0 ? "disabled" : ""}>◀ Earlier</button>`}${o.onPick ? (needWhen ? `<button type="button" class="use" data-openwhen="1" title="This time needs a time word">⏰ Choose a time word first</button>` : `<button type="button" class="use" data-tm-use="1">Use "${esc(full)}"</button>`) : ""}${st.imp ? "" : `<button type="button" data-tm-step="1" ${j === L.length - 1 ? "disabled" : ""}>Later ▶</button>`}<button type="button" data-tm-hear="1">🔊 Hear</button></div>
+        <div class="tm-spk" aria-live="polite" style="text-align:center"></div>${icoNav([window.Speak && Speak.ok ? { ico: "mic", attr: 'data-tm-say="1"', title: "Say it: I listen" } : null, st.imp ? null : { ico: "left", attr: 'data-tm-step="-1"', title: "Earlier", dis: j === 0 }, "USE", st.imp ? null : { ico: "right", attr: 'data-tm-step="1"', title: "Later", dis: j === L.length - 1 }, { ico: "hear", attr: 'data-tm-hear="1"', title: "Hear it" }],
+          o.onPick ? (needWhen ? `<button type="button" class="use" data-openwhen="1" title="This time needs a time word">⏰ Choose a time word first</button>` : `<button type="button" class="use" data-tm-use="1" title="Use this sentence">Use "${esc(full)}"</button>`) : "")}
         ${st.full ? `<div class="tm-seg" role="group" aria-label="How many times" style="justify-self:center">${[[1, "⭐ 3 times"], [2, "⭐⭐ 7 times"], [3, "⭐⭐⭐ all 12"]].map(([d, l]) => `<button type="button" data-td="${d}" aria-pressed="${d === st.d}">${l}</button>`).join("")}</div>` : ""}<button type="button" class="tm-more" data-full="1" aria-expanded="${st.full}">${st.full ? "✕ Less" : "ℹ️ Full details"}</button></div>`;
     }
     el.onclick = e => { const k = e.target.closest("[data-tk]"); if (k) { st.k = k.dataset.tk; draw(true); return; }
@@ -553,20 +593,20 @@
       const md = e.target.closest("[data-md]"); if (md) { st.md = st.md === md.dataset.md ? "" : md.dataset.md; st.open = ""; st.gc = st.md ? "modal-" + st.md : ""; draw(true); return; }
       const gc = e.target.closest("[data-gc]"); if (gc) { st.gc = st.gc === gc.dataset.gc ? "" : gc.dataset.gc; draw(false); return; }
       const sh = e.target.closest("[data-sh]"); if (sh) { const k = sh.dataset.sh, w = sh.dataset.shw, x = k === "verb" ? null : st.fam[k].find(y => y.w === w);
-        st.sh = k === "verb" ? { k: "verb" } : { k, w, c: x ? x.c : true, own: st.sh.own || ownOf(st.p), many: false }; st.whoOpen = false; draw(true); return; }
-      const o2 = e.target.closest("[data-own2]"); if (o2) { st.sh.own = o2.dataset.own2; st.whoOpen = false; draw(false); return; }
+        st.sh = k === "verb" ? { k: "verb" } : { k, w, c: x ? x.c : true, own: st.sh.own || ownOf(st.p), many: false }; st.whoOpen = false; st.open = ""; draw(true); return; }
+      const o2 = e.target.closest("[data-own2]"); if (o2) { st.sh.own = o2.dataset.own2; st.whoOpen = false; st.open = ""; draw(false); return; }
       const mn = e.target.closest("[data-many]"); if (mn) { st.sh.many = mn.dataset.many === "1"; draw(false); return; }
-      const p = e.target.closest("[data-tp]"); if (p) { st.p = p.dataset.tp; st.whoOpen = false; draw(false); return; }
+      const p = e.target.closest("[data-tp]"); if (p) { st.p = p.dataset.tp; st.whoOpen = false; st.open = ""; draw(false); return; }
       if (e.target.closest("[data-full]")) { st.full = !st.full; try { localStorage.setItem("tenseFull", st.full ? "1" : "0"); } catch (x) {} draw(false); return; }
-      if (e.target.closest("[data-whotog]")) { st.whoOpen = !st.whoOpen; draw(false); return; }
+      if (e.target.closest("[data-whotog]")) { st.open = st.open === "who" ? "" : "who"; draw(false); return; }
       const wt = e.target.closest("[data-wt]"); if (wt) { st.wt = wt.dataset.wt; draw(false); return; }
       if (e.target.closest("[data-cadd]") && o.addChar) { Promise.resolve(o.addChar()).then(c => { if (!c) return; if (!cast.some(x => x.name.toLowerCase() === c.name.toLowerCase())) cast.push(c);
-        st.wt = "char"; st.wc = c.name; st.ws = "self"; st.p = "c:" + c.name; st.whoOpen = false; if (el.isConnected) draw(false); }); return; }
+        st.wt = "char"; st.wc = c.name; st.ws = "self"; st.p = "c:" + c.name; st.whoOpen = false; st.open = ""; if (el.isConnected) draw(false); }); return; }
       const wc = e.target.closest("[data-wc]"); if (wc) { st.wc = wc.dataset.wc; draw(false); return; }
       const ws = e.target.closest("[data-ws]"); if (ws) { st.ws = ws.dataset.ws; draw(false); return; }
       const ow = e.target.closest("[data-own]"); if (ow) { st.own = ow.dataset.own; draw(false); return; }
       const on = e.target.closest("[data-on]"); if (on) { st.on = +on.dataset.on; const v = el.querySelector("[data-oth]").value; draw(false); el.querySelector("[data-oth]").value = v; return; }
-      if (e.target.closest("[data-othok]")) { const v = el.querySelector("[data-oth]").value.trim().replace(/\s+/g, " "); if (v) { st.p = (st.on === 2 ? "n2:" : "n1:") + v; st.whoOpen = false; draw(false); } return; }
+      if (e.target.closest("[data-othok]")) { const v = el.querySelector("[data-oth]").value.trim().replace(/\s+/g, " "); if (v) { st.p = (st.on === 2 ? "n2:" : "n1:") + v; st.whoOpen = false; st.open = ""; draw(false); } return; }
       const d = e.target.closest("[data-td]"); if (d) { st.d = +d.dataset.td; try { localStorage.setItem("tenseDepth", st.d); } catch (x) {} draw(false); return; }
       const s = e.target.closest("[data-tm-step]"); if (s) { const L = shown(), j = L.findIndex(t => t.k === st.k) + +s.dataset.tmStep; if (L[j]) { st.k = L[j].k; draw(true); } return; }
       if (e.target.closest("[data-tm-say]") && window.Speak) { const shp = st.sh.k === "verb" ? null : st.sh; Speak.check(st.sh.k === "thing" ? thingPhrase(st.sh) : phrase(o.word, POf(shp)), el.querySelector(".tm-spk")); return; }
@@ -610,5 +650,5 @@
     const subj = subjOf(p), sj = PEOPLE.some(x => x[1] === subj) && subj !== "I" ? subj.toLowerCase() : subj;
     return [sj, v, (o.rest || "").trim()].filter(Boolean).join(" ");
   }
-  window.Tense = { lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
+  window.Tense = { icoRow, icoNav, ICO, lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
 })();
