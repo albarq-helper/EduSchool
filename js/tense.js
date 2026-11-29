@@ -305,7 +305,9 @@
 .tm-gcs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.tm-gc{border:0;background:#f1f5f9;color:#334155;border-radius:8px;padding:2px 8px;font:700 .78rem var(--f-body,system-ui);cursor:pointer}.tm-gc[aria-expanded="true"]{background:#e0e7ff;color:#3730a3}
 .tm-gr{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px 10px;font-size:.88rem;color:#334155;text-align:left}.tm-gr .ar{display:block;font-family:var(--f-ar,inherit);margin-top:3px;color:#475569}
 @keyframes tmIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.tm-say .s{font:800 1.5rem/1.2 var(--f-display,system-ui);color:#1e1b4b}.tm-say .s b{color:#4338ca;background:#e0e7ff;border-radius:8px;padding:0 5px;margin-right:1px}
+.tm-say .s{font:800 1.5rem/1.2 var(--f-display,system-ui);color:#1e1b4b}
+.tm-say .slot{display:inline-block;vertical-align:middle;border:1.5px dashed #a5b4fc;background:#fff;color:#6366f1;border-radius:999px;padding:1px 9px;margin:0 3px;font:800 .78rem var(--f-body,system-ui);cursor:pointer}.tm-say .slot:hover{background:#eef2ff;border-style:solid}
+.tm-say .pwd{all:unset;cursor:pointer;color:#047857;background:#d1fae5;border-radius:8px;padding:0 5px}.tm-say .pwd:hover{background:#a7f3d0}.tm-say .s b{color:#4338ca;background:#e0e7ff;border-radius:8px;padding:0 5px;margin-right:1px}
 .tm-say .n{font:800 .8rem var(--f-body,system-ui);color:#4338ca;text-transform:uppercase;letter-spacing:.06em}.tm-say .wh{font-size:.9rem;color:#475569}
 .tm-ex{display:grid;gap:6px;text-align:left;background:#fff;border:1px solid #e0e7ff;border-radius:12px;padding:8px 10px;margin-top:4px}
 .tm-need{justify-self:start;font:800 .8rem var(--f-body,system-ui);border-radius:999px;padding:2px 10px}
@@ -425,6 +427,19 @@
       return `<div class="wb-ctl">${PK[g.k] || "✨"} ${esc(g.title)}</div><div class="wb-cards">${items.map(x => { const r = rk(x), lvl = r == null || hi === lo ? "" : "▮".repeat(1 + Math.round(3 * (r - lo) / (hi - lo))) + "▯".repeat(3 - Math.round(3 * (r - lo) / (hi - lo)));
         return card(`${attr}="${esc(x.phrase)}" data-pk="${g.k}"`, lc.includes(x.phrase.toLowerCase()), PK[g.k] || "✨", x.phrase, lvl ? `strength ${lvl}` : (x.partner ? `with “${x.partner}”` : ""), ""); }).join("")}</div>`; }).join("")
       + `<p class="wb-ctl" style="font-weight:600">From the dictionary: words that really go with this word. Tap again to take it away.</p>`;
+  }
+  // ✨ the partner shows inside the sentence: an empty "＋ how?" slot where it would go, or the chosen word itself (tap to change)
+  const reEsc = x => String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function pairExtras(phrase, word) { const fs = new Set((allForms(word) || [String(word)]).map(x => String(x).toLowerCase().split(" ")[0]));
+    return String(phrase).split(/\s+/).filter(w => !fs.has(w.toLowerCase())).join(" "); }
+  // html: the sentence (escaped); groups: pairsFor(); chosen: phrases; where: (html, slot) => html with the slot put in place
+  function pairSlots(html, groups, chosen, word, where, label) {
+    if (!groups || !groups.length) return html;
+    const ch = (chosen || []).filter(x => groups.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase())));
+    if (ch.length) return ch.reduce((h, p) => { const ex = pairExtras(p, word); if (!ex) return h;
+      return h.replace(new RegExp(`(^|[\\s>])(${reEsc(esc(ex))})(?=[\\s.,?!<]|$)`, "i"), (m, a, x) => `${a}<button type="button" class="pwd" data-open="pairs" title="Tap to change or take it away">${x}</button>`); }, html);
+    const lab = label || { adverb: "how?", adjective: "what kind?", noun: "what?", preposition: "+ word" }[groups[0].k] || "add a word";
+    return where(html, `<button type="button" class="slot" data-open="pairs" title="Add a word from the dictionary">＋ ${lab}</button>`);
   }
   // one partner per kind: tapping swaps it in, tapping again takes it out
   function pairToggle(list, phrase, kind, groups) {
@@ -606,7 +621,7 @@
       const items = [{ k: "who", ico: "who", name: "Who", val: subj.charAt(0).toUpperCase() + subj.slice(1), on: st.p !== p0 }]
         .concat(st.imp ? [] : [{ k: "when", ico: "when", name: "When", val: st.when || t.name.replace(/ simple$/, ""), on: st.k !== "present" || !!st.when }])
         .concat([{ k: "say", ico: "say", name: "Say it", val: sayVal, on: st.imp || st.q || st.neg }])
-        .concat(PG.length && !shp ? [{ k: "pairs", ico: "add", name: "Add a word", val: st.pp.filter(x => PG.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))).join(" · ") || "add a word", on: st.pp.some(x => PG.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))) }] : [])
+        .concat(false ? [{ k: "pairs", ico: "add", name: "Add a word", val: st.pp.filter(x => PG.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))).join(" · ") || "add a word", on: st.pp.some(x => PG.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))) }] : [])
         .concat(P.more !== undefined ? [{ k: "more", ico: "more", name: "More", val: moreCur === "＋ add" ? "more" : moreCur.replace(/^\S+ /, ""), on: moreCur !== "＋ add" }] : []);
       const panel = st.open === "who" ? whoPanel().replace(/<\/div>\s*$/, acBox() + "</div>") : P[st.open] ? `<div class="wb-opts">${P[st.open]}${acBox()}</div>` : "";
       const sayit = `${icoRow(items, st.open)}${panel}
@@ -614,7 +629,7 @@
           <button type="button" data-pmany="0" aria-pressed="${!st.pas.many}">👤 one</button><button type="button" data-pmany="1" aria-pressed="${st.pas.many}">👥 many</button><button type="button" data-pby="1" aria-pressed="${st.pas.by}">by ${esc(subjOf(st.p).toLowerCase() === "i" ? "me" : (PRON.find(r => r.sub === subjOf(st.p).toLowerCase()) || {}).obj || subjOf(st.p))}</button></div>` : ""}
         ${GC.length ? `<div class="tm-gcs">${GC.map(c => `<button type="button" class="tm-gc" data-gc="${c.k}" aria-expanded="${st.gc === c.k}">🧩 ${esc(c.name)}</button>`).join("")}</div>${gOpen ? `<div class="tm-gr">${esc(gOpen.rule)}<span class="ar" dir="rtl" lang="ar">${esc(gOpen.ar)}</span></div>` : ""}` : ""}`;
       el.innerHTML = `<div class="tm wb" role="group" aria-label="Verb time line for ${esc(F.word)}">${top}
-        <div class="tm-say"${anim ? "" : ' style="animation:none"'}>${st.full ? `<span class="n">${esc(t.name)} · ${t.z === "now" ? "now" : t.z}</span>` : ""}<span class="s">${shown2}${/[?!]$/.test(full) ? "" : "."}</span>${shp ? `<span class="wh">${SHI[shp.k][0]} "${esc(shp.w)}" is not a doing word, so "${esc(beOf(t, st.p))}" carries the time.</span>` : ""}${st.full && !shp && o.partners && o.partners.length ? `<span class="wh">✨ With your partner words: ${esc(o.partners.join(", "))}</span>` : ""}${st.full && !shp ? `<span class="wh">${esc(t.when)}</span>${examples(t, F, st, subj)}` : ""}${st.full && !shp && STATIVE.has(F.base.split(" ")[0]) && /ing\b/.test(vp) && !/going to/.test(vp) ? `<span class="wh" style="color:#b45309;font-weight:700">⚠️ "${esc(F.base)}" is a thinking or feeling word. We usually don't use it with "-ing": say "${esc(TENSES.find(x => x.k === (t.z === "past" ? "past" : t.z === "future" ? "future" : "present")).f(F, st.p))}" instead.</span>` : ""}</div>
+        <div class="tm-say"${anim ? "" : ' style="animation:none"'}>${st.full ? `<span class="n">${esc(t.name)} · ${t.z === "now" ? "now" : t.z}</span>` : ""}<span class="s">${PG.length && !shp && !st.imp ? pairSlots(shown2, PG, st.pp, o.word, (h, sl) => h.replace(/<\/b>/, "</b> " + sl)) : shown2}${/[?!]$/.test(full) ? "" : "."}</span>${shp ? `<span class="wh">${SHI[shp.k][0]} "${esc(shp.w)}" is not a doing word, so "${esc(beOf(t, st.p))}" carries the time.</span>` : ""}${st.full && !shp && o.partners && o.partners.length ? `<span class="wh">✨ With your partner words: ${esc(o.partners.join(", "))}</span>` : ""}${st.full && !shp ? `<span class="wh">${esc(t.when)}</span>${examples(t, F, st, subj)}` : ""}${st.full && !shp && STATIVE.has(F.base.split(" ")[0]) && /ing\b/.test(vp) && !/going to/.test(vp) ? `<span class="wh" style="color:#b45309;font-weight:700">⚠️ "${esc(F.base)}" is a thinking or feeling word. We usually don't use it with "-ing": say "${esc(TENSES.find(x => x.k === (t.z === "past" ? "past" : t.z === "future" ? "future" : "present")).f(F, st.p))}" instead.</span>` : ""}</div>
         ${st.full && !shp ? `<div class="tm-top" style="justify-content:center"><div class="tm-forms">${[["Base", F.base], ["He/she", F.s], ["Past", F.past], ["Past participle", F.pp], ["-ing", F.ing]].map(([l, x], n) => `<span class="${F.irregular && (n === 2 || n === 3) ? "irr" : ""}"><small>${l}</small>${esc(x)}</span>`).join("")}</div></div>` : ""}
         ${st.full && F.irregular && !shp ? `<small style="color:#b45309;font-weight:800;text-align:center">⚡ Irregular verb: its past is not "-ed"</small>` : ""}
         ${sayit}
@@ -694,5 +709,5 @@
     const subj = subjOf(p), sj = PEOPLE.some(x => x[1] === subj) && subj !== "I" ? subj.toLowerCase() : subj;
     return [sj, v, (o.rest || "").trim()].filter(Boolean).join(" ");
   }
-  window.Tense = { pairsFor, pairPanel, pairToggle, card, cards, autoClose, acBox, icoRow, icoNav, ICO, lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
+  window.Tense = { pairSlots, pairsFor, pairPanel, pairToggle, card, cards, autoClose, acBox, icoRow, icoNav, ICO, lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
 })();

@@ -255,12 +255,15 @@
       if (!st.imp) { moreRow(); const m = (T.MODALS || []).find(x => x.k === st.md), mv = [m ? m.name : "", st.tag && canTag() ? "…, isn't it?" : ""].filter(Boolean).join(" · ");
         items.push({ k: "more", ico: "more", name: "More", val: mv || "more", on: !!mv }); }
       const pg = PG(); if (pg.length) { P.pairs = T.pairPanel(pg, pp, "data-wpp"); const on = pp.filter(x => pg.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase())));
-        items.splice(Math.min(items.length, k === "adj" ? 2 : 3), 0, { k: "pairs", ico: "add", name: "Add a word", val: on.join(" · ") || "add a word", on: !!on.length }); }
+      }
       if (st.open && !P[st.open]) st.open = "";
       const rows = (T.icoRow ? T.icoRow(items, st.open) : "") + (st.open ? `<div class="wb-opts">${P[st.open]}${T.acBox ? T.acBox() : ""}</div>` : "");
       const chipsHtml = GC.length ? `<div class="tm-gcs">${GC.map(c => `<button type="button" class="tm-gc" data-gc="${c.k}" aria-expanded="${st.gc === c.k}">🧩 ${esc(c.name)}</button>`).join("")}</div>${gOpen ? `<div class="tm-gr">${esc(gOpen.rule)}<span class="ar" dir="rtl" lang="ar">${esc(gOpen.ar)}</span></div>` : ""}` : "";
       el.innerHTML = `<div class="tm wb" role="group" aria-label="Sentence with ${esc(word)}">
-        <div class="tm-say"${anim ? "" : ' style="animation:none"'}><span class="s">${esc(sent)}</span></div>${fullBox()}${rows}${chipsHtml}
+        <div class="tm-say"${anim ? "" : ' style="animation:none"'}><span class="s">${(() => { const pg = PG(); if (!pg.length || st.imp) return esc(sent);
+          // the slot goes just before the describing / naming word: "Jad is ＋how much? exhausted", "There is some ＋what kind? rain"
+          const w = clean(word).toLowerCase(), forms = [w, plural(word).toLowerCase()];
+          return T.pairSlots(esc(sent), pg, pp, word, (h, sl) => { const m = h.match(new RegExp(`(^|\\s)(${forms.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?=[\\s.,?!]|$)`, "i")); return m ? h.slice(0, m.index + m[1].length) + sl + " " + h.slice(m.index + m[1].length) : h + " " + sl; }, k === "adj" ? "how much?" : ""); })()}</span></div>${fullBox()}${rows}${chipsHtml}
         ${o.verb && o.onVerb ? `<p class="tm-tip" style="text-align:center">🔀 It comes from the doing word <b>${esc(o.verb)}</b>. <button type="button" class="tm-o" data-wverb="1" style="display:inline-grid"><b>Use ${esc(o.verb)}</b></button></p>` : ""}
         <div class="tm-spk" aria-live="polite" style="text-align:center"></div>${T.icoNav([window.Speak && Speak.ok ? { ico: "mic", attr: 'data-wb-say="1"', title: "Say it: I listen" } : null, st.imp ? null : { ico: "left", attr: 'data-bstep="-1"', title: "Earlier", dis: jx <= 0 }, "USE", st.imp ? null : { ico: "right", attr: 'data-bstep="1"', title: "Later", dis: jx >= LL.length - 1 }, { ico: "hear", attr: 'data-wb-hear="1"', title: "Hear it" }],
           o.onPick ? `<button type="button" class="use" data-wb-use="1" title="Use this sentence">Use "${esc(sent)}"</button>` : "")}
