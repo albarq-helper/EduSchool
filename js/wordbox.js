@@ -239,7 +239,7 @@
       if (!st.imp) { moreRow(); const m = (T.MODALS || []).find(x => x.k === st.md), mv = [m ? m.name : "", st.tag && canTag() ? "…, isn't it?" : ""].filter(Boolean).join(" · ");
         items.push({ k: "more", ico: "more", name: "More", val: mv || "more", on: !!mv }); }
       if (st.open && !P[st.open]) st.open = "";
-      const rows = (T.icoRow ? T.icoRow(items, st.open) : "") + (st.open ? `<div class="wb-opts">${P[st.open]}</div>` : "");
+      const rows = (T.icoRow ? T.icoRow(items, st.open) : "") + (st.open ? `<div class="wb-opts">${P[st.open]}${T.acBox ? T.acBox() : ""}</div>` : "");
       const chipsHtml = GC.length ? `<div class="tm-gcs">${GC.map(c => `<button type="button" class="tm-gc" data-gc="${c.k}" aria-expanded="${st.gc === c.k}">🧩 ${esc(c.name)}</button>`).join("")}</div>${gOpen ? `<div class="tm-gr">${esc(gOpen.rule)}<span class="ar" dir="rtl" lang="ar">${esc(gOpen.ar)}</span></div>` : ""}` : "";
       el.innerHTML = `<div class="tm wb" role="group" aria-label="Sentence with ${esc(word)}">
         <div class="tm-say"${anim ? "" : ' style="animation:none"'}><span class="s">${esc(sent)}</span></div>${fullBox()}${rows}${chipsHtml}
@@ -257,19 +257,19 @@
       if ((x = g("data-bk"))) { setK(x.dataset.bk); return draw(true); }
       if ((x = g("data-bstep"))) { const LL = L(), i = LL.findIndex(y => y.k === st.k) + +x.dataset.bstep; if (LL[i]) { setK(LL[i].k); draw(true); } return; }
       if ((x = g("data-btw"))) { const same = !st.dt && st.when === x.dataset.btw; st.dt = null; st.dOpen = false; st.when = same ? "" : x.dataset.btw; return draw(false); }
-      if ((x = g("data-bmd"))) { st.md = x.dataset.bmd; st.gc = st.md ? "modal-" + st.md : ""; st.open = ""; return draw(true); }
-      if (g("data-btag")) { st.tag = !st.tag; st.gc = st.tag ? "tag" : ""; st.open = ""; return draw(true); }
+      if ((x = g("data-bmd"))) { st.md = x.dataset.bmd; st.gc = st.md ? "modal-" + st.md : ""; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
+      if (g("data-btag")) { st.tag = !st.tag; st.gc = st.tag ? "tag" : ""; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
       if ((x = g("data-btd"))) { st.d = +x.dataset.btd; try { localStorage.setItem("tenseDepth", st.d); } catch (y) {} return draw(false); }
       if (g("data-bfull")) { st.full = !st.full; try { localStorage.setItem("tenseFull", st.full ? "1" : "0"); } catch (y) {} return draw(false); }
-      if ((x = g("data-fr"))) { st.frame = x.dataset.fr; st.gc = ""; st.open = ""; return draw(true); }
+      if ((x = g("data-fr"))) { st.frame = x.dataset.fr; st.gc = ""; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
       if (g("data-cnt")) { st.c = !st.c; st.det = ""; st.gc = st.c ? "count" : "uncount"; return draw(true); }
-      if ((x = g("data-det"))) { st.det = x.dataset.det; st.gc = ""; st.open = ""; return draw(true); }
-      if ((x = g("data-ptr"))) { st.ptr = x.dataset.ptr; st.open = ""; return draw(true); }
-      if ((x = g("data-wp"))) { st.p = x.dataset.wp; st.open = ""; return draw(true); }
-      if ((x = g("data-cmp"))) { st.cmp = x.dataset.cmp; st.gc = ""; st.open = ["er", "asas", "est"].includes(st.cmp) ? "cmp" : ""; return draw(true); }
+      if ((x = g("data-det"))) { st.det = x.dataset.det; st.gc = ""; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
+      if ((x = g("data-ptr"))) { st.ptr = x.dataset.ptr; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
+      if ((x = g("data-wp"))) { st.p = x.dataset.wp; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
+      if ((x = g("data-cmp"))) { st.cmp = x.dataset.cmp; st.gc = ""; st.open = ["er", "asas", "est"].includes(st.cmp) || !(T.autoClose ? T.autoClose() : true) ? "cmp" : ""; return draw(true); }
       if ((x = g("data-oth"))) { st.other = x.dataset.oth; return draw(true); }
       if ((x = g("data-plc"))) { st.place = x.dataset.plc; return draw(true); }
-      if ((x = g("data-sm2"))) { const m = x.dataset.sm2; st.q = m === "q"; st.imp = m === "i"; st.open = ""; if (st.imp) st.gc = "imp"; else if (st.gc === "imp") st.gc = ""; return draw(true); }
+      if ((x = g("data-sm2"))) { const m = x.dataset.sm2; st.q = m === "q"; st.imp = m === "i"; if (T.autoClose ? T.autoClose() : true) st.open = ""; if (st.imp) st.gc = "imp"; else if (st.gc === "imp") st.gc = ""; return draw(true); }
       if ((x = g("data-gc"))) { st.gc = st.gc === x.dataset.gc ? "" : x.dataset.gc; return draw(false); }
       if (g("data-wverb") && o.onVerb) return o.onVerb();
       if (g("data-wb-say") && window.Speak) { Speak.check(ph(), el.querySelector(".tm-spk")); return; }

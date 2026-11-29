@@ -227,7 +227,7 @@
     const op = G.some(g => g.k === OPEN[k] && g.html) ? OPEN[k] : "";
     const row = G.length ? `<div class="wb-ic" role="toolbar">${G.map(g => g.html ? `<button type="button" data-jop="${k}|${g.k}" class="${g.on ? "on" : ""}" aria-expanded="${op === g.k}" title="${esc(g.name)}: ${esc(g.val)}"><span class="c">${ico(g.ico)}</span><span class="v">${esc(g.val)}</span></button>`
       : `<button type="button" ${g.attr} class="${g.on ? "on" : ""}"><span class="c">${ico(g.ico)}</span><span class="v">${esc(g.val)}</span></button>`).join("")}</div>` : "";
-    const panel = op ? `<div class="jpanel jseg">${G.find(g => g.k === op).html}</div>` : "";
+    const panel = op ? `<div class="jpanel jseg">${G.find(g => g.k === op).html}${window.Tense && Tense.acBox ? Tense.acBox() : ""}</div>` : "";
     return `<span class="jbox"><span class="jhd"><span class="jt">🔗 ${esc(T.i)} ${esc(T.name)}</span>${ctl}</span>${complete(b) ? `<span class="jout">${esc(out)}</span>` : ""}${row}${panel}<span class="jslots">${body}</span>
       <span class="jtip${warn ? " warn" : ""}">${warn ? "⚠️ " + esc(warn) : "💡 " + esc(tip)}</span>${T.ar && !warn ? `<span class="jtip" dir="rtl" lang="ar">${esc(T.ar)}</span>` : ""}</span>`;
   }

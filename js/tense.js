@@ -366,6 +366,7 @@
 .wb-nv>button:hover{border-color:#818cf8}.wb-nv>button[disabled]{opacity:.35;cursor:default}
 .wb-nv>button.use{width:auto;height:40px;border-radius:999px;padding:0 18px;background:#4338ca;border-color:#4338ca;color:#fff;font:800 .9rem var(--f-body,system-ui);max-width:24em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .wb .tm-more{opacity:.8}
+.wb-ac{display:flex;align-items:center;gap:4px;justify-content:flex-end;width:100%;font:600 .72rem var(--f-body,system-ui);color:#94a3b8;cursor:pointer;margin-top:2px}.wb-ac input{width:13px;height:13px;margin:0;accent-color:#6366f1}
 @media (prefers-reduced-motion:reduce){.tm-stop,.tm-say{transition:none;animation:none}}`;
   // the time line, shared by every sentence box. L: times to show, cur: chosen key, attr: the data- attribute the stops carry
   function lineHtml(L, cur, attr, title) {
@@ -393,6 +394,10 @@
   const icoRow = (items, open) => `<div class="wb-ic" role="toolbar">${items.map(i => `<button type="button" data-open="${i.k}" class="${i.on ? "on" : ""}" aria-expanded="${open === i.k}" title="${esc(i.name)}: ${esc(i.val)}" aria-label="${esc(i.name)}: ${esc(i.val)}"><span class="c">${ICO[i.ico]}</span><span class="v">${esc(i.val)}</span></button>`).join("")}</div>`;
   // round buttons under the sentence: btns [{ico, attr, title, dis}] plus the Use pill in the middle
   const icoNav = (btns, use) => `<div class="wb-nv">${btns.map(b => b === "USE" ? (use || "") : b ? `<button type="button" ${b.attr} title="${esc(b.title)}" aria-label="${esc(b.title)}" ${b.dis ? "disabled" : ""}>${ICO[b.ico]}</button>` : "").join("")}</div>`;
+  // "close after I pick": on by default; off = the options stay open so the sentence can be watched changing
+  const autoClose = () => { try { return localStorage.getItem("wbAutoClose") !== "0"; } catch (e) { return true; } };
+  const acBox = () => `<label class="wb-ac" title="Untick to keep the options open and watch the sentence change"><input type="checkbox" data-wbac ${autoClose() ? "checked" : ""}> close after I pick</label>`;
+  if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("change", e => { if (e.target && e.target.matches && e.target.matches("[data-wbac]")) { try { localStorage.setItem("wbAutoClose", e.target.checked ? "1" : "0"); } catch (x) {} document.querySelectorAll("[data-wbac]").forEach(i => { i.checked = e.target.checked; }); } }, true);
   const addCss = () => { if (!document.getElementById("tense-css")) { const s = document.createElement("style"); s.id = "tense-css"; s.textContent = css; document.head.appendChild(s); } };
   // the examples: when a time word is needed, which ones go with it, and a common mistake
   function examples(t, F, st, subj) {
@@ -565,7 +570,7 @@
         .concat(st.imp ? [] : [{ k: "when", ico: "when", name: "When", val: st.when || t.name.replace(/ simple$/, ""), on: st.k !== "present" || !!st.when }])
         .concat([{ k: "say", ico: "say", name: "Say it", val: sayVal, on: st.imp || st.q || st.neg }])
         .concat(P.more !== undefined ? [{ k: "more", ico: "more", name: "More", val: moreCur === "＋ add" ? "more" : moreCur.replace(/^\S+ /, ""), on: moreCur !== "＋ add" }] : []);
-      const panel = st.open === "who" ? whoPanel() : P[st.open] ? `<div class="wb-opts">${P[st.open]}</div>` : "";
+      const panel = st.open === "who" ? whoPanel().replace(/<\/div>\s*$/, acBox() + "</div>") : P[st.open] ? `<div class="wb-opts">${P[st.open]}${acBox()}</div>` : "";
       const sayit = `${icoRow(items, st.open)}${panel}
         ${canP && st.pas.on ? `<div class="tm-sayit tm-pas"><span class="lab">What?</span><input type="text" maxlength="40" data-pobj value="${esc(st.pas.obj)}" placeholder="e.g. the cake, my homework" aria-label="What did it happen to?" style="border:1.5px solid #c7d2fe;border-radius:999px;padding:3px 10px;font:inherit;min-width:12em">
           <button type="button" data-pmany="0" aria-pressed="${!st.pas.many}">👤 one</button><button type="button" data-pmany="1" aria-pressed="${st.pas.many}">👥 many</button><button type="button" data-pby="1" aria-pressed="${st.pas.by}">by ${esc(subjOf(st.p).toLowerCase() === "i" ? "me" : (PRON.find(r => r.sub === subjOf(st.p).toLowerCase()) || {}).obj || subjOf(st.p))}</button></div>` : ""}
@@ -590,23 +595,23 @@
       if (e.target.closest("[data-pas]")) { st.pas.on = !st.pas.on; if (st.pas.on && !st.pas.obj) st.pas.obj = "it"; st.gc = st.pas.on ? "passive" : ""; draw(true); return; }
       const pm = e.target.closest("[data-pmany]"); if (pm) { st.pas.many = pm.dataset.pmany === "1"; draw(false); return; }
       if (e.target.closest("[data-pby]")) { st.pas.by = !st.pas.by; draw(false); return; }
-      const md = e.target.closest("[data-md]"); if (md) { st.md = st.md === md.dataset.md ? "" : md.dataset.md; st.open = ""; st.gc = st.md ? "modal-" + st.md : ""; draw(true); return; }
+      const md = e.target.closest("[data-md]"); if (md) { st.md = st.md === md.dataset.md ? "" : md.dataset.md; if (autoClose()) st.open = ""; st.gc = st.md ? "modal-" + st.md : ""; draw(true); return; }
       const gc = e.target.closest("[data-gc]"); if (gc) { st.gc = st.gc === gc.dataset.gc ? "" : gc.dataset.gc; draw(false); return; }
       const sh = e.target.closest("[data-sh]"); if (sh) { const k = sh.dataset.sh, w = sh.dataset.shw, x = k === "verb" ? null : st.fam[k].find(y => y.w === w);
-        st.sh = k === "verb" ? { k: "verb" } : { k, w, c: x ? x.c : true, own: st.sh.own || ownOf(st.p), many: false }; st.whoOpen = false; st.open = ""; draw(true); return; }
-      const o2 = e.target.closest("[data-own2]"); if (o2) { st.sh.own = o2.dataset.own2; st.whoOpen = false; st.open = ""; draw(false); return; }
+        st.sh = k === "verb" ? { k: "verb" } : { k, w, c: x ? x.c : true, own: st.sh.own || ownOf(st.p), many: false }; if (autoClose()) { st.whoOpen = false; st.open = ""; } draw(true); return; }
+      const o2 = e.target.closest("[data-own2]"); if (o2) { st.sh.own = o2.dataset.own2; if (autoClose()) { st.whoOpen = false; st.open = ""; } draw(false); return; }
       const mn = e.target.closest("[data-many]"); if (mn) { st.sh.many = mn.dataset.many === "1"; draw(false); return; }
-      const p = e.target.closest("[data-tp]"); if (p) { st.p = p.dataset.tp; st.whoOpen = false; st.open = ""; draw(false); return; }
+      const p = e.target.closest("[data-tp]"); if (p) { st.p = p.dataset.tp; if (autoClose()) { st.whoOpen = false; st.open = ""; } draw(false); return; }
       if (e.target.closest("[data-full]")) { st.full = !st.full; try { localStorage.setItem("tenseFull", st.full ? "1" : "0"); } catch (x) {} draw(false); return; }
       if (e.target.closest("[data-whotog]")) { st.open = st.open === "who" ? "" : "who"; draw(false); return; }
       const wt = e.target.closest("[data-wt]"); if (wt) { st.wt = wt.dataset.wt; draw(false); return; }
       if (e.target.closest("[data-cadd]") && o.addChar) { Promise.resolve(o.addChar()).then(c => { if (!c) return; if (!cast.some(x => x.name.toLowerCase() === c.name.toLowerCase())) cast.push(c);
-        st.wt = "char"; st.wc = c.name; st.ws = "self"; st.p = "c:" + c.name; st.whoOpen = false; st.open = ""; if (el.isConnected) draw(false); }); return; }
+        st.wt = "char"; st.wc = c.name; st.ws = "self"; st.p = "c:" + c.name; if (autoClose()) { st.whoOpen = false; st.open = ""; } if (el.isConnected) draw(false); }); return; }
       const wc = e.target.closest("[data-wc]"); if (wc) { st.wc = wc.dataset.wc; draw(false); return; }
       const ws = e.target.closest("[data-ws]"); if (ws) { st.ws = ws.dataset.ws; draw(false); return; }
       const ow = e.target.closest("[data-own]"); if (ow) { st.own = ow.dataset.own; draw(false); return; }
       const on = e.target.closest("[data-on]"); if (on) { st.on = +on.dataset.on; const v = el.querySelector("[data-oth]").value; draw(false); el.querySelector("[data-oth]").value = v; return; }
-      if (e.target.closest("[data-othok]")) { const v = el.querySelector("[data-oth]").value.trim().replace(/\s+/g, " "); if (v) { st.p = (st.on === 2 ? "n2:" : "n1:") + v; st.whoOpen = false; st.open = ""; draw(false); } return; }
+      if (e.target.closest("[data-othok]")) { const v = el.querySelector("[data-oth]").value.trim().replace(/\s+/g, " "); if (v) { st.p = (st.on === 2 ? "n2:" : "n1:") + v; if (autoClose()) { st.whoOpen = false; st.open = ""; } draw(false); } return; }
       const d = e.target.closest("[data-td]"); if (d) { st.d = +d.dataset.td; try { localStorage.setItem("tenseDepth", st.d); } catch (x) {} draw(false); return; }
       const s = e.target.closest("[data-tm-step]"); if (s) { const L = shown(), j = L.findIndex(t => t.k === st.k) + +s.dataset.tmStep; if (L[j]) { st.k = L[j].k; draw(true); } return; }
       if (e.target.closest("[data-tm-say]") && window.Speak) { const shp = st.sh.k === "verb" ? null : st.sh; Speak.check(st.sh.k === "thing" ? thingPhrase(st.sh) : phrase(o.word, POf(shp)), el.querySelector(".tm-spk")); return; }
@@ -650,5 +655,5 @@
     const subj = subjOf(p), sj = PEOPLE.some(x => x[1] === subj) && subj !== "I" ? subj.toLowerCase() : subj;
     return [sj, v, (o.rest || "").trim()].filter(Boolean).join(" ");
   }
-  window.Tense = { icoRow, icoNav, ICO, lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
+  window.Tense = { autoClose, acBox, icoRow, icoNav, ICO, lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
 })();
