@@ -81,7 +81,17 @@ if (renderer) {
           o.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.74), new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.972)];
           o.material.clipShadows = true; o.material.side = THREE.DoubleSide; o.material.roughness = 0.92; o.castShadow = false;
         }
-        if (nm === "Beard" || nm === "BodyHair" || nm === "Brows" || nm === "Lashes") {
+        if (nm === "Beard") {   // fitted beard mesh (MakeHuman community asset). Shown as present or absent: a see-through beard looks wrong, so there is only a short fade at the threshold.
+          const u = { uLevel: { value: 0 } };
+          Object.assign(o.material, { transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.15, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+          o.material.color.set(0x5a4638); o.material.userData.u = u; o.castShadow = false; o.receiveShadow = false; o.renderOrder = 3;
+          o.material.onBeforeCompile = sh => {
+            Object.assign(sh.uniforms, u);
+            sh.fragmentShader = "uniform float uLevel;\n" + sh.fragmentShader.replace("#include <map_fragment>",
+              "#include <map_fragment>\n diffuseColor.a *= smoothstep( 0.27, 0.37, uLevel );");
+          };
+        }
+        if (nm === "BodyHair" || nm === "Brows" || nm === "Lashes") {
           Object.assign(o.material, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.9, envMapIntensity: 0.1 });
           o.castShadow = false; o.receiveShadow = false; o.renderOrder = 2;
           if (nm === "Brows" || nm === "Lashes") o.material.color.set(0x3a2a20);
@@ -92,10 +102,10 @@ if (renderer) {
           if (o.userData.soft) Object.assign(o.material, { alphaTest: 0.03, alphaToCoverage: false, transparent: true, depthWrite: false }), o.renderOrder = 4;   // second pass: soft, blended strand tips over the solid pass
           else { o.material.alphaTest = 0.55; if (first) spawn.push([o, { soft: true }]); }
         }
-        if (nm === "Beard" || nm === "BodyHair") {
+        if (nm === "BodyHair") {
           // the texture holds three nested sets of hairs (R: first to appear, G: more, B: all). The level fades sets in one after another,
           // so more hormone effect means MORE hairs, each one fully dark, instead of one pale see-through layer.
-          const u = { uLevel: { value: 0 }, uCol: { value: new THREE.Color(nm === "Beard" ? 0x2e2018 : 0x4a3527) } };
+          const u = { uLevel: { value: 0 }, uCol: { value: new THREE.Color(0x4a3527) } };
           o.material.userData.u = u; o.material.map.colorSpace = THREE.NoColorSpace; o.material.map.needsUpdate = true;
           o.material.onBeforeCompile = sh => {
             Object.assign(sh.uniforms, u);
@@ -113,7 +123,7 @@ if (renderer) {
     MATS.set(root, mats);
   }
 
-  new GLTFLoader().load("assets/models/adult_male.glb?v=11", g => {
+  new GLTFLoader().load("assets/models/adult_male.glb?v=12", g => {
     main = g.scene; prep(main); rig.add(main);
     ghost = main.clone(true); prep(ghost); ghost.visible = false; rig.add(ghost);
     // baseline outline: depth-only pass, then an inflated back-face hull in a flat colour, so only the baseline's silhouette line is drawn

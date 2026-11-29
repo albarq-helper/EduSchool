@@ -27,3 +27,6 @@ Skin texture, hair, eyebrows, eyelashes now come from the official "MakeHuman sy
 
 ## v6
 Ambient occlusion baked in Blender 5.3 (Cycles, headless) from the posed body and multiplied into the skin texture. Beard and body-hair strand maps drawn at 4096 px with a soft under-shade for fuller growth. Hair rendered in two passes (solid cut-out plus soft blended tips). Shorts get waistband and hem trim.
+
+## v7
+Beard is now a fitted mesh: grinsegold_beard_sigmund from the MakeHuman community asset pack "Bodyparts 05" (bodyparts05_cc0.zip, CC0, https://static.makehumancommunity.org/assets/assetpacks/bodyparts05.html). The generated beard strokes were removed.
