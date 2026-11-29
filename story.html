@@ -175,7 +175,7 @@
 .tchip{display:inline-block;margin-left:6px;font:800 .78rem var(--f-body);color:#4338ca;background:#e0e7ff;border-radius:999px;padding:1px 8px;vertical-align:middle}
 .wxdif{border-left:4px solid #f97316;padding:4px 0 4px 10px;margin:8px 0}.wxdif p{margin:2px 0 6px}.wxw.on{border-color:#fdba74;background:#fff7ed}
 </style>
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261129c5"></script><script src="js/wordbox.js?v=20261129c1"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261129c8"></script><script src="js/talk.js?v=20261128e"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261128e"></script><script src="js/montage.js?v=20261128e"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261129c5"></script><script src="js/wordbox.js?v=20261129c1"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261129c8"></script><script src="js/storyclock.js?v=20261129k"></script><script src="js/talk.js?v=20261128e"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
 </head><body>
 <div class="wrap" style="max-width:1280px">
   <div class="head2">
@@ -342,10 +342,22 @@ function addBlock(b,at){if(!CUR)CUR=blank();if(CUR.blocks.length>=200){App.statu
   const k=at!=null?at:(SEL>=0?SEL+1:CUR.blocks.length);CUR.blocks.splice(k,0,b);SEL=k;changed();drawBoard();
   if(b.k==="t"){const inp=$("board").querySelector(`[data-k="${k}"] input`);if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}}
   else $("board").querySelector(`[data-k="${k}"]`)?.scrollIntoView({block:"nearest"});}
-function drawBoard(){if(ACT&&!(CUR&&CUR.blocks[ACT[0]]&&/^[jd]$/.test(CUR.blocks[ACT[0]].k)))ACT=null;(CUR?CUR.blocks:[]).forEach(b=>{if(b.k==="w"&&b.wb&&window.WordBox)b.ph=b.tw=WordBox.phrase(b.w,b.wb,{cast:cast(),partners:b.p});if(b.k==="w"&&b.tense&&window.Tense)b.ph=Tense.phrase(b.vb||b.w,{tense:b.tense,person:b.per,when:b.when,partners:b.p,shape:b.shape,neg:b.neg,q:b.q,modal:b.md,imp:b.imp,tag:b.tag,tagPr:b.tpr,pas:b.pas});});const B=CUR?CUR.blocks:[];let scene=1,n=0;
-  const rows=[`<li class="scene" data-scene="1">Scene 1${shotChip(1)}</li>`];
+// 📅 story clock: the scene's time moves every doing word to the past / now / future (she writes them as if it's now)
+const clkChip=n=>window.Clock&&CUR?Clock.chip(CUR,n):"";
+function sceneOfBlock(k){let n=1;(CUR?CUR.blocks:[]).slice(0,k).forEach(b=>{if(b.k==="s")n++;});return n;}
+function sceneZone(n){const P=window.Clock&&CUR?Clock.phrases(CUR):[];return (P[n]||{}).zone||null;}
+function firstVerb(n){let s=1;for(const b of CUR.blocks){if(b.k==="s"){s++;continue;}if(s===n&&b.k==="w"&&Tense.isVerb(D[wi(b.w)]))return {w:b.vb||b.w,p:b.per||"she"};}return null;}
+function openClock(n){Clock.open(CUR,n,{onChange:()=>{changed();drawBoard();},verb:firstVerb});}
+function applyClock(){const P=window.Clock&&CUR?Clock.phrases(CUR):[];let s=1;
+  (CUR?CUR.blocks:[]).forEach(b=>{if(b.k==="s"){s++;return;}const Z=(P[s]||{}).zone||null;
+    if(b.k==="w"&&b.wb&&window.WordBox){const wb=Z?{...b.wb,k:Clock.shift(b.wb.k||b.wb.t||"present",Z),when:"",dt:null}:b.wb;b.ph=b.tw=WordBox.phrase(b.w,wb,{cast:cast(),partners:b.p});}
+    else if(b.k==="w"&&b.tense&&window.Tense){b.ph=Tense.phrase(b.vb||b.w,{tense:Z?Clock.shift(b.tense,Z):b.tense,person:b.per,when:Z?"":b.when,partners:b.p,shape:b.shape,neg:b.neg,q:b.q,modal:b.md,imp:b.imp,tag:b.tag,tagPr:b.tpr,pas:b.pas});if(Z)b.ck=1;else delete b.ck;}
+    else if(b.k==="w"&&window.Tense&&!b.shape&&Tense.isVerb(D[wi(b.w)])&&!isSay(b,D[wi(b.w)])){if(Z){b.tw=b.ph=Tense.say(b.vb||b.w,Clock.shift("present",Z),b.per||"she");b.ckA=1;}else if(b.ckA){delete b.tw;delete b.ph;delete b.ckA;}}
+    else if(b.k==="j"&&Z&&window.Joiners){const T=Joiners.TYPES[b.t],kd=T&&T.kind;if(["rel","vv","part","so"].includes(kd))b.f={past:"past",now:"present",future:"will"}[Z];else if(kd==="sub")b.f=Z==="past"?"past":"present";}});}
+function drawBoard(){if(ACT&&!(CUR&&CUR.blocks[ACT[0]]&&/^[jd]$/.test(CUR.blocks[ACT[0]].k)))ACT=null;applyClock();const B=CUR?CUR.blocks:[];let scene=1,n=0;
+  const rows=[`<li class="scene" data-scene="1">Scene 1${clkChip(1)}${shotChip(1)}</li>`];
   B.forEach((b,k)=>{const ctl=`<span class="ctl"><button type="button" data-up="${k}" aria-label="Move up" title="Move up">▲</button><button type="button" data-down="${k}" aria-label="Move down" title="Move down">▼</button><button type="button" data-del="${k}" aria-label="Remove" title="Remove">✕</button></span>`;
-    if(b.k==="s"){scene++;rows.push(`<li class="scene bk-s" data-k="${k}" draggable="true">Scene ${scene}${shotChip(scene)}${ctl}</li>`);return;}
+    if(b.k==="s"){scene++;rows.push(`<li class="scene bk-s" data-k="${k}" draggable="true">Scene ${scene}${clkChip(scene)}${shotChip(scene)}${ctl}</li>`);return;}
     if(b.k==="c"&&DIRCATS().length)return;   // camera, light, transition and music cards live in the scene's 🎬 shot holder
     n++;const cls=`bk ${b.k}${k===SEL?" sel":""}`,grip=`<span class="grip" title="Drag to move">${icon("grip-vertical",16)}</span><span class="num">${n}</span>`;
     if(b.k==="w"){const i=wi(b.w),v=D[i];
@@ -365,9 +377,11 @@ function drawPreview(){const B=CUR?CUR.blocks:[];if(!B.some(b=>b.k!=="s")){$("pr
   if(L.mode!=="none"&&Object.values(S_).some(v=>(v||"").trim())){const its=items();
     $("preview").innerHTML=`<h3>My story so far</h3>`+scenesOf().map(x=>`<p><span class="muted">Scene ${x.n}:</span> ${its.filter(it=>it.scene===x.n).map(it=>esc((S_[it.key]||"").trim())).filter(Boolean).join(" ")||'<span class="muted">…</span>'}</p>`).join("");return;}
   const sc=[[]];B.forEach(b=>b.k==="s"?sc.push([]):sc[sc.length-1].push(b.k==="w"?`${b.by?`<i>${esc(b.by)}:</i> `:""}<b>${esc(b.ph||b.tw||clean(b.w))}</b>${(b.p||[]).length?` <i class="muted">(${esc(b.p.join(", "))})</i>`:""}`:b.k==="d"?Talk.lines(b,cast()).map(l=>`<br><i>${esc(l.by||"Someone")}:</i> “${esc(l.text)}”`).join("")+"<br>":b.k==="j"?`<b class="jprev">${esc(Joiners.text(b,cast().map(castName)))}</b>`:b.k==="q"?`<i>${b.by?esc(b.by)+": ":""}“${esc(b.w)}”</i>`:b.k==="c"?`<span class="muted">[${b.m?"🎵":b.tr?"🎞️":"🎥"} ${esc(b.w)}]</span>`:esc(b.t||"")));
+  const P=window.Clock?Clock.phrases(CUR):[];sc.forEach((s,i)=>{const t=(P[i+1]||{}).text;if(t&&s.length)s.unshift(`<b class="clkop">${esc(t)},</b>`);});
   $("preview").innerHTML=`<h3>My story so far</h3>`+sc.filter(s=>s.length).map((s,k)=>`<p><span class="muted">Scene ${k+1}:</span> ${s.join(" ")}</p>`).join("");}
 function move(k,d){const B=CUR.blocks,j=k+d;if(j<0||j>=B.length)return;[B[k],B[j]]=[B[j],B[k]];SEL=j;changed();drawBoard();}
 $("board").addEventListener("click",e=>{const b=e.target.closest("button");
+  if(b?.dataset.clk!=null&&window.Clock)return openClock(+b.dataset.clk);
   if(b?.dataset.hearq!=null)return hearBlock(+b.dataset.hearq);
   if(b?.dataset.wx!=null)return openWX(+b.dataset.wx);
   if(b?.dataset.up!=null)return move(+b.dataset.up,-1);if(b?.dataset.down!=null)return move(+b.dataset.down,1);
@@ -676,7 +690,8 @@ function drawWX(){const b=CUR.blocks[WX.k],i=wi(b.w),v=D[i]||{},G=WX.G=wxGroups(
   let body="";const t=tabs.find(x=>x.id===WX.tab);
   if(!t)body=`<p class="muted">This word has no meter, similar words, opposites or partners yet.</p>`;
   else if(t.s)body=`<p class="muted">Slide to a softer or stronger word, then press <b>↺ Use this word</b>.</p><div id="wxMeter"></div>`;
-  else if(t.id==="time")body=`<div id="wxTime"></div>`;
+  else if(t.id==="time"){const n_=sceneOfBlock(WX.k),Z_=sceneZone(n_),tt=Z_&&Clock.timeOf(CUR,n_);
+    body=`${Z_?`<p class="wxfrom">📅 Scene ${n_} happens <b>${{past:"in the past",now:"now",future:"in the future"}[Z_]}</b>${tt&&tt.d?" ("+esc(Clock.nice(tt.d))+")":""}. Build your sentence as if it is happening now: the story clock moves it for you. <button type="button" class="btn small" data-clkopen="${n_}">📅 Change the time</button></p>`:""}<div id="wxTime"></div>`;}
   else if(t.id==="dif"){const L=DIFFS.get(v.wid)||[];body=`<p class="muted">Words people mix up. Read what makes each one different, then pick the one that says exactly what you mean.</p>`+L.map(x=>`<div class="wxdif"><b>≠ ${esc(x.title)}</b><p>${esc(x.summary||"")}</p><div class="wxlist">${x.parts.map(p=>{const j=D.findIndex(z=>z.wid===p.wid),me=p.wid===v.wid;
       return me?`<div class="wxw on"><span>${esc(p.emoji||"")} <b>${esc(p.w)}</b> <small>(your word)</small></span><small>${esc(p.explain||"")}</small></div>`:j>=0?`<button type="button" class="wxw" data-use="${j}"><span>${esc(p.emoji||"")} <b>${esc(p.w)}</b></span><small>${esc(p.explain||"")}</small><em>↺ Use</em></button>`:`<div class="wxw"><span>${esc(p.emoji||"")} <b>${esc(p.w)}</b></span><small>${esc(p.explain||"")}</small></div>`;}).join("")}</div>${x.example?`<p class="muted">💡 ${esc(x.example)}</p>`:""}</div>`).join("");}
   else if(t.id==="sim"||t.id==="opp")body=`<p class="muted">${t.id==="sim"?"Words that mean nearly the same. Which one fits your story best?":"Words that mean the opposite. What happens if you use one?"}</p><div class="wxlist">${(t.id==="sim"?G.sim:G.opp).map(j=>`<button type="button" class="wxw" data-use="${j}"><span>${esc(D[j].emoji||"")} <b>${esc(nmw(j))}</b></span><small>${esc(D[j].d||"")}</small><em>↺ Use</em></button>`).join("")}</div>`;
@@ -724,6 +739,7 @@ function replaceWord(j){const b=CUR.blocks[WX.k];if(!b||!D[j])return;const nw=D[
   WX.i=j;WX.tabs=wxTabsFor(j);WX.lv={};changed();drawBoard();
   drawWX();App.status(`Now: ${clean(nw)}`,true);}
 $("wxBody").addEventListener("click",e=>{const b=CUR.blocks[WX.k];
+  {const c=e.target.closest("[data-clkopen]");if(c&&window.Clock){Clock.open(CUR,+c.dataset.clkopen,{onChange:()=>{changed();drawBoard();drawWX();},verb:firstVerb});return;}}
   const t=e.target.closest("[data-wxt]");if(t){WX.tab=t.dataset.wxt;drawWX();return;}
   if(e.target.closest("[data-untense]")){const b=CUR.blocks[WX.k];["tense","per","tw","who","when","ph","dt","shape","vb","neg","q","md","gr","imp","tag","tpr","pas","wb"].forEach(x=>delete b[x]);changed();drawBoard();drawWX();return;}
   const kk=e.target.closest("[data-wxk]");if(kk){WX.kind=kk.dataset.wxk;drawWX();return;}
