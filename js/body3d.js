@@ -12,11 +12,11 @@ const KEYS = ["muscle", "fat", "beard", "bhair", "tint"];
 const Z0 = { muscle: 0, fat: 0, beard: 0, bhair: 0, tint: 0 };
 let renderer, scene, camera, controls, rig, main, ghost, ready = false;
 const st = { cur: { ...Z0 }, now: { ...Z0 }, base: { ...Z0 }, mode: "after", female: false, x: 0, hl: 0, hlTo: 0, hlName: null, view: "front", tw: null, snap: false };
-const SEP = 0.4, FOV = 30;
+const FOV = 30;
 
 function fail(msg) { console.warn("3D unavailable:", msg); window.NO3D = true; const v = $("#vload"); if (v) v.remove(); if (typeof paint === "function") paint(); }
 
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" }); }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true, powerPreference: "high-performance" }); }
 catch (e) { fail(e.message); }
 
 if (renderer) {
@@ -27,6 +27,7 @@ if (renderer) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.localClippingEnabled = true;
+  renderer.autoClear = false;
   scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.06).texture;
   scene.environmentIntensity = 0.5;
@@ -47,7 +48,7 @@ if (renderer) {
   const gr = g2.createRadialGradient(128, 128, 6, 128, 128, 128); gr.addColorStop(0, "rgba(35,40,55,0.30)"); gr.addColorStop(0.4, "rgba(35,40,55,0.12)"); gr.addColorStop(1, "rgba(35,40,55,0)");
   g2.fillStyle = gr; g2.fillRect(0, 0, 256, 256);
   const mkContact = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cc), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.002; scene.add(m); return m; };
-  const c1 = mkContact(), c2 = mkContact();
+  const c1 = mkContact();
   const floor = new THREE.Mesh(new THREE.CircleGeometry(3, 64), new THREE.ShadowMaterial({ opacity: 0.07 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   rig = new THREE.Group(); scene.add(rig);
@@ -99,6 +100,18 @@ if (renderer) {
   new GLTFLoader().load("assets/models/adult_male.glb?v=6", g => {
     main = g.scene; prep(main); rig.add(main);
     ghost = main.clone(true); prep(ghost); ghost.visible = false; rig.add(ghost);
+    // baseline outline: depth-only pass, then an inflated back-face hull in a flat colour, so only the baseline's silhouette line is drawn
+    const clip = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.74), new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.972)];
+    ghost.traverse(o => {
+      if (!o.isMesh) return; const nm = o.material.name;
+      if (nm !== "Skin" && nm !== "Shorts") { o.userData.noOutline = true; return; }
+      // the depth-only pass also marks the baseline silhouette in the stencil buffer; the hull is then drawn only outside it, so no lines appear inside the body
+      const dm = new THREE.MeshBasicMaterial({ colorWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
+      const hm = new THREE.MeshBasicMaterial({ color: 0x0b6ef5, side: THREE.BackSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc });
+      hm.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "vec3 transformed = vec3( position ) + normal * 0.0045;"); };
+      if (nm === "Shorts") { dm.clippingPlanes = clip; hm.clippingPlanes = clip; dm.side = THREE.DoubleSide; }
+      o.userData.real = o.material; o.userData.depthMat = dm; o.userData.hullMat = hm;
+    });
     ready = true; const v = $("#vload"); if (v) v.remove();
     resize(); goView("front", true); if (typeof paint === "function") paint();
   }, undefined, e => fail(e.message || e));
@@ -123,11 +136,9 @@ if (renderer) {
     arm: { d: [0.45, 0.05, 0.9], t: [0.3, 1.14, 0], h: 0.85, w: 0.5 }, belly: { d: [0.25, 0, 1], t: [0, 1.08, 0.04], h: 0.55, w: 0.55 }, legs: { d: [0, 0.05, 1], t: [0, 0.44, 0], h: 0.98, w: 0.62 }
   };
   function camFor(name) {
-    const v = VIEWS[name] || VIEWS.front, side = st.mode === "side";
-    const w = v.w + (side ? 2 * SEP : 0), tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    const dist = Math.max(v.h / (2 * tan), w / (2 * tan * camera.aspect));
+    const v = VIEWS[name] || VIEWS.front, tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    const dist = Math.max(v.h / (2 * tan), v.w / (2 * tan * camera.aspect));
     const dir = new THREE.Vector3(...v.d).normalize(), tgt = new THREE.Vector3(...v.t);
-    if (side && !v.full) tgt.x = 0;
     return { cam: tgt.clone().addScaledVector(dir, dist), tgt };
   }
   function goView(name, instant) {
@@ -136,7 +147,7 @@ if (renderer) {
   }
   function resize() {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false); camera.aspect = (st.mode === "side" ? w / 2 : w) / h; camera.updateProjectionMatrix();
     if (ready) goView(st.view, true);
   }
   new ResizeObserver(resize).observe(host);
@@ -149,7 +160,8 @@ if (renderer) {
       Object.assign(st.now, Z0, now); Object.assign(st.base, Z0, base);
       st.female = !!opt.female; const pend = $("#pend"); if (pend) pend.hidden = !st.female;
       st.hlTo = opt.highlight ? 1 : 0; if (opt.highlight) st.hlName = opt.highlight;
-      if (opt.mode !== st.mode) { st.mode = opt.mode; if (ready) goView(st.view); }
+      st.outline = !!opt.outline;
+      if (opt.mode !== st.mode) { const was = st.mode === "side", is = opt.mode === "side"; st.mode = opt.mode; if (was !== is) resize(); }
       const l = $("#vlbl"); if (l) l.innerHTML = st.female ? "" : st.mode === "side" ? "<span>Before</span><span>After</span>" : "<span>" + (st.mode === "before" ? "Before" : "After") + "</span>";
     },
     jump() { st.snap = true; },
@@ -167,11 +179,8 @@ if (renderer) {
       const tgt = st.mode === "before" ? st.base : st.now;
       for (const n of KEYS) st.cur[n] += (tgt[n] - st.cur[n]) * k;
       st.hl += (st.hlTo - st.hl) * k;
-      const side = st.mode === "side"; st.x += ((side ? SEP : 0) - st.x) * (st.snap ? 1 : 1 - Math.exp(-dt * 5));
-      main.visible = !st.female; ghost.visible = !st.female && st.x > 0.01;
-      applyTo(main, st.cur, st.hl); if (ghost.visible) applyTo(ghost, st.base, 0);
-      main.position.x = st.x; ghost.position.x = -st.x;
-      c1.visible = main.visible; c2.visible = ghost.visible; c1.position.x = st.x; c2.position.x = -st.x;
+      applyTo(main, st.cur, st.hl); applyTo(ghost, st.base, 0);
+      c1.visible = !st.female;
       if (st.snap && st.tw) { camera.position.copy(st.tw.cam); controls.target.copy(st.tw.tgt); st.tw = null; }
       st.snap = false;
     }
@@ -181,7 +190,25 @@ if (renderer) {
       if (camera.position.distanceTo(st.tw.cam) < 0.005) st.tw = null;
     }
     controls.update();
-    renderer.render(scene, camera);
+    const W = canvas.width, H = canvas.height, side = st.mode === "side" && ready && !st.female;
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, W / renderer.getPixelRatio(), H / renderer.getPixelRatio()); renderer.clear();
+    if (!ready || st.female) { if (ready) { main.visible = false; ghost.visible = false; } renderer.render(scene, camera); return; }
+    if (side) {
+      // split view: baseline left, changed body right. One camera and one set of lights, so rotation, zoom, scale and lighting are identical.
+      const w = W / renderer.getPixelRatio() / 2, h = H / renderer.getPixelRatio();
+      renderer.setScissorTest(true);
+      renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); main.visible = false; ghost.visible = true; renderer.render(scene, camera);
+      renderer.setViewport(w, 0, w, h); renderer.setScissor(w, 0, w, h); main.visible = true; ghost.visible = false; renderer.render(scene, camera);
+      renderer.setScissorTest(false);
+    } else {
+      main.visible = true; ghost.visible = false; renderer.render(scene, camera);
+      if (st.outline && st.mode === "after") {
+        main.visible = false; floor.visible = false; c1.visible = false; ghost.visible = true;
+        const sw = k => ghost.traverse(o => { if (!o.isMesh) return; if (o.userData.noOutline) o.visible = k === "real"; else o.material = k === "real" ? o.userData.real : o.userData[k]; });
+        renderer.clearDepth(); renderer.clearStencil(); sw("depthMat"); renderer.render(scene, camera); sw("hullMat"); renderer.render(scene, camera); sw("real");
+        ghost.visible = false; main.visible = true; floor.visible = true; c1.visible = true;
+      }
+    }
   });
   canvas.addEventListener("pointerdown", () => { st.tw = null; if (st.spin) { st.spin = false; const b = document.getElementById("turn"); if (b) { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); } } });
 }

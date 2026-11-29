@@ -20,7 +20,7 @@ button{font:inherit;cursor:pointer}
 .grid{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:16px;align-items:start}
 @media (max-width:760px){.grid{grid-template-columns:1fr}}
 .card{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:12px}
-.bodycard{position:sticky;top:8px}.col{display:flex;flex-direction:column;gap:12px;min-width:0}.h2{font:800 1.05rem var(--f-display);margin:0 0 6px}.status{font-size:.82rem;background:var(--paper);border:1px dashed var(--rule);border-radius:10px;padding:7px 10px;margin:8px 0 0;color:var(--muted)}.sw{display:flex;gap:8px;align-items:center;font-weight:800;font-size:.9rem}#inputs.dim .tabs,#inputs.dim #pane{opacity:.3;pointer-events:none;filter:grayscale(1)}#paused{background:var(--sun,#FFD23F);color:#1B2333;border-radius:10px;padding:8px 12px;font-size:.86rem;margin-bottom:8px}#paused[hidden],#badge[hidden]{display:none}#badge{position:absolute;top:8px;left:8px;right:8px;text-align:center;background:#FFD23F;color:#1B2333;font:800 .78rem var(--f-body);border-radius:8px;padding:4px 8px}.guide{border:2px solid var(--accent)}.guide ol{margin:6px 0;padding-left:20px;font-size:.88rem}.guide li.cur{font-weight:800}.guide li.done{color:var(--muted)}.srcs{font-size:.84rem;padding-left:18px;margin:8px 0 0}.srcs li{margin:4px 0}.srcs a{color:var(--accent)}#sources{margin-top:16px}
+.bodycard{position:sticky;top:8px}.col{display:flex;flex-direction:column;gap:12px;min-width:0}.h2{font:800 1.05rem var(--f-display);margin:0 0 6px}.status{font-size:.82rem;background:var(--paper);border:1px dashed var(--rule);border-radius:10px;padding:7px 10px;margin:8px 0 0;color:var(--muted)}.sw{display:flex;gap:8px;align-items:center;font-weight:800;font-size:.9rem}#inputs.dim .tabs,#inputs.dim #pane{opacity:.3;pointer-events:none;filter:grayscale(1)}#paused{background:var(--sun,#FFD23F);color:#1B2333;border-radius:10px;padding:8px 12px;font-size:.86rem;margin-bottom:8px}#paused[hidden],#badge[hidden],#locknote[hidden],#vdiv[hidden],#legend[hidden],#free[hidden]{display:none}#locknote{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:.86rem;margin-bottom:8px}#inputs.locked #pane input[type=range]{pointer-events:none;opacity:.45}#vdiv{position:absolute;top:0;bottom:0;left:50%;width:2px;background:rgba(94,106,128,.35);pointer-events:none}#legend{position:absolute;left:8px;bottom:30px;max-width:62%;background:rgba(255,255,255,.9);color:#1B2333;border-radius:8px;padding:5px 8px;font:600 .7rem var(--f-body);line-height:1.35;pointer-events:none}#legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}#legend i.ln{height:0;border-top:3px solid #0b6ef5;border-radius:0;vertical-align:3px}#free{background:#FFD23F;color:#1B2333;border-radius:10px;padding:8px 12px;font-size:.86rem;margin-bottom:8px}.chips b{display:inline-block;background:var(--soft);border-radius:999px;padding:1px 8px;margin:2px 4px 0 0;font-weight:700;color:var(--ink)}#badge{position:absolute;top:8px;left:8px;right:8px;text-align:center;background:#FFD23F;color:#1B2333;font:800 .78rem var(--f-body);border-radius:8px;padding:4px 8px}.guide{border:2px solid var(--accent)}.guide ol{margin:6px 0;padding-left:20px;font-size:.88rem}.guide li.cur{font-weight:800}.guide li.done{color:var(--muted)}.srcs{font-size:.84rem;padding-left:18px;margin:8px 0 0}.srcs li{margin:4px 0}.srcs a{color:var(--accent)}#sources{margin-top:16px}
 @media (min-width:761px){#view3d{height:min(540px,calc(100vh - 318px))!important;min-height:280px}#views .btn{padding:4px 9px;font-size:.78rem}.grid{grid-template-columns:minmax(300px,420px) 1fr}}
 @media (max-width:760px){.bodycard{position:static}}
 svg#fig{width:100%;max-height:520px;display:block}
@@ -92,20 +92,22 @@ th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 </div>
 <div class="grid">
  <div class="card bodycard">
-  <div id="view3d" aria-label="3D human body. Drag to rotate, scroll or pinch to zoom."><canvas></canvas><div id="pend" hidden><b>Adult female model: pending</b><span>This first version has one professional adult male model. The female model will be added next. The sliders, lab report and analysis already work for a woman.</span></div><div id="vlbl"></div><div id="vload">Loading 3D model…</div><div id="badge" hidden>Manually customized body. Not a hormone result.</div></div>
+  <div id="view3d" aria-label="3D human body. Drag to rotate, scroll or pinch to zoom."><canvas></canvas><div id="pend" hidden><b>Adult female model: pending</b><span>This first version has one professional adult male model. The female model will be added next. The sliders, lab report and analysis already work for a woman.</span></div><div id="vlbl"></div><div id="vload">Loading 3D model…</div><div id="badge" hidden>Manually customized body. Not a hormone result.</div><div id="vdiv" hidden></div><div id="legend" hidden></div></div>
   <div class="row2" id="views"><button class="btn" data-v="front">Front</button><button class="btn" data-v="side">Side</button><button class="btn" data-v="back">Back</button><button class="btn" data-v="face">Face</button><button class="btn" data-v="chest">Chest</button><button class="btn" data-v="arm">Arm</button><button class="btn" data-v="belly">Waist</button><button class="btn" data-v="legs">Legs</button><button class="btn" id="turn" aria-pressed="false">⟳ Turn</button></div>
   <div id="figs" style="display:none;gap:4px"><div id="f0w" style="flex:1;display:none"><div class="src" style="text-align:center">Typical (before)</div><svg id="fig0" viewBox="0 0 240 440" style="width:100%;display:block" role="img"></svg></div><div style="flex:1"><div class="src" id="f1c" style="text-align:center;display:none">Now</div><svg id="fig" viewBox="0 0 240 440" role="img" aria-label="Fallback 2D body"></svg></div></div>
-  <div class="row2" style="align-items:center"><div class="seg" id="modeseg" role="group" aria-label="Before or after"><button data-m="before" aria-pressed="false">Before</button><button data-m="after" aria-pressed="true">After</button><button data-m="side" aria-pressed="false">Side by side</button></div><button class="btn" id="hl" aria-pressed="false">💡 Show where</button><button class="btn" id="play" title="Replays the on-screen transition. This is animation speed, not biological time.">▶ Replay transition</button><button class="btn" id="speak">🔊 Voice</button><button class="btn" id="inside" aria-pressed="false" hidden>🔍 See inside</button></div>
+  <div class="row2" style="align-items:center"><div class="seg" id="modeseg" role="group" aria-label="Before or after"><button data-m="before" aria-pressed="false">Before</button><button data-m="after" aria-pressed="true">After</button><button data-m="side" aria-pressed="false">Side by side</button></div><button class="btn" id="hl" aria-pressed="false">💡 Show where</button><button class="btn" id="outl" aria-pressed="false" title="Draws the outline of the baseline body over the changed body">◌ Baseline outline</button><button class="btn" id="play" title="Replays the on-screen transition. This is animation speed, not biological time.">▶ Replay transition</button><button class="btn" id="speak">🔊 Voice</button><button class="btn" id="inside" aria-pressed="false" hidden>🔍 See inside</button></div>
   <div id="timebox">
-   <div class="row2" style="align-items:center"><label for="tm" style="font-weight:800;font-size:.85rem">⏳ Time living with these levels: <span id="tml">1 year</span></label></div>
-   <input id="tm" type="range" min="0" max="6" step="1" value="4" style="width:100%" aria-label="Time living with these levels">
+   <div class="row2" style="align-items:center"><label for="tm" style="font-weight:800;font-size:.85rem">⏳ Elapsed time (illustrative): <span id="tml">1 year</span></label></div>
+   <input id="tm" type="range" min="0" max="5" step="1" value="4" style="width:100%" aria-label="Elapsed time, illustrative">
   </div>
   <p class="src" id="sum" style="margin:6px 0 0"></p>
+  <p class="src" id="basecap" style="margin:2px 0 0"></p>
   
  </div>
  <div class="col">
   <div class="card guide" id="guide"></div>
   <div class="card" id="inputs">
+   <div id="locknote" hidden>🔒 <b>These values are set by the guided lesson.</b> Exit the lesson to change them yourself.</div>
    <div id="paused" hidden><b>Hormone inputs are paused.</b> Model customization is on, so the body is not following these numbers. Turn it off below to return to the hormone scenario.</div>
    <div class="tabs" role="tablist"><button role="tab" data-t="sl" aria-selected="true">🎚️ Sliders</button><button role="tab" data-t="lab" aria-selected="false">🧪 Lab report</button><button role="tab" data-t="an" aria-selected="false">🩺 Analysis</button><button role="tab" data-t="cs" aria-selected="false">🕵️ Cases</button></div>
    <div id="pane"></div>
@@ -143,8 +145,7 @@ th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 <li><b>TSH</b> 0.5–5.0 mIU/L and <b>free T4</b> 0.7–1.9 ng/dL: <a href="https://www.uclahealth.org/medical-services/surgery/endocrine-surgery/conditions-treated/thyroid/normal-thyroid-hormone-levels" target="_blank" rel="noopener">UCLA Health, Normal thyroid hormone levels</a>.</li>
 <li><b>LH and FSH</b> by sex and cycle phase (Roche Cobas kit values): University Hospitals Sussex NHS pathology, <a href="https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/393-lh" target="_blank" rel="noopener">LH</a> and <a href="https://pathology.uhsussex.nhs.uk/pug/biochemistry-immunology/biochemistry-tests/346-fsh" target="_blank" rel="noopener">FSH</a>.</li>
 <li><b>Estradiol and progesterone</b>: typical textbook ranges. <b>Source not yet verified</b>; compare with the range printed on a real lab report.</li>
-<li><b>How fast testosterone changes muscle and fat</b> (changes appear within about 12–16 weeks and level off at 6–12 months): <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3188848/" target="_blank" rel="noopener">Saad et al., European Journal of Endocrinology 2011</a>. The study is about men starting testosterone treatment; the model assumes the reverse direction runs on a similar schedule, which is an assumption.</li>
-<li><b>How fast testosterone changes facial and body hair</b> (starts at 6–12 months, takes years to reach full effect): <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9553112/table/t0001" target="_blank" rel="noopener">WPATH Standards of Care 8, Table 1</a>, from data on people starting testosterone therapy.</li>
+<li><b>Timing is illustrative, not validated.</b> Published time-courses describe people <i>starting</i> testosterone treatment: body-composition changes appearing within about 12–16 weeks and levelling off at 6–12 months (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3188848/" target="_blank" rel="noopener">Saad et al., European Journal of Endocrinology 2011</a>), and facial and body hair starting at 6–12 months and taking years (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9553112/table/t0001" target="_blank" rel="noopener">WPATH Standards of Care 8, Table 1</a>). These sources do not show that the reverse happens on the same schedule when testosterone falls, and they do not support any particular curve. The time slider therefore only orders changes as faster or slower and stops at 2 years. It is not a prediction for any person.</li>
 <li><b>Liver enzymes and yellow skin</b>: yellowing (jaundice) comes from bilirubin building up, and raised enzymes are often found in people with no symptoms: <a href="https://www.msdmanuals.com/en-au/home/liver-and-gallbladder-disorders/manifestations-of-liver-disease/jaundice-in-adults" target="_blank" rel="noopener">MSD Manual, Jaundice in adults</a>; <a href="https://www.merckmanuals.com/professional/hepatic-and-biliary-disorders/approach-to-the-patient-with-liver-disease/the-asymptomatic-patient-with-abnormal-liver-test-results" target="_blank" rel="noopener">Merck Manual, abnormal liver test results without symptoms</a>. This panel has no bilirubin value, so the model never turns the skin yellow.</li>
 </ul></div>
 </div>
@@ -174,7 +175,7 @@ const H=[
  {id:"AST",name:"AST",short:"liver enzyme",unit:"U/L",what:"Another enzyme from the liver (also from muscles and the heart). Doctors compare ALT and AST to guess what is stressing the liver.",
   M:[8,33],F:[8,33],maxM:500,maxF:500,pow:2}
 ];
-const S={sex:"M",ph:"fol",v:{},inside:false,tab:"sl",case:null,ti:4,cmp:false,mode:"after",src:"sim",hl:false,g:-1,app:{muscle:.8,fat:0,beard:.5,bhair:.5}};
+const S={sex:"M",ph:"fol",v:{},inside:false,tab:"sl",case:null,ti:4,cmp:false,mode:"after",src:"sim",hl:false,g:-1,outline:false,free:false,base:null,app:{muscle:.8,fat:0,beard:.5,bhair:.5}};
 const rng=(h,sex=S.sex,ph=S.ph)=>{const r=sex==="M"?h.M:h.F;return Array.isArray(r)?r:r[ph]};
 const smax=h=>S.sex==="M"?h.maxM:h.maxF;
 const mid=h=>{const [a,b]=rng(h);return +((a+b)/2).toPrecision(3)};
@@ -206,7 +207,7 @@ function raw(v){
  const acne=clamp(0.9*clamp((T-(F?70:900))/(F?100:600)));
  return {andro,estro,breast,muscle,hair,face,pitch,fat,hips,hr,temp,jaundice,liverTint,liverX,acne,thy,F,goit:clamp((v.TSH-4)/8)};
 }
-const MON=[[0.1,"a few days"],[1,"1 month"],[3,"3 months"],[6,"6 months"],[12,"1 year"],[24,"2 years"],[60,"5 years"]];
+const MON=[[0.1,"a few days"],[1,"1 month"],[3,"3 months"],[6,"6 months"],[12,"1 year"],[24,"2 years"]];
 function typicalVals(){const o={};H.forEach(h=>o[h.id]=mid(h));return o}
 function model(){ // the body after S.months of living with the slider levels
  const t=MON[S.ti][0],b=raw(typicalVals()),c=raw(S.v),k=tau=>1-Math.exp(-t/tau),L=(x,y,tau)=>x+(y-x)*k(tau);
@@ -381,7 +382,7 @@ function updateStats(m){
  $("#stats").innerHTML=[["🗣️ Voice",vc],["💪 Muscle",(d=>d<-0.2?"much less than typical":d<-0.07?"less than typical":d>0.2?"much more than typical":d>0.07?"more than typical":"typical")(m.muscle-bse.muscle)],["🧈 Body fat",Math.abs(fd)<0.03?"typical":fd>0?"higher than typical":"lower than typical"],["💓 Heart",hrw],["🌡️ Warmth",tp],["👁️ Skin & eyes",m.jaundice>0.25?"yellowish":"normal colour"]].map(a=>`<div class="stat">${a[0]}<b>${a[1]}</b></div>`).join("");
  $("#vis").innerHTML=diff<0.06?"<b>Little or no visible change.</b> Many lab changes cause nothing you can see. That is why doctors use blood tests."+(MON[S.ti][0]<3?" Try a longer time too.":""):"After <b>"+MON[S.ti][1]+"</b> the body shows these changes. Pictures are illustrations, not exact predictions."
 }
-function capList(){$("#cap").innerHTML="<ul><li><b>Model:</b> MakeHuman base mesh, adult male, licence CC0 (public domain). Converted to <code>assets/models/adult_male.glb</code> for this page.</li><li><b>Shape targets in the file:</b> <code>muscle_max</code>, <code>muscle_min</code>, <code>weight_max</code>, <code>weight_min</code>, and four correction shapes for combined changes (<code>fix_mmax_wmax</code>, <code>fix_mmax_wmin</code>, <code>fix_mmin_wmax</code>, <code>fix_mmin_wmin</code>).</li><li><b>Painted here, no outside artwork:</b> skin, lips, eyebrows, scalp hair, beard and body-hair layers, shorts fabric.</li><li><b>Viewer:</b> three.js r170, MIT licence.</li><li><b>Not in this model:</b> breast shapes, female body, modelled hair strands, skin conditions, internal organs.</li><li><b>Time assumptions in the hormone scenario:</b> each change approaches its end point exponentially; time constants 4 months (muscle, fat) and 24 months (hair). See the sources below the page.</li></ul>"}
+function capList(){$("#cap").innerHTML="<ul><li><b>Model:</b> MakeHuman base mesh, adult male, licence CC0 (public domain). Converted to <code>assets/models/adult_male.glb</code> for this page.</li><li><b>Shape targets in the file:</b> <code>muscle_max</code>, <code>muscle_min</code>, <code>weight_max</code>, <code>weight_min</code>, and four correction shapes for combined changes (<code>fix_mmax_wmax</code>, <code>fix_mmax_wmin</code>, <code>fix_mmin_wmax</code>, <code>fix_mmin_wmin</code>).</li><li><b>Painted here, no outside artwork:</b> skin, lips, eyebrows, scalp hair, beard and body-hair layers, shorts fabric.</li><li><b>Viewer:</b> three.js r170, MIT licence.</li><li><b>Not in this model:</b> breast shapes, female body, modelled hair strands, skin conditions, internal organs.</li><li><b>Timing is illustrative.</b> The time slider uses a smooth curve chosen for teaching (half of a muscle or fat change after about 3 months, half of a hair change after about 17 months). No source validates this curve or these numbers; see the note under Sources.</li></ul>"}
 /* ---------- appearance: what the 3D model is asked to show ----------
    Hormone scenario: the body follows TESTOSTERONE only (muscle, fat direction, facial and body hair). No other value moves the body.
    Time constants (months) are assumptions fitted to the sources listed on the page: muscle and fat 4 (visible by ~3-4 months, level by ~1 year), hair 24. */
@@ -408,28 +409,48 @@ function unsupText(){const L=[],lv=id=>level(H.find(x=>x.id===id)),ab=id=>lv(id)
  if(ab("ALT")||ab("AST"))L.push("Liver enzymes out of range: often there is no visible sign at all. Yellow skin depends on bilirubin, which is not in this panel, so the skin colour is not changed.");
  if(ab("LH")||ab("FSH")||ab("P"))L.push("LH, FSH and progesterone are signals between organs. They have no direct visible effect.");
  return "<b>⏳ Not shown</b>"+(L.length?"<ul>"+L.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"<br>Nothing else is out of range.")}
-/* ---------- guided example ---------- */
-const GUIDE=[
- ["Baseline","All values are in the typical range for an adult man. Before and after are the same body.",()=>{S.sex="M";S.case=null;typical();S.ti=0;S.mode="after";S.hl=false}],
- ["Change one input","Testosterone drops to 130 ng/dL (typical 240–950). Only a few days have passed: the number is LOW, but nothing is visible yet.",()=>{S.v.T=130;S.ti=0;S.mode="after";S.hl=false}],
- ["Let time pass","One year at this level. Muscle has gradually decreased and body fat has risen a little. Hair changes much more slowly.",()=>{S.ti=4;S.mode="after"}],
- ["Before and after","The same person, same camera and light: before the change and one year after.",()=>{S.mode="side";S.hl=false}],
- ["Where it changed","The coloured tint marks the regions that lost muscle. Use the view buttons or drag to look from the side and back.",()=>{S.mode="after";S.hl=true}]];
+/* ---------- guided lesson ----------
+   Each step is a complete description of the scenario. paint() checks the live state against the current step and leaves the lesson
+   the moment they differ, so the lesson text can never describe a different scenario from the one on screen. */
+const LESSON_T=130,GUIDE=[
+ {t:"Baseline",x:"All values are in the typical range for an adult man. This body is saved as the baseline for every comparison in the lesson.",T:null,ti:0,mode:"after",hl:false},
+ {t:"Change one input",x:"Testosterone drops to "+LESSON_T+" ng/dL (typical 240–950). Only a few days have passed: the number is LOW, but nothing is visible yet.",T:LESSON_T,ti:0,mode:"after",hl:false},
+ {t:"Let time pass",x:"About one year at this level (illustrative timing). Muscle has gradually decreased and body fat has risen a little. Hair changes more slowly.",T:LESSON_T,ti:4,mode:"after",hl:false},
+ {t:"Before and after",x:"Side by side shows the saved baseline on the left and about one year later on the right. One camera and one light for both, so they rotate and zoom together.",T:LESSON_T,ti:4,mode:"side",hl:false},
+ {t:"Where it changed",x:"The coloured overlay marks the regions that lost muscle in this scenario. Try the close-up views and the baseline outline.",T:LESSON_T,ti:4,mode:"after",hl:true}];
+function applyStep(n){const s=GUIDE[n];S.g=n;S.free=false;S.src="sim";S.sex="M";S.case=null;S.touched=false;typical();if(s.T!=null)S.v.T=s.T;S.ti=s.ti;S.mode=s.mode;S.hl=s.hl;S.outline=false;if(n===0)S.base=null;S.tab="sl";
+ $("#sM").setAttribute("aria-pressed",true);$("#sF").setAttribute("aria-pressed",false);$("#phases").hidden=true;tabs();render()}
+function lessonOK(){if(S.g<0)return true;const s=GUIDE[S.g],typ=typicalVals();if(S.sex!=="M"||S.src!=="sim"||S.ti!==s.ti||S.hl!==s.hl)return false;
+ return H.every(x=>S.v[x.id]===(x.id==="T"&&s.T!=null?s.T:typ[x.id]))}
+function endLesson(){if(S.g>=0){S.g=-1;S.free=true;S.hl=false}}
+/* every manual change of the scenario goes through here */
+function changed(kind){endLesson();S.hl=false;if(kind!=="value"&&kind!=="time"){S.base=null;S.outline=false}}
 function guideUI(){const g=S.g,el=$("#guide");
- el.innerHTML=g<0?'<div class="row2" style="margin:0;align-items:center"><b>Guided example: low testosterone in an adult man</b><button class="btn" id="gstart">▶ Start</button></div><p class="src" style="margin:4px 0 0">Five steps: baseline, one changed input, elapsed time, before and after, affected regions.</p>'
-  :'<b>Guided example: low testosterone</b> <span class="src">step '+(g+1)+' of '+GUIDE.length+'</span><ol>'+GUIDE.map((s,i)=>'<li class="'+(i===g?"cur":i<g?"done":"")+'">'+s[0]+(i===g?": <span style='font-weight:500'>"+s[1]+"</span>":"")+'</li>').join("")+'</ol><div class="row2" style="margin:0"><button class="btn" id="gprev"'+(g===0?" disabled":"")+'>← Back</button><button class="btn on" id="gnext">'+(g===GUIDE.length-1?"Finish":"Next →")+'</button><button class="btn" id="gend">Exit</button></div>';
- const go=n=>{S.g=n;if(n>=0){S.src="sim";S.tab="sl";for(let i=0;i<=n;i++)GUIDE[i][2]();$("#sM").setAttribute("aria-pressed",true);$("#sF").setAttribute("aria-pressed",false);$("#phases").hidden=true;$("#tm").value=S.ti}tabs();render()};
- if(g<0)$("#gstart").onclick=()=>go(0);else{$("#gprev").onclick=()=>go(g-1);$("#gnext").onclick=()=>go(g===GUIDE.length-1?-1:g+1);$("#gend").onclick=()=>go(-1)}}
-function paint(){const m=model(),sim=S.src==="sim";
- if(window.NO3D){$("#view3d").style.display="none";$("#views").style.display="none";$("#figs").style.display="flex";$("#inside").hidden=false;["#play","#hl","#custom","#explain","#guide"].forEach(s=>$(s).style.display="none");draw(m);
+ el.innerHTML=(S.free?'<div id="free"><b>You are now exploring freely.</b> The guided lesson has ended and its explanation no longer applies. The panels describe the values on screen.</div>':'')+(g<0?'<div class="row2" style="margin:0;align-items:center"><b>Guided lesson: low testosterone in an adult man</b><button class="btn" id="gstart">▶ '+(S.free?"Restart":"Start")+'</button></div><p class="src" style="margin:4px 0 0">Five steps: baseline, one changed input, elapsed time, before and after, affected regions.</p>'
+  :'<b>Guided lesson: low testosterone</b> <span class="src">step '+(g+1)+' of '+GUIDE.length+'</span><ol>'+GUIDE.map((s,i)=>'<li class="'+(i===g?"cur":i<g?"done":"")+'">'+s.t+(i===g?": <span style='font-weight:500'>"+s.x+"</span>":"")+'</li>').join("")+'</ol><div class="row2" style="margin:0"><button class="btn" id="gprev"'+(g===0?" disabled":"")+'>← Back</button><button class="btn on" id="gnext">'+(g===GUIDE.length-1?"Finish":"Next →")+'</button><button class="btn" id="gend">Exit</button></div>');
+ const leave=()=>{endLesson();render()};
+ if(g<0)$("#gstart").onclick=()=>applyStep(0);else{$("#gprev").onclick=()=>applyStep(g-1);$("#gnext").onclick=()=>g===GUIDE.length-1?leave():applyStep(g+1);$("#gend").onclick=leave}}
+function paint(){const m=model();if(!lessonOK())endLesson();const sim=S.src==="sim",fem=S.sex==="F",les=S.g>=0;
+ if(window.NO3D){$("#view3d").style.display="none";$("#views").style.display="none";$("#figs").style.display="flex";$("#inside").hidden=false;["#play","#hl","#outl","#custom","#explain","#guide","#basecap"].forEach(s=>$(s).style.display="none");draw(m);
   const on=S.cmp=S.mode==="side";$("#f0w").style.display=on?"block":"none";$("#f1c").style.display=on?"block":"none";if(on)draw(Object.assign({},raw(typicalVals()),{base:raw(typicalVals()),goit:0}),"#fig0")}
- else{const a=appearance(),d=k=>Math.abs(a.now[k]-a.base[k]);
-  const hk=d("muscle")>=d("fat")?(d("muscle")>0.05?"muscle":null):(d("fat")>0.05?"fat":null);
-  $("#hl").disabled=!hk;if(window.Body3D)window.Body3D.show(a.now,a.base,{mode:S.mode,female:S.sex==="F",highlight:S.hl&&hk?hk:null});
-  $("#regions").innerHTML=regionsText(a);$("#varies").innerHTML=variesText();$("#varies").hidden=!sim;$("#unsup").innerHTML=sim?unsupText():"";$("#unsup").hidden=!sim;
-  $("#demo").hidden=sim;$("#customOn").checked=!sim;$("#badge").hidden=sim||S.sex==="F";$("#paused").hidden=sim;$("#inputs").classList.toggle("dim",!sim);$("#timebox").hidden=!sim;$("#guide").style.display=sim?"":"none";
-  $("#simnote").innerHTML=sim?"In the hormone scenario the body follows <b>testosterone only</b>, because that is the one input whose visible effects this model can draw. It shows the direction of change, limited in size on purpose."+(a.high?" <b>Testosterone is far above the range:</b> effects beyond this point vary a lot and are not modelled.":""):"<b>Manual customization is on.</b> The body shows the appearance sliders, not a hormone result.";
-  $("#sum").innerHTML=sim?(S.sex==="F"?"":"Testosterone <b>"+fmt(S.v.T)+" ng/dL</b> ("+LBL[level(H[0])]+") for <b>"+MON[S.ti][1]+"</b>."):"Manually customized. No hormone or time is involved.";
+ else{const a=appearance();
+  if(!S.base)S.base={app:Object.assign({},a.base),label:sim?"typical values (testosterone "+fmt(mid(H[0]))+" ng/dL)":"the default model"};   // frozen until the scenario is reset
+  a.base=S.base.app;const dd=k=>a.now[k]-a.base[k],d=k=>Math.abs(dd(k));
+  const hk=fem?null:d("muscle")>=d("fat")?(d("muscle")>0.05?"muscle":null):(d("fat")>0.05?"fat":null);
+  if(!hk)S.hl=false;const ol=S.outline&&S.mode==="after"&&!fem;
+  if(window.Body3D)window.Body3D.show(a.now,a.base,{mode:S.mode,female:fem,highlight:S.hl&&hk?hk:null,outline:ol});
+  $("#hl").disabled=!hk||les;$("#outl").disabled=fem||S.mode!=="after";$("#outl").classList.toggle("on",ol);$("#outl").setAttribute("aria-pressed",ol);
+  ["#play","#turn"].forEach(s=>$(s).disabled=fem);document.querySelectorAll("#modeseg button,#views button").forEach(x=>x.disabled=fem);$("#tm").disabled=fem||les;$("#customOn").disabled=fem;
+  $("#vdiv").hidden=fem||S.mode!=="side";
+  const lg=[];if(S.hl&&hk)lg.push('<i style="background:#35b6d4"></i>Educational overlay: regions where '+(hk==="muscle"?"muscle":"body fat")+' changes in this scenario. Not a scan or a measurement.');if(ol)lg.push('<i class="ln"></i>Outline of the saved baseline body.');
+  $("#legend").hidden=!lg.length;$("#legend").innerHTML=lg.join("<br>");
+  if(fem){$("#regions").innerHTML="<b>The female 3D body is not implemented.</b> Nothing is drawn and no body changes are claimed for a woman. The sliders, lab report and analysis work.";$("#varies").hidden=true;$("#unsup").hidden=true;$("#sum").innerHTML="";$("#basecap").innerHTML=""}
+  else{$("#regions").innerHTML=regionsText(a);$("#varies").innerHTML=variesText();$("#varies").hidden=!sim;$("#unsup").innerHTML=sim?unsupText():"";$("#unsup").hidden=!sim;
+   const ch=[["muscle","Muscle",0.05],["fat","Body fat",0.05],["beard","Facial hair",0.04],["bhair","Body hair",0.04]].filter(x=>d(x[0])>x[2]).map(x=>"<b>"+x[1]+" "+(dd(x[0])>0?"↑":"↓")+"</b>").join("");
+   $("#sum").innerHTML=(sim?"Testosterone <b>"+fmt(S.v.T)+" ng/dL</b> ("+LBL[level(H[0])]+"), elapsed <b>"+MON[S.ti][1]+"</b>.":"Manually customized. No hormone or time is involved.")+'<br><span class="chips">Illustrated: '+(ch||"no visible change")+"</span>";
+   $("#basecap").innerHTML="Baseline: "+S.base.label+", saved when this comparison started."}
+  $("#demo").hidden=sim;$("#customOn").checked=!sim;$("#badge").hidden=sim||fem;$("#paused").hidden=sim;$("#inputs").classList.toggle("dim",!sim);$("#inputs").classList.toggle("locked",les);$("#locknote").hidden=!les;$("#timebox").hidden=!sim;$("#guide").style.display=sim?"":"none";
+  $("#simnote").innerHTML=fem?"":sim?"In the hormone scenario the body follows <b>testosterone only</b>, because that is the one input whose visible effects this model can draw. It shows the direction of change, limited in size on purpose."+(a.high?" <b>Testosterone is far above the range:</b> effects beyond this point vary a lot and are not modelled.":""):"<b>Manual customization is on.</b> The body shows the appearance sliders, not a hormone result.";
   [["muscle",v=>v>5?"more":v<-5?"less":"typical"],["fat",v=>v>5?"more":v<-5?"less":"typical"],["beard",v=>v+"%"],["bhair",v=>v+"%"]].forEach(([k,f])=>{const v=Math.round(S.app[k]*100);$("#a_"+k).value=v;$("#a_"+k+"_l").textContent=f(v)})}
  document.querySelectorAll("#modeseg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===S.mode));
  $("#hl").setAttribute("aria-pressed",S.hl);$("#hl").classList.toggle("on",S.hl);$("#tml").textContent=MON[S.ti][1];$("#tm").value=S.ti;capList();guideUI()}
@@ -443,7 +464,7 @@ function pane(){
    <div class="rng">Typical for ${S.sex==="M"?"men":"women"}${S.sex==="F"?" ("+PH.find(p=>p[0]===S.ph)[1].toLowerCase()+")":""}: <b>${a} – ${b} ${h.unit}</b></div>
    <div class="trk"><div class="base"></div><div class="band" style="left:${pa}%;width:${Math.max(pb-pa,1.2)}%"></div><input type="range" min="0" max="1000" value="${slidePos(h,S.v[h.id])}" aria-label="${h.name}"></div>
    <p class="what">${h.what}</p></div>`}).join("");
-  el.querySelectorAll(".sl").forEach(d=>{const h=H.find(x=>x.id===d.dataset.h);d.querySelector("input").oninput=e=>{let v=sliderVal(h,+e.target.value);v=v>=100?Math.round(v):v>=10?+v.toFixed(1):+v.toFixed(2);S.v[h.id]=v;S.touched=true;const l=level(h);d.querySelector("[data-v]").textContent=fmt(v)+" "+h.unit;const f=d.querySelector("[data-f]");f.className="flag "+l;f.textContent=LBL[l];S.case=S.case;paint()}});
+  el.querySelectorAll(".sl").forEach(d=>{const h=H.find(x=>x.id===d.dataset.h);d.querySelector("input").oninput=e=>{let v=sliderVal(h,+e.target.value);v=v>=100?Math.round(v):v>=10?+v.toFixed(1):+v.toFixed(2);S.v[h.id]=v;S.touched=true;changed("value");const l=level(h);d.querySelector("[data-v]").textContent=fmt(v)+" "+h.unit;const f=d.querySelector("[data-f]");f.className="flag "+l;f.textContent=LBL[l];S.case=S.case;paint()}});
  } else if(S.tab==="lab"){
   el.innerHTML=`<p class="src" style="margin-top:0">Lab report for the ${S.sex==="M"?"man":"woman"} on screen. The green zone is the typical range; the black mark is this result.</p><table><thead><tr><th>Test</th><th>Result</th><th></th><th>Typical</th><th>Flag</th></tr></thead><tbody>${H.map(h=>{const [a,b]=rng(h),m=smax(h),l=level(h),pa=slidePos(h,a)/10,pb=slidePos(h,b)/10,pv=slidePos(h,S.v[h.id])/10;
    return `<tr><td><b>${h.name}</b></td><td>${fmt(S.v[h.id])} <small>${h.unit}</small></td><td><div class="pos"><i style="left:${pa}%;width:${Math.max(pb-pa,1.5)}%"></i><u style="left:calc(${pv}% - 2px)"></u></div></td><td>${a}–${b}</td><td><span class="flag ${l}">${LBL[l]}</span></td></tr>`}).join("")}</tbody></table>
@@ -458,19 +479,21 @@ function pane(){
    ${c.tx.length?`<h4>Treatment idea</h4><ul>${c.tx.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>`).join("")||`<p>Move a slider outside the green zone to see which patterns fit.</p>`;
  } else {
   el.innerHTML=`<p class="src" style="margin-top:0">Pick a case. The sliders jump to that person's lab results. Read the story, look at the Lab report, guess, then open Analysis.</p><div class="cases">${CASES.map((c,i)=>`<button class="case" data-c="${i}"><b>${c.t}</b><span>${c.s}</span></button>`).join("")}</div>`;
-  el.querySelectorAll(".case").forEach(b=>b.onclick=()=>{const c=CASES[+b.dataset.c];S.case=+b.dataset.c;S.touched=false;S.sex=c.sex;S.ph=c.ph;typical();Object.assign(S.v,c.set);$("#sM").setAttribute("aria-pressed",c.sex==="M");$("#sF").setAttribute("aria-pressed",c.sex==="F");$("#phases").hidden=c.sex!=="F";S.tab="lab";tabs();render();window.scrollTo({top:0,behavior:"smooth"})});
+  el.querySelectorAll(".case").forEach(b=>b.onclick=()=>{const c=CASES[+b.dataset.c];changed("case");S.src="sim";S.case=+b.dataset.c;S.touched=false;S.sex=c.sex;S.ph=c.ph;typical();Object.assign(S.v,c.set);$("#sM").setAttribute("aria-pressed",c.sex==="M");$("#sF").setAttribute("aria-pressed",c.sex==="F");$("#phases").hidden=c.sex!=="F";S.tab="lab";tabs();render();window.scrollTo({top:0,behavior:"smooth"})});
  }
 }
 function tabs(){document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===S.tab))}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;tabs();pane()});
-$("#sM").onclick=()=>{S.case=null;setSex("M")};$("#sF").onclick=()=>{S.case=null;setSex("F")};
-$("#phases").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.ph=b.dataset.p;typical();render()};
-$("#reset").onclick=()=>{S.case=null;typical();render()};
+$("#sM").onclick=()=>{changed("sex");S.src="sim";S.case=null;setSex("M")};$("#sF").onclick=()=>{changed("sex");S.src="sim";S.mode="after";S.case=null;setSex("F")};
+$("#phases").onclick=e=>{const b=e.target.closest("button");if(!b)return;changed("phase");S.ph=b.dataset.p;typical();render()};
+$("#reset").onclick=()=>{changed("reset");S.case=null;S.ti=4;S.mode="after";typical();render()};
 $("#inside").onclick=e=>{S.inside=!S.inside;e.currentTarget.setAttribute("aria-pressed",S.inside);e.currentTarget.classList.toggle("on",S.inside);paint()};
 $("#speak").onclick=speak;
-$("#tm").oninput=e=>{S.ti=+e.target.value;paint()};
+$("#tm").oninput=e=>{changed("time");S.ti=+e.target.value;paint()};
 $("#modeseg").onclick=e=>{const x=e.target.closest("button");if(!x)return;S.mode=x.dataset.m;paint()};
-$("#customOn").onchange=e=>{S.src=e.target.checked?"demo":"sim";if(S.src==="demo")S.g=-1;paint()};
+$("#customOn").onchange=e=>{const les=S.g>=0;changed("src");if(!les)S.free=false;S.src=e.target.checked?"demo":"sim";render()};
+$("#outl").onclick=()=>{S.outline=!S.outline;paint()};
+["muscle","fat","beard","bhair"].forEach(k=>$("#a_"+k).addEventListener("input",()=>{S.hl=false}));
 $("#turn").onclick=e=>{const on=window.Body3D&&window.Body3D.turn();e.currentTarget.classList.toggle("on",!!on);e.currentTarget.setAttribute("aria-pressed",!!on)};
 $("#hl").onclick=()=>{S.hl=!S.hl;paint()};
 let playT;$("#play").onclick=()=>{clearTimeout(playT);S.mode="before";paint();playT=setTimeout(()=>{S.mode="after";paint()},1600)};
@@ -480,5 +503,5 @@ const q=new URLSearchParams(location.search);if(q.get("sex")==="F")S.sex="F";
 typical();$("#sM").setAttribute("aria-pressed",S.sex==="M");$("#sF").setAttribute("aria-pressed",S.sex==="F");$("#phases").hidden=S.sex!=="F";render();
 </script>
 <script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js","three/addons/":"./js/vendor/three/jsm/"}}</script>
-<script type="module" src="js/body3d.js?v=7"></script>
+<script type="module" src="js/body3d.js?v=8"></script>
 </body></html>
