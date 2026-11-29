@@ -372,6 +372,7 @@
 .wb-card:hover{border-color:#a5b4fc!important;transform:translateY(-1px)}
 .wb-card .i{font-size:1.9rem;line-height:1.1;margin-bottom:2px}.wb-card b{font:800 .92rem var(--f-body,system-ui)}
 .wb-card small{font:600 .74rem var(--f-body,system-ui);color:#64748b;line-height:1.25}.wb-card i{font:italic 600 .76rem var(--f-body,system-ui);color:#4338ca;line-height:1.25;margin-top:3px}
+.wb-card .u{font:600 .74rem var(--f-body,system-ui);color:#0f766e;line-height:1.25;margin-top:2px}.wb-card .f{font:700 .72rem ui-monospace,Menlo,monospace;color:#334155;background:#f1f5f9;border-radius:6px;padding:2px 6px;margin-top:3px}
 .wb-card[aria-pressed="true"]{border-color:#4338ca!important;background:#eef2ff!important;box-shadow:0 0 0 3px #e0e7ff}
 .wb-ac{display:flex;align-items:center;gap:4px;justify-content:flex-end;width:100%;font:600 .72rem var(--f-body,system-ui);color:#94a3b8;cursor:pointer;margin-top:2px}.wb-ac input{width:13px;height:13px;margin:0;accent-color:#6366f1}
 @media (prefers-reduced-motion:reduce){.tm-stop,.tm-say{transition:none;animation:none}}`;
@@ -406,7 +407,8 @@
   const acBox = () => `<label class="wb-ac" title="Untick to keep the options open and watch the sentence change"><input type="checkbox" data-wbac ${autoClose() ? "checked" : ""}> close after I pick</label>`;
   if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("change", e => { if (e.target && e.target.matches && e.target.matches("[data-wbac]")) { try { localStorage.setItem("wbAutoClose", e.target.checked ? "1" : "0"); } catch (x) {} document.querySelectorAll("[data-wbac]").forEach(i => { i.checked = e.target.checked; }); } }, true);
   // a picture card: big icon, name, what it means, an example
-  const card = (attr, on, ico, name, mean, ex) => `<button type="button" class="wb-card" ${attr} aria-pressed="${!!on}">${ico ? `<span class="i" aria-hidden="true">${ico}</span>` : ""}<b>${esc(name)}</b>${mean ? `<small>${esc(mean)}</small>` : ""}${ex ? `<i>${esc(ex)}</i>` : ""}</button>`;
+  // use: when we use it · form: the pattern
+  const card = (attr, on, ico, name, mean, ex, use, form) => `<button type="button" class="wb-card" ${attr} aria-pressed="${!!on}">${ico ? `<span class="i" aria-hidden="true">${ico}</span>` : ""}<b>${esc(name)}</b>${mean ? `<small>${esc(mean)}</small>` : ""}${use ? `<span class="u">🎯 ${esc(use)}</span>` : ""}${form ? `<code class="f">${esc(form)}</code>` : ""}${ex ? `<i>${esc(ex)}</i>` : ""}</button>`;
   const dot = x => /[.?!]$/.test(x) ? x : x + ".";
   const cards = (html, title) => `${title ? `<div class="wb-ctl">${title}</div>` : ""}<div class="wb-cards">${html}</div>`;
   const addCss = () => { if (!document.getElementById("tense-css")) { const s = document.createElement("style"); s.id = "tense-css"; s.textContent = css; document.head.appendChild(s); } };
