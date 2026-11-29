@@ -18,3 +18,6 @@ Not included: male-breast shape keys, female model, modelled hair strands, skin-
 
 ## v3
 Shorts are now built from the body surface itself (same vertices, 6 mm offset), so they follow every shape change without poke-through. Hair is drawn as individual strokes in UV space with a growth direction per region (scalp, eyebrows, beard, chest, abdomen midline, forearms, legs). Four correction targets (fix_m*_w*) give the exact MakeHuman shape for combined muscle and weight changes. region_muscle.jpg and region_fat.jpg mark where each target moves the surface (used for the highlight).
+
+## v4
+Beard and body-hair textures now hold three nested sets of hairs in the R, G and B channels; the viewer fades the sets in one after another, so a higher level means more hairs instead of a more opaque layer. Skin albedo re-toned for neutral tone mapping.

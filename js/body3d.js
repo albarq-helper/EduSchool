@@ -22,26 +22,26 @@ catch (e) { fail(e.message); }
 if (renderer) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.localClippingEnabled = true;
   scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.06).texture;
-  scene.environmentIntensity = 0.62;
+  scene.environmentIntensity = 0.5;
   camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 50);
   controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
   controls.minDistance = 0.5; controls.maxDistance = 9; controls.maxPolarAngle = Math.PI * 0.56; controls.enablePan = false;
 
   // soft studio light: broad key from the front-left, low fill, gentle back light. Same for every view and for before/after.
-  const key = new THREE.DirectionalLight(0xfff3e6, 1.15); key.position.set(-1.4, 3.4, 3.6); key.castShadow = true;
+  const key = new THREE.DirectionalLight(0xfff1e0, 1.7); key.position.set(-1.4, 3.4, 3.6); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.012;
   Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2.4, bottom: -0.5, near: 0.5, far: 12 });
   const fill = new THREE.DirectionalLight(0xe4ecff, 0.55); fill.position.set(3, 1.6, 2.4);
   const back = new THREE.DirectionalLight(0xffffff, 0.45); back.position.set(0.8, 2.6, -3.2);
-  scene.add(key, fill, back, new THREE.HemisphereLight(0xffffff, 0xcfd3da, 0.55));
+  scene.add(key, fill, back, new THREE.HemisphereLight(0xffffff, 0xc8b8ac, 0.4));
 
   const cc = document.createElement("canvas"); cc.width = cc.height = 256; const g2 = cc.getContext("2d");
   const gr = g2.createRadialGradient(128, 128, 6, 128, 128, 128); gr.addColorStop(0, "rgba(35,40,55,0.30)"); gr.addColorStop(0.4, "rgba(35,40,55,0.12)"); gr.addColorStop(1, "rgba(35,40,55,0)");
@@ -71,11 +71,22 @@ if (renderer) {
         o.material = old.clone();
         if (nm === "Shorts") {
           o.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.74), new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.972)];
-          o.material.clipShadows = true; o.material.side = THREE.DoubleSide; o.material.roughness = 0.92;
+          o.material.clipShadows = true; o.material.side = THREE.DoubleSide; o.material.roughness = 0.92; o.castShadow = false;
         }
         if (nm === "Beard" || nm === "BodyHair" || nm === "Hair") {
           Object.assign(o.material, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.9, envMapIntensity: 0.1 });
           o.castShadow = false; o.receiveShadow = false; o.renderOrder = nm === "Hair" ? 3 : 2;
+        }
+        if (nm === "Beard" || nm === "BodyHair") {
+          // the texture holds three nested sets of hairs (R: first to appear, G: more, B: all). The level fades sets in one after another,
+          // so more hormone effect means MORE hairs, each one fully dark, instead of one pale see-through layer.
+          const u = { uLevel: { value: 0 }, uCol: { value: new THREE.Color(nm === "Beard" ? 0x2e2018 : 0x4a3527) } };
+          o.material.userData.u = u; o.material.map.colorSpace = THREE.NoColorSpace; o.material.map.needsUpdate = true;
+          o.material.onBeforeCompile = sh => {
+            Object.assign(sh.uniforms, u);
+            sh.fragmentShader = "uniform float uLevel; uniform vec3 uCol;\n" + sh.fragmentShader.replace("#include <map_fragment>",
+              "vec4 hm = texture2D( map, vMapUv ); float lv = uLevel * 3.0; float ha = hm.r * clamp( lv, 0.0, 1.0 ); ha = mix( ha, hm.g, clamp( lv - 1.0, 0.0, 1.0 ) ); ha = mix( ha, hm.b, clamp( lv - 2.0, 0.0, 1.0 ) ); diffuseColor = vec4( uCol, ha );");
+          };
         }
       }
       for (const k of ["map", "normalMap"]) if (o.material[k]) o.material[k].anisotropy = AN;
@@ -85,7 +96,7 @@ if (renderer) {
     root.userData.mats = mats;
   }
 
-  new GLTFLoader().load("assets/models/adult_male.glb?v=5", g => {
+  new GLTFLoader().load("assets/models/adult_male.glb?v=6", g => {
     main = g.scene; prep(main); rig.add(main);
     ghost = main.clone(true); prep(ghost); ghost.visible = false; rig.add(ghost);
     ready = true; const v = $("#vload"); if (v) v.remove();
@@ -103,7 +114,7 @@ if (renderer) {
     m.Skin.color.copy(WHITE).lerp(YEL, clamp(c.tint) * 0.55);
     m.Skin.emissive.copy(HLC).multiplyScalar(hl * 0.45);
     if (st.hlName && m.Skin.emissiveMap !== regionTex[st.hlName]) { m.Skin.emissiveMap = regionTex[st.hlName]; m.Skin.needsUpdate = true; }
-    m.Beard.opacity = clamp(c.beard); m.BodyHair.opacity = clamp(c.bhair);
+    m.Beard.userData.u.uLevel.value = clamp(c.beard); m.BodyHair.userData.u.uLevel.value = clamp(c.bhair);
   }
 
   const VIEWS = {
@@ -141,12 +152,16 @@ if (renderer) {
       if (opt.mode !== st.mode) { st.mode = opt.mode; if (ready) goView(st.view); }
       const l = $("#vlbl"); if (l) l.innerHTML = st.female ? "" : st.mode === "side" ? "<span>Before</span><span>After</span>" : "<span>" + (st.mode === "before" ? "Before" : "After") + "</span>";
     },
-    jump() { st.snap = true; }
+    jump() { st.snap = true; },
+    turn(on) { st.spin = on === undefined ? !st.spin : !!on; if (st.spin) st.tw = null; return st.spin; },
+    spinBy(rad) { const o = camera.position.clone().sub(controls.target); o.applyAxisAngle(new THREE.Vector3(0, 1, 0), rad); camera.position.copy(controls.target).add(o); }
   };
 
   let last = performance.now();
   renderer.setAnimationLoop(t => {
-    const dt = Math.min(0.05, (t - last) / 1000); last = t;
+    if (window.__t3 !== undefined) t = window.__t3 * 1000;   // test hook: a fixed clock for frame-by-frame recording
+    const dt = Math.max(0, Math.min(0.13, (t - last) / 1000)); last = t;
+    if (st.spin && ready) window.Body3D.spinBy(dt * 0.9);
     const k = st.snap ? 1 : 1 - Math.exp(-dt * 2.6);            // slow, even easing so a change is seen as a transition, not a jump
     if (ready) {
       const tgt = st.mode === "before" ? st.base : st.now;
@@ -168,5 +183,5 @@ if (renderer) {
     controls.update();
     renderer.render(scene, camera);
   });
-  canvas.addEventListener("pointerdown", () => { st.tw = null; });
+  canvas.addEventListener("pointerdown", () => { st.tw = null; if (st.spin) { st.spin = false; const b = document.getElementById("turn"); if (b) { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); } } });
 }
