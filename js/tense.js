@@ -23,6 +23,8 @@
     feed: ["fed", "fed"], blow: ["blew", "blown"], drive: ["drove", "driven"], rise: ["rose", "risen"], shake: ["shook", "shaken"], mean: ["meant", "meant"], seek: ["sought", "sought"],
     hurt: ["hurt", "hurt"], cost: ["cost", "cost"], burst: ["burst", "burst"], bet: ["bet", "bet"], fit: ["fit", "fit"], split: ["split", "split"], upset: ["upset", "upset"],
     bend: ["bent", "bent"], bleed: ["bled", "bled"], creep: ["crept", "crept"], weep: ["wept", "wept"], kneel: ["knelt", "knelt"], swing: ["swung", "swung"], sting: ["stung", "stung"], stick: ["stuck", "stuck"],
+    become: ["became", "become"], sink: ["sank", "sunk"], slide: ["slid", "slid"], spin: ["spun", "spun"], sew: ["sewed", "sewn"], beat: ["beat", "beaten"], deal: ["dealt", "dealt"], flee: ["fled", "fled"],
+    leap: ["leapt", "leapt"], shrink: ["shrank", "shrunk"], spit: ["spat", "spat"], stink: ["stank", "stunk"], strike: ["struck", "struck"], swear: ["swore", "sworn"], undo: ["undid", "undone"], overcome: ["overcame", "overcome"],
   };
   // a sense can change the forms: lie (tell a lie) is regular, lie (lie down) is lay / lain
   const SENSE = { "lie|lie down": ["lay", "lain"], "lie|down": ["lay", "lain"] };
