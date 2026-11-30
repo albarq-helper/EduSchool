@@ -412,6 +412,9 @@
     mic: SV('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>'),
     hear: SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>'),
     add: SV('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/>'),
+    num: SV('<path d="M9.5 4L7.5 20M16.5 4l-2 16M4.5 9h15M4 15h15"/>'),
+    which: SV('<path d="M3.5 12.5l8-8h8v8l-8 8z"/><circle cx="15.5" cy="8.5" r="1.4"/>'),
+    verb: SV('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'),
     left: SV('<path d="M14.5 6l-6 6 6 6"/>'), right: SV('<path d="M9.5 6l6 6-6 6"/>')
   };
   // a row of round choices: items [{k, ico, name, val, on}] — on: something other than the plain start
