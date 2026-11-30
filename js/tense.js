@@ -426,8 +426,8 @@
     const lc = (chosen || []).map(x => x.toLowerCase());
     return groups.map(g => { const rk = x => { const tg = (x.tags || []).find(s => /^📶\s/.test(s)); return tg ? +String(tg).split(":").pop() : null; };
       const items = [...g.items].sort((a, b) => (rk(a) ?? 0) - (rk(b) ?? 0)), rs = items.map(rk).filter(r => r != null), lo = Math.min(...rs), hi = Math.max(...rs);
-      return `<div class="wb-ctl">${PK[g.k] || "✨"} ${esc(g.title)}</div><div class="wb-cards">${items.map(x => { const r = rk(x), lvl = r == null || hi === lo ? "" : "▮".repeat(1 + Math.round(3 * (r - lo) / (hi - lo))) + "▯".repeat(3 - Math.round(3 * (r - lo) / (hi - lo)));
-        return card(`${attr}="${esc(x.phrase)}" data-pk="${g.k}"`, lc.includes(x.phrase.toLowerCase()), PK[g.k] || "✨", x.phrase, lvl ? `strength ${lvl}` : (x.partner ? `with “${x.partner}”` : ""), ""); }).join("")}</div>`
+      return `<div class="wb-ctl">${g.ico || PK[g.k] || "✨"} ${esc(g.title)}</div><div class="wb-cards">${items.map(x => { const r = rk(x), lvl = r == null || hi === lo ? "" : "▮".repeat(1 + Math.round(3 * (r - lo) / (hi - lo))) + "▯".repeat(3 - Math.round(3 * (r - lo) / (hi - lo)));
+        return card(`${attr}="${esc(x.phrase)}" data-pk="${g.k}"`, lc.includes(x.phrase.toLowerCase()), g.ico || PK[g.k] || "✨", x.phrase, lvl ? `strength ${lvl}` : (x.partner ? `with “${x.partner}”` : ""), ""); }).join("")}</div>`
         + (() => { const on = g.k === "preposition" && objs && items.find(x => lc.includes(x.phrase.toLowerCase())); return on ? `<label class="wb-pobj">✏️ Finish it: <b>${esc(on.phrase)}</b> <input data-pobj="${esc(on.phrase)}" value="${esc(objs[on.phrase] || "")}" placeholder="what? e.g. going home" maxlength="40"></label>` : ""; })(); }).join("")
       + `<p class="wb-ctl" style="font-weight:600">From the dictionary: words that really go with this word. Tap again to take it away.</p>`;
   }

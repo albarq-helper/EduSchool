@@ -193,7 +193,7 @@
     const PG = () => { const g = T.pairsFor ? T.pairsFor(o.pairs, word, PKINDS) : []; if (k !== "noun") return g;
       const out = [], adj = g.find(x => x.k === "adjective");
       if (adj) { const by = {}; adj.items.forEach(i => { const c = cats[i.phrase.toLowerCase()] || "other"; (by[c] = by[c] || []).push(i); });
-        [...ORDER, "other"].forEach(c => { if (by[c]) out.push({ k: "adjective:" + c, title: c === "other" ? "What kind? (describing words)" : ORDER_LAB[c][1], items: by[c] }); }); }
+        [...ORDER, "other"].forEach(c => { if (by[c]) out.push({ k: "adjective:" + c, ico: c === "other" ? "🎨" : ORDER_LAB[c][0], title: c === "other" ? "What kind? (describing words)" : ORDER_LAB[c][1], items: by[c] }); }); }
       return out.concat(g.filter(x => x.k !== "adjective")); };
     const VERBS = () => { if (k !== "noun") return []; const w = clean(word).toLowerCase(), fs = new Set([w, plural(word).toLowerCase(), "a", "an", "the", "some", "my", "your", "his", "her"]);
       return [...new Set((o.pairs || []).filter(x => x && x.kind === "verb" && x.phrase && hasW(x.phrase, word)).map(x => x.phrase.toLowerCase().split(/\s+/).filter(y => !fs.has(y)).join(" ")).filter(Boolean))].slice(0, 8).concat((o.storyVerbs || []).filter(v2 => v2 !== "have")).filter((v2, i2, arr) => arr.indexOf(v2) === i2).slice(0, 12); };
