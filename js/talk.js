@@ -130,6 +130,7 @@
 .dadd{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.dadd small{font:700 .78rem var(--f-body,system-ui);color:#64748b}
 .dadd button{border:1.5px dashed #7dd3fc;background:#fff;border-radius:999px;padding:3px 9px;font:800 .78rem var(--f-body,system-ui);cursor:pointer;color:#075985}
 .dbox .jwho{border:1.5px solid #c7d2fe;background:#fff;border-radius:999px;padding:3px 10px;font:800 .82rem var(--f-body,system-ui);color:#3730a3;cursor:pointer}.dbox .jwho.on{background:#4338ca;color:#fff;border-color:#4338ca}.dpanel{display:block;width:100%}
+.dbox .wb-ic{justify-content:flex-start}.dbox .jpanel{width:100%}
 .dtip{font-size:.82rem;color:#0369a1}`;
   const addCss = () => { if (!document.getElementById("talk-css")) { const s = document.createElement("style"); s.id = "talk-css"; s.textContent = css; document.head.appendChild(s); } };
   // 👤 every "who" opens the same panels as the word boxes (🎭 My characters · 🙋 Pronouns), right under its line
@@ -153,11 +154,20 @@
       <input data-drest="${k}" value="${esc(o.rest || "")}" placeholder="${t.noVerb ? "tired, at home…" : "+ more words"}" aria-label="More words"><label><input type="checkbox" data-dneg="${k}"${o.neg ? " checked" : ""}> not</label></span>`;
     const opP = panel("who");
     const ls = lines(b, cast), used = new Set((b.r || []).map(r => r.kind));
-    return `<span class="dbox"><span class="dhd"><span class="jt">💬 Conversation</span><span class="dseg">${MODES.map(([m, l]) => `<button type="button" data-dmode="${k}|${m}" aria-pressed="${o.mode === m}">${esc(l)}</button>`).join("")}</span></span>
-      <span class="dseg" title="Time">${TIMES.map(x => `<button type="button" data-dt="${k}|${x.k}" aria-pressed="${o.t === x.k}" title="${esc(x.ex)}">${esc(x.name)}</button>`).join("")}</span>
+    // the same round buttons as the word boxes: what kind · when · more; each opens its cards below
+    const TI = { do: "🔄", did: "⬅️", ing: "⏳", have: "✅", will: "➡️", can: "💪", be: "🧍", was: "🕰️" }, MI = { q: ["❓", "ask something"], s: ["💬", "tell something"], sq: ["💬❓", "tell, then ask back"] };
+    const IC = window.Tense && Tense.ICO || {}, C = (...a) => Tense.card(...a), CS = h => Tense.cards(h), canMore = o.v || t.noVerb;
+    const G = [{ k: "mode", ico: "say", name: "Kind", val: (MODES.find(m => m[0] === o.mode) || MODES[0])[1].replace(/^\S+\s/, ""), on: true,
+        html: CS(MODES.map(([m, l]) => C(`data-dmode="${k}|${m}"`, o.mode === m, MI[m][0], l.replace(/^\S+\s/, ""), MI[m][1], "")).join("")) },
+      { k: "when", ico: "when", name: "When", val: t.name, on: o.t !== "do", html: CS(TIMES.map(x => C(`data-dt="${k}|${x.k}"`, o.t === x.k, TI[x.k] || "•", x.name, "", x.ex)).join("")) }];
+    if (canMore) G.push({ k: "more", ico: "more", name: "More", val: [o.rep ? "said…" : "", o.pol ? "polite" : ""].filter(Boolean).join(" · ") || "more", on: !!(o.rep || o.pol),
+      html: CS(C(`data-dopt="${k}|rep"`, !!o.rep, "🗣️", `${o.by || "She"} said…`, "tell it later: what did they say?", reported(o, cast)) + (canPol(o) ? C(`data-dopt="${k}|pol"`, !!o.pol, "🙏", "polite", "ask nicely", "Could you…? Would you…?") : "")) });
+    const opn = G.find(g => g.k === TO[k]);
+    const row = `<div class="wb-ic" role="toolbar">${G.map(g => `<button type="button" data-dpk="${k}|${g.k}" class="${g.on ? "on" : ""}" aria-expanded="${TO[k] === g.k}" title="${esc(g.name)}: ${esc(g.val)}"><span class="c">${IC[g.ico] || ""}</span><span class="v">${esc(g.val)}</span></button>`).join("")}</div>${opn ? `<div class="jpanel">${opn.html}${Tense.acBox ? Tense.acBox() : ""}</div>` : ""}`;
+    return `<span class="dbox"><span class="dhd"><span class="jt">💬 Conversation</span></span>
+      ${row}
       ${op}${opP}
       <span class="dl op">${spk(k, -1, o.by)}<span class="say">${esc(ls[0].text)}</span></span>${panel("by:-1")}
-      ${o.v || t.noVerb ? `<span class="dseg"><button type="button" data-dopt="${k}|rep" aria-pressed="${!!o.rep}" title="Tell it later: what did they say?">🗣️ ${esc(o.by || "She")} said…</button>${canPol(o) ? `<button type="button" data-dopt="${k}|pol" aria-pressed="${!!o.pol}" title="Ask politely">🙏 polite</button>` : ""}</span>` : ""}
       ${o.rep && (o.v || t.noVerb) ? `<span class="dl"><span class="say" style="color:#7c3aed">🗣️ ${esc(reported(o, cast))}</span></span><span class="dtip">💡 Telling what someone said: the time goes one step back (like → liked, will → would, can → could) and I / you change to fit who is telling it. Questions become "asked if …" with no question mark.</span><span class="dtip" dir="rtl" lang="ar">‏في الكلام المنقول نرجع الزمن خطوة للوراء (like → liked, will → would) ونغيّر الضمائر، والسؤال يصبح asked if بدون علامة استفهام.</span>` : ""}
       ${o.pol && canPol(o) ? `<span class="dtip">🙏 Could you…? and Would you…? are softer than Can you…? and Will you…?, and please makes it kinder.</span>` : ""}
       ${(b.r || []).map((r, n) => `<span class="dl">${spk(k, n, r.by)}<span class="say">${esc(ls[n + 1].text)}</span>${["so", "neither", "disagree", "yesso"].includes(r.kind) ? `${btn(k, "rw:" + n, whoLab(r.who || "i"), "Who agrees")}` : ""}<button type="button" class="x" data-drx="${k}|${n}" aria-label="Remove this reply">✕</button></span>${panel("by:" + n)}${panel("rw:" + n)}`).join("")}
