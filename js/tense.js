@@ -440,13 +440,15 @@
     if (!groups || !groups.length) return html;
     const lc = (chosen || []).map(x => x.toLowerCase()), slots = [];
     const ORD = { adverb: 0, preposition: 1, adjective: 0, noun: 2 };
-    [...groups].sort((a, b) => (ORD[a.k] ?? 3) - (ORD[b.k] ?? 3)).slice(0, 2).forEach(g => {
-      const on = g.items.find(i => lc.includes(i.phrase.toLowerCase()));
-      if (on) { const ex = pairExtras(on.phrase, word); if (!ex) return;
+    const seenK = new Set();
+    [...groups].filter(g => { const kk = g.k.split(":")[0]; if (seenK.has(kk)) return false; seenK.add(kk); return true; }).sort((a, b) => (ORD[a.k.split(":")[0]] ?? 3) - (ORD[b.k.split(":")[0]] ?? 3)).slice(0, 2).forEach(g => {
+      const ons = groups.filter(x => x.k.split(":")[0] === g.k.split(":")[0]).flatMap(x => x.items).filter(i => lc.includes(i.phrase.toLowerCase())), on = ons[0];
+      if (on) { ons.slice(1).forEach(o2 => { const e2 = pairExtras(o2.phrase, word); if (e2) html = html.replace(new RegExp(`(^|[\\s>])(${reEsc(esc(e2))})(?=[\\s.,?!<]|$)`, "i"), (m, a, x) => `${a}<button type="button" class="pwd" data-open="pairs" title="Tap to change or take it away">${x}</button>`); });
+        const ex = pairExtras(on.phrase, word); if (!ex) return;
         html = html.replace(new RegExp(`(^|[\\s>])(${reEsc(esc(ex))})(?=[\\s.,?!<]|$)`, "i"), (m, a, x) => `${a}<button type="button" class="pwd" data-open="pairs" title="Tap to change or take it away">${x}</button>`
           + (g.k === "preposition" && !(objs || {})[on.phrase] ? ` <button type="button" class="slot" data-open="pairs" title="Finish it">＋ what?</button>` : ""));
         return; }
-      const lab = label && g === groups[0] ? label : g.k === "preposition" ? `${pairExtras(g.items[0].phrase, word)} …` : { adverb: "how?", adjective: "what kind?", noun: "what?" }[g.k] || "word";
+      const lab = label && g.k.split(":")[0] === groups[0].k.split(":")[0] ? label : g.k === "preposition" ? `${pairExtras(g.items[0].phrase, word)} …` : { adverb: "how?", adjective: "what kind?", noun: "what?" }[g.k] || "word";
       slots.push(`<button type="button" class="slot" data-open="pairs" title="Add a word from the dictionary">＋ ${esc(lab)}</button>`);
     });
     return slots.length ? where(html, slots.join(" ")) : html;

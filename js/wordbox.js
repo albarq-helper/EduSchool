@@ -77,26 +77,34 @@
   const KT = st => st.k || st.t || "present";
   // ✨ a dictionary partner that contains the word takes its place: rain → heavy rain, exhausted → completely exhausted
   const hasW = (x, w) => { const ws = [clean(w).toLowerCase(), plural(w).toLowerCase()]; return ws.some(y => new RegExp(`(^|\\s)${y.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`, "i").test(x)); };
-  function withPartner(n, word, partners) {        // n: "cat" or "cats" → "black cats"
-    const p = (partners || []).find(x => hasW(x, word)); if (!p) return n;
-    const w = clean(word).toLowerCase(), core = String(p).toLowerCase().replace(/^(a|an|the|some)\s+/, "");
-    return core.replace(new RegExp(`(^|\\s)(${plural(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}|${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(?=\\s|$)`, "i"), (m, a) => a + n);
+  // the order English puts describing words in: a lovely big old round red Japanese metal sports car
+  const ORDER = ["opinion", "size", "age", "shape", "colour", "origin", "material", "type"];
+  const ORDER_LAB = { opinion: ["💬", "What do you think?"], size: ["📏", "Size"], age: ["⏳", "Age"], shape: ["🔷", "Shape"], colour: ["🎨", "Colour"], origin: ["🌍", "Where from?"], material: ["🧱", "Made of"], type: ["🏷️", "What kind?"] };
+  const catOf = (tags) => { const t = (tags || []).find(x => /^🎨\s/.test(x)); return t ? String(t).replace(/^🎨\s*/, "").toLowerCase() : ""; };
+  function withPartner(n, word, partners, cats) {   // n: "car" or "cars" → "big red sports car(s)"
+    const ps = (partners || []).filter(x => hasW(x, word) && !/^(a|an)\s/i.test(x)); if (!ps.length) return n;
+    const w = clean(word).toLowerCase(), forms = new Set([w, plural(word).toLowerCase(), "a", "an", "the", "some"]);
+    const adj = ps.map((p, i) => ({ i, c: (cats || {})[String(p).toLowerCase()] || "", x: String(p).split(/\s+/).filter(y => !forms.has(y.toLowerCase())).join(" ") })).filter(a => a.x);   // keeps capitals: Japanese
+    adj.sort((a, b) => ((ORDER.indexOf(a.c) + 1 || 1.5) - (ORDER.indexOf(b.c) + 1 || 1.5)) || a.i - b.i);
+    return [...adj.map(a => a.x), n].join(" ");
   }
   const reArt = np => np.replace(/^(a|an) (\S+)/i, (m, a, x) => `${T.AN(x)} ${x}`);
   function nounSentence(word, st, o) {
     o = o || {}; const c = st.c, k = KT(st), neg = !!st.neg, q = !!st.q, md = st.md || "", when = st.when || "";
     if (st.frame === "point") {
       const ptr = ["this", "that", "these", "those"].includes(st.ptr) ? st.ptr : "this", many = (ptr === "these" || ptr === "those") && c;
-      const n0 = withPartner(many ? plural(word) : clean(word).toLowerCase(), word, o.partners);
+      const n0 = withPartner(many ? plural(word) : clean(word).toLowerCase(), word, o.partners, o.cats);
       const np = many || !c ? n0 : `${T.AN(n0)} ${n0}`;
       return beSentence(ptr, many ? "they" : "it", np, { k, md, neg, q, when, tag: st.tag && md !== "might" && md !== "sure", tagPr: many ? "they" : "it" });
     }
     const many = isMany({ det: st.det || (c ? "a" : "some") }, c), n1 = many ? plural(word) : clean(word).toLowerCase(), np0 = nounPhrase(word, st, c, neg, q);
-    const np = reArt(np0.replace(new RegExp(`${n1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), withPartner(n1, word, o.partners)));
+    const np = reArt(np0.replace(new RegExp(`${n1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), withPartner(n1, word, o.partners, o.cats)));
     const amt = (o.partners || []).find(x => hasW(x, word) && /^(a|an)\s/i.test(x)), np2 = amt && !many && !neg && !q ? reArt(String(amt).toLowerCase()) : np;
     const extra = (o.partners || []).filter(x => x && !hasW(x, word)).join(" "), tail = extra ? " " + extra : "";
     if (st.frame === "have") {
-      const p = st.p || "i", r = T.phrase("have", { tense: k, person: p, partners: [np2 + tail], neg, q, modal: md, when, tag: st.tag && !q && md !== "sure" && md !== "might", tagPr: tagOf(p, o.cast) });
+      // the doing word: have, or one that goes with this word in the dictionary (drive a car → drive, ride in a car → ride in)
+      const vp = String(st.nv || "have").trim().toLowerCase(), head = vp.split(" ")[0], rest = vp.slice(head.length).trim();
+      const p = st.p || "i", r = T.phrase(head, { tense: k, person: p, partners: [`${head}${rest ? " " + rest : ""} ${np2}${tail}`], neg, q, modal: md, when, tag: st.tag && !q && md !== "sure" && md !== "might", tagPr: tagOf(p, o.cast) });
       return /[.?!]$/.test(r) ? r : r + ".";
     }
     return beSentence("there", many ? "they" : "it", np2 + tail, { k, md, neg, q, when, tag: st.tag && md !== "might" && md !== "sure", tagPr: "there" });
@@ -106,7 +114,8 @@
     out.push(c ? { k: "count", name: "🧮 You can count it", rule: `You can count ${plural(word)}: ${T.AN(clean(word).toLowerCase())} ${clean(word).toLowerCase()}, two ${plural(word)}, many, a few.`, ar: "‏اسم معدود: نقول a / an للمفرد، وللجمع many و a few والأرقام." }
       : { k: "uncount", name: "🫗 You can't count it", rule: `You can't count ${clean(word).toLowerCase()}: no a / an and no -s. Use some, much, a little, a lot of.`, ar: "‏اسم غير معدود: لا نستخدم a / an ولا نضيف s، ونقول some / much / a little / a lot of." });
     if (st.frame === "there" || !st.frame) out.push({ k: "there", name: "🏠 There is / There are", rule: "There is + one thing or something you can't count. There are + many things. Past: there was / there were.", ar: "‏There is للمفرد وغير المعدود، و There are للجمع. وفي الماضي was / were." });
-    if (st.frame === "have") out.push({ k: "have", name: "🎒 have / has", rule: "I, you, we, they have · he, she, it has. Not and asking use do / does: She doesn't have… Does she have…?", ar: "‏have مع I / you / we / they و has مع he / she / it، وفي النفي والسؤال doesn't have / Does she have." });
+    if ((st.partnersN || 0) > 1) out.push({ k: "adjorder", name: "📏 Describing words in order", rule: "When you use more than one describing word, English puts them in this order: what you think → size → age → shape → colour → where from → made of → what kind. A lovely big old red Japanese sports car.", ar: "‏عند استخدام أكثر من صفة: الرأي ← الحجم ← العمر ← الشكل ← اللون ← الأصل ← المادة ← النوع، ثم الاسم." });
+    if (st.frame === "have" && (st.nv || "have") === "have") out.push({ k: "have", name: "🎒 have / has", rule: "I, you, we, they have · he, she, it has. Not and asking use do / does: She doesn't have… Does she have…?", ar: "‏have مع I / you / we / they و has مع he / she / it، وفي النفي والسؤال doesn't have / Does she have." });
     if (st.frame === "point") out.push({ k: "this", name: "👉 this, that, these, those", rule: "this / these = near you · that / those = far away. this, that + one; these, those + many.", ar: "‏this / these للقريب و that / those للبعيد، والأوليان للمفرد والأخريان للجمع." });
     if (st.frame !== "point" && (det === "some" || det === "any")) out.push({ k: "someany", name: "🔁 some in telling, any in not and asking", rule: "Use some in telling sentences (There is some milk) and any in not and asking (Is there any milk? There isn't any milk).", ar: "‏some في الجمل المثبتة، و any في النفي والسؤال." });
     if (st.frame !== "point" && ["many", "much", "afew", "alittle"].includes(det)) out.push({ k: "manymuch", name: "⚖️ many / much · a few / a little", rule: "many and a few go with things you can count (many cats); much and a little with things you can't count (much water).", ar: "‏many و a few مع المعدود، و much و a little مع غير المعدود." });
@@ -179,9 +188,18 @@
     st.full = full; st.d = beDepth(); st.dOpen = false; st.dk = (st.dt && st.dt.kind) || "date";
     let pp = (o.partners || []).slice();
     const PKINDS = k === "adj" ? [["adverb", "How much? (adverbs)"]] : [["adjective", "What kind? (adjectives)"], ["noun", "How much? (amounts)"]];
-    const PG = () => T.pairsFor ? T.pairsFor(o.pairs, word, PKINDS) : [];
-    const ph = () => phrase(word, st, { cast, partners: pp });
-    const ex = ch => phrase(word, { ...st, ...ch }, { cast, partners: pp });
+    // naming words: the describing words come in groups (size, colour, what kind…), one from each, put in English order
+    const cats = {}; (o.pairs || []).forEach(x => { if (x && x.kind === "adjective" && x.phrase) { const c = catOf(x.tags); if (c) cats[x.phrase.toLowerCase()] = c; } });
+    const PG = () => { const g = T.pairsFor ? T.pairsFor(o.pairs, word, PKINDS) : []; if (k !== "noun") return g;
+      const out = [], adj = g.find(x => x.k === "adjective");
+      if (adj) { const by = {}; adj.items.forEach(i => { const c = cats[i.phrase.toLowerCase()] || "other"; (by[c] = by[c] || []).push(i); });
+        [...ORDER, "other"].forEach(c => { if (by[c]) out.push({ k: "adjective:" + c, title: c === "other" ? "What kind? (describing words)" : ORDER_LAB[c][1], items: by[c] }); }); }
+      return out.concat(g.filter(x => x.k !== "adjective")); };
+    const VERBS = () => { if (k !== "noun") return []; const w = clean(word).toLowerCase(), fs = new Set([w, plural(word).toLowerCase(), "a", "an", "the", "some", "my", "your", "his", "her"]);
+      return [...new Set((o.pairs || []).filter(x => x && x.kind === "verb" && x.phrase && hasW(x.phrase, word)).map(x => x.phrase.toLowerCase().split(/\s+/).filter(y => !fs.has(y)).join(" ")).filter(Boolean))].slice(0, 8); };
+    const ordered = () => k !== "noun" ? pp : [...pp].sort((a, b) => (ORDER.indexOf(cats[a.toLowerCase()] || "") + 1 || 9) - (ORDER.indexOf(cats[b.toLowerCase()] || "") + 1 || 9));
+    const ph = () => phrase(word, st, { cast, partners: ordered(), cats });
+    const ex = ch => phrase(word, { ...st, ...ch }, { cast, partners: ordered(), cats });
     const pill = (attr, val, on, label, title) => `<button type="button" ${attr}="${esc(val)}" aria-pressed="${!!on}"${title ? ` title="${esc(title)}"` : ""}>${label}</button>`;
     // each choice shows only what is selected, plus "Change"; the full list opens below and closes after a pick
     // every choice is a round button; its options open below (one at a time)
@@ -211,6 +229,7 @@
         + (canTag() ? grp("Check", `<button type="button" data-btag="1" aria-pressed="${!!st.tag}" title="Add a short question at the end">🏷️ …, isn't it?</button>`) : ""));
     }
     function chipsNow() {
+      st.partnersN = k === "noun" ? pp.filter(x => (o.pairs || []).some(i => i.kind === "adjective" && i.phrase.toLowerCase() === x.toLowerCase())).length : 0;
       const out = chips(word, st), MD = T.MODALS || [], m = MD.find(x => x.k === st.md);
       if (m && !st.imp) out.push({ k: "modal-" + m.k, name: `${m.ico} ${m.name}`, rule: m.rule, ar: m.ar });
       if (st.tag && canTag()) out.push({ k: "tag", name: "🏷️ Question tags", rule: "A short question at the end, to check: a telling sentence takes a not-tag (She is tired, isn't she?), a not-sentence takes a yes-tag (She isn't tired, is she?).", ar: "‏سؤال قصير في آخر الجملة للتأكد: الجملة المثبتة يأتي بعدها سؤال منفي، والمنفية يأتي بعدها سؤال مثبت." });
@@ -234,11 +253,15 @@
       P = {}; const items = [], plain = x => String(x).replace(/^\S+\s/, "");
       const whoItem = () => { whoRow(); items.push({ k: "who", ico: "who", name: "Who", val: whoName(st.p), on: st.p !== p0 }); };
       if (k === "noun") {
-        const dets = DETS.filter(d => d[3] === "b" || (d[3] === "c") === !!st.c), FR = [["there", "🏠 There is…"], ["have", "🎒 I have…"], ["point", "👉 This is…"]];
-        if (st.frame === "have") whoItem();
+        const dets = DETS.filter(d => d[3] === "b" || (d[3] === "c") === !!st.c), FR = [["there", "🏠 There is…"], ["have", k === "noun" && VERBS().length ? "🏃 Jad drives / buys…" : "🎒 I have…"], ["point", "👉 This is…"]];
+        let nvItem = null;
+        if (st.frame === "have") { whoItem(); const vs = ["have"].concat(VERBS());
+          if (vs.length > 1) { pick("nv", "Doing word", "", T.cards(vs.map(v2 => T.card(`data-nv="${esc(v2)}"`, (st.nv || "have") === v2, v2 === "have" ? "🎒" : "🏃", v2, v2 === "have" ? "it is yours" : "from the dictionary", ex({ frame: "have", nv: v2, neg: false, q: false }))).join("")));
+            nvItem = { k: "nv", ico: "say", name: "Doing word", val: st.nv || "have", on: !!st.nv && st.nv !== "have" }; } }
         const fr = (FR.find(f => f[0] === st.frame) || FR[0])[1];
-        pick("fr", "Say it with", fr, T.cards(FR.map(f => T.card(`data-fr="${f[0]}"`, st.frame === f[0], f[1].split(" ")[0], f[1].replace(/^\S+ /, ""), { there: "it is there", have: "someone owns it", point: "showing it" }[f[0]], ex({ frame: f[0], neg: false, q: false }))).join("")), `<span class="lab">Can you count it?</span>${pill("data-cnt", "1", st.c, st.c ? "🧮 can count" : "🫗 can't count", "Tap to change")}`);
+        pick("fr", "Say it with", fr, T.cards(FR.map(f => T.card(`data-fr="${f[0]}"`, st.frame === f[0], f[1].split(" ")[0], f[1].replace(/^\S+ /, ""), { there: "it is there", have: VERBS().length ? "someone does something with it" : "someone owns it", point: "showing it" }[f[0]], ex({ frame: f[0], neg: false, q: false }))).join("")), `<span class="lab">Can you count it?</span>${pill("data-cnt", "1", st.c, st.c ? "🧮 can count" : "🫗 can't count", "Tap to change")}`);
         items.push({ k: "fr", ico: "frame", name: "Say it with", val: plain(fr), on: st.frame !== "there" || st.c !== c0 });
+        if (nvItem) items.push(nvItem);
         if (st.frame === "point") { pick("det", "Which?", st.ptr, ["this", "that"].concat(st.c ? ["these", "those"] : []).map(x => pill("data-ptr", x, st.ptr === x, x)).join("")); items.push({ k: "det", ico: "many", name: "Which", val: st.ptr, on: st.ptr !== "this" }); }
         else { const cur = st.det || (st.c ? "a" : "some"); pick("det", "How many?", "", dets.map(d => pill("data-det", d[0], cur === d[0], esc(d[1]))).join("")); items.push({ k: "det", ico: "many", name: "How many", val: (DETS.find(d => d[0] === cur) || DETS[0])[1], on: !!st.det && st.det !== (st.c ? "a" : "some") }); }
       } else {
@@ -263,7 +286,7 @@
         <div class="tm-say"${anim ? "" : ' style="animation:none"'}><span class="s">${(() => { const pg = PG(); if (!pg.length || st.imp) return esc(sent);
           // the slot goes just before the describing / naming word: "Jad is ＋how much? exhausted", "There is some ＋what kind? rain"
           const w = clean(word).toLowerCase(), forms = [w, plural(word).toLowerCase()];
-          return T.pairSlots(esc(sent), pg, pp, word, (h, sl) => { const m = h.match(new RegExp(`(^|\\s)(${forms.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?=[\\s.,?!]|$)`, "i")); return m ? h.slice(0, m.index + m[1].length) + sl + " " + h.slice(m.index + m[1].length) : h + " " + sl; }, k === "adj" ? "how much?" : ""); })()}</span></div>${fullBox()}${rows}${chipsHtml}
+          return T.pairSlots(esc(sent), pg, pp, word, (h, sl) => { const m = h.match(new RegExp(`(^|\\s)(${forms.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?=[\\s.,?!]|$)`, "i")); return m ? h.slice(0, m.index + m[1].length) + sl + " " + h.slice(m.index + m[1].length) : h + " " + sl; }, k === "adj" ? "how much?" : "what kind?"); })()}</span></div>${fullBox()}${rows}${chipsHtml}
         ${o.verb && o.onVerb ? `<p class="tm-tip" style="text-align:center">🔀 It comes from the doing word <b>${esc(o.verb)}</b>. <button type="button" class="tm-o" data-wverb="1" style="display:inline-grid"><b>Use ${esc(o.verb)}</b></button></p>` : ""}
         <div class="tm-spk" aria-live="polite" style="text-align:center"></div>${T.icoNav([window.Speak && Speak.ok ? { ico: "mic", attr: 'data-wb-say="1"', title: "Say it: I listen" } : null, st.imp ? null : { ico: "left", attr: 'data-bstep="-1"', title: "Earlier", dis: jx <= 0 }, "USE", st.imp ? null : { ico: "right", attr: 'data-bstep="1"', title: "Later", dis: jx >= LL.length - 1 }, { ico: "hear", attr: 'data-wb-hear="1"', title: "Hear it" }],
           o.onPick ? `<button type="button" class="use" data-wb-use="1" title="Use this sentence">Use "${esc(sent)}"</button>` : "")}
@@ -273,6 +296,7 @@
     el.onclick = e => {
       const g = a => e.target.closest(`[${a}]`);
       let x;
+      if ((x = g("data-nv"))) { st.nv = x.dataset.nv === "have" ? "" : x.dataset.nv; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
       if ((x = g("data-wpp"))) { pp = T.pairToggle(pp, x.dataset.wpp, x.dataset.pk, PG()); if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
       if ((x = g("data-open"))) { const kk = x.dataset.open; st.open = st.open === kk ? "" : kk; return draw(false); }
       if (T.dateClick && T.dateClick(e, st)) return draw(false);
@@ -296,7 +320,7 @@
       if (g("data-wverb") && o.onVerb) return o.onVerb();
       if (g("data-wb-say") && window.Speak) { Speak.check(ph(), el.querySelector(".tm-spk")); return; }
       if (g("data-wb-hear")) { try { const u = new SpeechSynthesisUtterance(ph()); u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (er) {} return; }
-      if (g("data-wb-use") && o.onPick) { const s = { ...st }; ["gc", "open", "tm", "full", "d", "dOpen", "dw", "dk"].forEach(z => delete s[z]); s.t = TI(st.k).z === "now" ? "present" : TI(st.k).z; o.onPick({ phrase: ph(), state: s, partners: pp.slice(), grammar: chipsNow().map(c => c.k) }); }
+      if (g("data-wb-use") && o.onPick) { const s = { ...st }; ["gc", "open", "tm", "full", "d", "dOpen", "dw", "dk"].forEach(z => delete s[z]); s.t = TI(st.k).z === "now" ? "present" : TI(st.k).z; o.onPick({ phrase: ph(), state: s, partners: ordered().slice(), grammar: chipsNow().map(c => c.k) }); }
     };
     el.onchange = e => { if (e.target.matches("[data-neg]")) { st.neg = e.target.checked; draw(true); return; } if (T.dateChange && T.dateChange(e, st)) setTimeout(() => draw(false)); };
     el.oninput = e => { if (e.target.matches("[data-othx]")) { st.other = e.target.value; clearTimeout(st.tm); st.tm = setTimeout(() => { draw(false); const i2 = el.querySelector("[data-othx]"); if (i2) { i2.focus(); const L2 = i2.value.length; i2.setSelectionRange(L2, L2); } }, 450); } };

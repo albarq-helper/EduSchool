@@ -3,7 +3,8 @@
 // Only the parent account can ask the AI (the "ai" Edge Function checks this and counts the calls), so on Reem's account
 // this does nothing and she simply sees what is already saved.
 (function () {
-  const KINDS = { verb: ["adverb", "preposition", "noun"], adj: ["adverb", "preposition"], noun: ["adjective"] };
+  const KINDS = { verb: ["adverb", "preposition", "noun"], adj: ["adverb", "preposition"], noun: ["adjective", "verb"] };
+  const CATS = ["opinion", "size", "age", "shape", "colour", "origin", "material", "type"];
   const TYPE = { verb: "doing word", adj: "describing word", noun: "naming word" };
   let checked = null;                       // Set of word ids already checked
   const busy = new Set();
@@ -27,12 +28,14 @@
   function prompt(list) {
     return `For each English word below, list common, natural word partners (collocations) a Grade 5 child would meet in stories.
 Return ONLY JSON, no other text, in this shape:
-{"words":[{"word":"insist","adverb":["insist firmly","insist politely"],"preposition":["insist on"],"noun":[],"adjective":[]}]}
+{"words":[{"word":"insist","adverb":["insist firmly","insist politely"],"preposition":["insist on"],"noun":[]},{"word":"car","adjective":{"size":["big car"],"colour":["red car"],"type":["sports car"]},"verb":["drive a car"]}]}
 Rules:
 - Every phrase must contain the word itself (base form) and be a real, everyday English collocation. No rare, old-fashioned or made-up phrases.
 - doing word: "adverb" = word + adverb (insist firmly); "preposition" = word + little word that usually follows it (insist on, depend on); "noun" = word + object (make a decision).
 - describing word: "adverb" = adverb + word (completely exhausted, very happy is too plain — prefer real partners); "preposition" = word + little word (afraid of, good at).
-- naming word: "adjective" = adjective + word (heavy rain, strong wind).
+- naming word: "adjective" is an object of groups, each a list of adjective + word, using only the groups that fit the word:
+  {"opinion":["beautiful car"],"size":["big car","small car"],"age":["new car","old car"],"shape":[],"colour":["red car"],"origin":["Japanese car"],"material":[],"type":["sports car","family car"]}
+  ("type" = what kind or what it is for). "verb" = doing word + the word, as a short phrase: ["drive a car","buy a car","ride in a car"].
 - 2 to 5 phrases per list, the most common first. Leave a list empty [] when nothing natural fits.
 Words:
 ${list.map(x => `- ${base(x.v)} (${TYPE[x.t]})`).join("\n")}`;
@@ -47,13 +50,16 @@ ${list.map(x => `- ${base(x.v)} (${TYPE[x.t]})`).join("\n")}`;
     list.forEach(({ v, t }) => {
       const a = (js.words || []).find(x => String(x.word || "").toLowerCase() === base(v)) || {};
       const own = new Set(((have.get(v.wid) || {}).own || []).map(x => x.phrase.toLowerCase())); let n = 0;
-      KINDS[t].forEach(kind => (Array.isArray(a[kind]) ? a[kind] : []).slice(0, 5).forEach(p => {
-        const phrase = String(p || "").trim().toLowerCase().replace(/\s+/g, " ");
-        if (!phrase || phrase.length > 60 || own.has(phrase) || !hasWord(phrase, v)) return;
-        own.add(phrase); n++;
-        const partner = phrase.split(" ").filter(w => !hasWord(w, v)).join(" ");
-        rows.push({ word_id: v.wid, kind, phrase, partner, position: 2000 + rows.length, tags: [] });
-      }));
+      const add = (kind, p, tags) => { let phrase = String(p || "").trim().replace(/\s+/g, " ");
+        phrase = phrase.split(" ").map(w => /^[A-Z][a-z]+$/.test(w) && /(an|ese|ish|ian|ch)$/.test(w) ? w : w.toLowerCase()).join(" ");   // keep Japanese, British, French…
+        if (!phrase || phrase.length > 60 || own.has(phrase.toLowerCase()) || !hasWord(phrase.toLowerCase(), v)) return;
+        own.add(phrase.toLowerCase()); n++;
+        const partner = phrase.split(" ").filter(w => !hasWord(w, v) && !/^(a|an|the)$/.test(w)).join(" ");
+        rows.push({ word_id: v.wid, kind, phrase, partner, position: 2000 + rows.length, tags }); };
+      KINDS[t].forEach(kind => { const val = a[kind];
+        if (Array.isArray(val)) val.slice(0, kind === "verb" ? 8 : 5).forEach(p => add(kind, p, []));
+        else if (val && typeof val === "object") CATS.forEach(c => (Array.isArray(val[c]) ? val[c] : []).slice(0, 4).forEach(p => add(kind, p, ["🎨 " + c])));   // naming words: grouped describing words
+      });
       checks.push({ word_id: v.wid, source: "ai", found: n, checked_at: new Date().toISOString() });
     });
     if (rows.length) { const ins = await App.client.from("word_partners").insert(rows);
