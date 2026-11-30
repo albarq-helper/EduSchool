@@ -60,6 +60,8 @@ li.jbar .h{width:100%;font-weight:700}li.jbar.hint{background:#f4f4f5;color:#3f3
 .bk .num{font:800 .8rem var(--f-body);color:var(--muted);min-width:1.4em;text-align:right}
 .bk .th{width:46px;height:46px;border-radius:8px;object-fit:cover;flex:none;background:var(--chip)}
 .bk .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+/* sentences keep a wide line for their words; the small buttons wrap under them when space is short */
+.bk.sent,.bk.jn,.bk.w{flex-wrap:wrap}.bk.sent .tx,.bk.jn .tx,.bk.w .tx{flex:1 1 240px;min-width:200px}.bk .gb.lwb{white-space:nowrap}
 .bk .tx b{font:800 1.05rem var(--f-display)}.bk .tx b.qt{font:700 1rem var(--f-body);font-style:italic;white-space:normal}.bk .qth{display:grid;place-items:center;font-size:1.6rem}.bk .by{display:flex;gap:6px;align-items:center;font:700 .8rem var(--f-body);color:var(--muted);margin-top:4px}.bk .by input{flex:1;min-width:0;padding:4px 8px;border:1.5px solid var(--rule);border-radius:8px;font:600 .9rem var(--f-body)}.bk .tx small{color:var(--muted);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bk.t{background:var(--sun-soft)}
 .bk.t input{flex:1;min-width:0;font:700 1rem var(--f-body);border:1px solid transparent;background:transparent;padding:6px;border-radius:8px;color:var(--ink)}
@@ -409,7 +411,7 @@ function applyClock(){const P=window.Clock&&CUR?Clock.phrases(CUR):[],PL=window.
 let OPENG=new Set(),PICK=new Set(),LWOPEN="",SPOPEN="";
 const wv=b=>b&&b.k==="w"?D[wi(b.w)]:null;
 const isVerbB=b=>{const v=wv(b);return !!(v&&Tense.isVerb(v));};
-const isNounB=b=>{const v=wv(b);return !!(v&&!Tense.isVerb(v)&&window.WordBox&&WordBox.kind(v)==="noun");};
+const isNounB=b=>{const v=wv(b);return !!(v&&!Tense.isVerb(v)&&window.WordBox&&WordBox.kind(v)==="noun"&&!(b.wb&&b.wb.frame));};
 const isAdjB=b=>{const v=wv(b);return !!(v&&!Tense.isVerb(v)&&window.WordBox&&WordBox.kind(v)==="adj");};
 const vBase=b=>String((Tense.forms(b.vb||b.w)||{}).base||clean(b.w)).toLowerCase();
 const nPhrase=b=>WordBox.np(clean(b.w),b.wb,b.p,pairsOf(wv(b)));
