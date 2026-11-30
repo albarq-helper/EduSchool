@@ -159,6 +159,7 @@
   }
   const CMPS = [["base", "plain"], ["very", "very"], ["er", "-er than"], ["est", "the -est"], ["asas", "as … as"], ["too", "too"], ["enough", "enough"]];
   function adjSentence(word, st, o) {
+    if (st && st.q && st.qw && !st.__qw && clean(word).toLowerCase() !== "how") { const r = adjSentence(word, Object.assign({}, st, { __qw: 1 }), o); return st.qw.charAt(0).toUpperCase() + st.qw.slice(1) + " " + r.replace(/^(\S+)/, w => w === "I" ? w : w.toLowerCase()); }   // Why is Jad tired?
     // ❓ "how" is an asking word: How are the people in this city? · How was Jad?
     if (clean(word).toLowerCase() === "how") { const r = adjSentence("ZZHOW", Object.assign({}, st, { q: true, neg: false, also: [], imp: false, cmp: "base" }), Object.assign({}, o, { partners: [] }));
       return "How " + r.replace(/\s*zzhow\b/i, "").replace(/[.?!]$/, "").replace(/^./, c => c.toLowerCase()) + "?"; }

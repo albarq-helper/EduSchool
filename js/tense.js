@@ -171,6 +171,8 @@
     return out;
   }
   function phrase(word, o) {
+    // ❓ an asking word in front of a question: Why do you complain…? · Where did he go?
+    if (o && o.q && o.qw && !o.__qw && !o.imp) { const r = phrase(word, { ...o, __qw: 1 }); return o.qw.charAt(0).toUpperCase() + o.qw.slice(1) + " " + r.replace(/^(\S+)/, w => w === "I" ? w : w.toLowerCase()); }
     if (o && o.shape && o.shape.k && o.shape.k !== "verb" && !o.neg && !o.q) return shapePhrase(o);
     if (o && o.shape && o.shape.k === "thing") return shapePhrase(o);
     const F = forms(word), t = T(o.tense) || T("past"), p = o.person || "she", base = F.base.split(" ")[0];
@@ -354,7 +356,7 @@
 .wb .wb-opts{margin:0 auto;padding:8px 10px;border:1.5px dashed #c7d2fe;border-radius:12px;background:#fff;width:min(100%,40em);display:flex;flex-direction:column;gap:5px;animation:tmIn .2s ease both}
 .wb .wb-grp .lab{text-transform:none;letter-spacing:0;font-size:.74rem}.wb .wb-line{width:100%}
 .wb .wb-tabs{display:inline-flex;border:1.5px solid #c7d2fe;border-radius:999px;overflow:hidden}.wb .wb-tabs button{border:0!important;border-radius:0!important}
-.wb .wb-qn{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:-2px 0 2px}.wb .wb-qn .wb-not{margin:0}.wb .wb-not input:disabled{opacity:.4}
+.wb .wb-qn{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:-2px 0 2px}.wb .wb-qw{order:9;width:100%;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:.92em}.wb .wb-qn .wb-not{margin:0}.wb .wb-not input:disabled{opacity:.4}
 .wb .wb-not{display:inline-flex;align-items:center;gap:4px;font:700 .85rem var(--f-body,system-ui);color:#3730a3;margin-left:6px;cursor:pointer}.wb .wb-not input{width:16px;height:16px;accent-color:#4338ca}
 .wb .tm-sig2{margin-top:0}.wb .tm-say{margin-bottom:2px}
 /* gentle round choices */
@@ -571,11 +573,11 @@
     let full = false; try { full = localStorage.getItem("tenseFull") === "1"; } catch (x) {}
     const F = forms(o.word), st = { full, k: o.tense || "present", p: o.person || ((o.cast || []).find(c => c && c.name) ? "c:" + (o.cast || []).find(c => c && c.name).name : "she"), d: depth(), when: o.when || "", dt: o.dt || null, dOpen: false, sh: o.shape && o.shape.k ? { ...o.shape } : { k: "verb" }, fam: null, dk: (o.dt && o.dt.kind) || "date" };
     const cast = (o.cast || []).filter(c => c && c.name);
-    st.neg = !!o.neg; st.q = !!o.q; st.md = o.modal || ""; st.gc = ""; st.imp = !!o.imp; st.tag = !!o.tag; st.sty = o.sty || ""; st.invA = o.invA || "rarely"; st.pas = o.pas ? { on: true, ...o.pas } : { on: false, obj: "", many: false, by: true };
+    st.neg = !!o.neg; st.q = !!o.q; st.qw = o.qw || ""; st.md = o.modal || ""; st.gc = ""; st.imp = !!o.imp; st.tag = !!o.tag; st.sty = o.sty || ""; st.invA = o.invA || "rarely"; st.pas = o.pas ? { on: true, ...o.pas } : { on: false, obj: "", many: false, by: true };
     // who the tag is about: "she" for Rover the girl, "they" for many, nothing when we can't know
     const tagPrOf = p => { if (PRON.some(r => r.k === p)) return p; const n = String(p); if (/^c:/.test(n)) { const c = cast.find(x => "c:" + x.name === n); return c ? prOf(c) : ""; }
       if (/^n2:/.test(n)) return "they"; if (/(son|father|brother|grandfather|uncle)$/i.test(n)) return "he"; if (/(daughter|mother|sister|grandmother|aunt)$/i.test(n)) return "she"; return ""; };
-    const POf = shp => ({ tense: st.k, person: st.p, when: st.when, partners: ppFull(), shape: shp, neg: st.neg, q: st.q && !st.imp, modal: shp || st.imp ? "" : st.md, imp: st.imp,
+    const POf = shp => ({ tense: st.k, person: st.p, when: st.when, partners: ppFull(), shape: shp, neg: st.neg, q: st.q && !st.imp, qw: st.q ? st.qw || "" : "", modal: shp || st.imp ? "" : st.md, imp: st.imp,
       tag: st.tag && !st.q && !st.imp && st.md !== "sure" && st.md !== "might", tagPr: tagPrOf(st.p), pas: st.pas.on && st.pas.obj.trim() && !shp && !st.imp ? { obj: st.pas.obj.trim(), many: st.pas.many, by: st.pas.by } : null,
       sty: !shp && !st.imp && !st.q ? st.sty : "", invA: st.invA });
     // saved partners may carry their finishing words ("insist on going home" → "insist on" + "going home")
@@ -725,7 +727,7 @@
           const PO = POf(shp), ph = thing ? thingPhrase(st.sh) : phrase(o.word, PO);
           o.onPick({ partners: ppFull(), tense: thing ? null : st.k, person: st.p, who: subjOf(st.p), when: thing ? "" : st.when, dt: thing ? null : st.dt,
           form: thing ? (st.sh.many ? PL(st.sh.w) : st.sh.w) : PO.imp || PO.pas ? ph : (() => { const X = Tense_vp(F, T(st.k), st.p, PO); return st.neg ? [NEG[X.aux] || X.aux + " not", X.rest].filter(Boolean).join(" ") : X.vp; })(),
-          phrase: ph, shape: shp, neg: thing ? false : st.neg, q: thing ? false : PO.q, modal: thing ? "" : PO.modal, imp: thing ? false : PO.imp, tag: thing ? false : PO.tag, tagPr: PO.tagPr, pas: thing ? null : PO.pas, sty: thing ? "" : PO.sty, invA: PO.invA,
+          phrase: ph, shape: shp, neg: thing ? false : st.neg, q: thing ? false : PO.q, qw: thing ? "" : PO.qw || "", modal: thing ? "" : PO.modal, imp: thing ? false : PO.imp, tag: thing ? false : PO.tag, tagPr: PO.tagPr, pas: thing ? null : PO.pas, sty: thing ? "" : PO.sty, invA: PO.invA,
           grammar: thing ? [] : chipsOf(F, T(st.k), st.p, PO).map(c => c.k) }); } };
     el.oninput = e => { if (e.target.matches && e.target.matches("[data-pobj]")) { st.pas.obj = e.target.value; clearTimeout(st.pt); st.pt = setTimeout(() => { const pos = e.target.selectionStart; draw(false); const i2 = el.querySelector("[data-pobj]"); if (i2) { i2.focus(); try { i2.setSelectionRange(pos, pos); } catch (x) {} } }, 500); } };
     const addOwnPair = (w, kind) => { w = String(w || "").trim().toLowerCase(); if (!w) return; const ph = ownPhrase(kind, w, o.word);
@@ -781,9 +783,10 @@
     },
     opts: (items, cur, mk) => `<div class="tm-opts">${items.map(([v, big, small]) => `<button type="button" class="tm-o${cur === v ? " on" : ""}" ${mk(v)}><b>${big}</b>${small ? `<small>${small}</small>` : ""}</button>`).join("")}</div>`,
     // ❓ question · 🚫 not · 👉 telling to: small tick boxes under the sentence, the same in every box
-    qn: (st, canImp, onlyQ) => `<div class="wb-qn"><label class="wb-not"><input type="checkbox" data-kq ${st.q ? "checked" : ""}${st.imp ? " disabled" : ""}> ❓ question</label>${onlyQ ? "" : `<label class="wb-not"><input type="checkbox" data-kn ${st.neg ? "checked" : ""}> 🚫 not</label>`}${canImp ? `<label class="wb-not"><input type="checkbox" data-ki ${st.imp ? "checked" : ""}> 👉 telling to</label>` : ""}</div>`,
+    qn: (st, canImp, onlyQ) => `<div class="wb-qn">${st.q && !onlyQ ? `<span class="wb-qw">${[["", "yes / no"], ["why", "why?"], ["where", "where?"], ["when", "when?"], ["how", "how?"]].map(([v, l]) => `<label class="wb-not"><input type="radio" name="qw${Math.random().toString(36).slice(2, 7)}" data-kqw="${v}" ${(st.qw || "") === v ? "checked" : ""}> ${l}</label>`).join("")}</span>` : ""}<label class="wb-not"><input type="checkbox" data-kq ${st.q ? "checked" : ""}${st.imp ? " disabled" : ""}> ❓ question</label>${onlyQ ? "" : `<label class="wb-not"><input type="checkbox" data-kn ${st.neg ? "checked" : ""}> 🚫 not</label>`}${canImp ? `<label class="wb-not"><input type="checkbox" data-ki ${st.imp ? "checked" : ""}> 👉 telling to</label>` : ""}</div>`,
     qnChange(e, st) { const t = e.target; if (!t.matches) return false;
-      if (t.matches("[data-kq]")) { st.q = t.checked; if (st.q) st.imp = false; } else if (t.matches("[data-kn]")) st.neg = t.checked; else if (t.matches("[data-ki]")) { st.imp = t.checked; if (st.imp) st.q = false; } else return false;
+      if (t.matches("[data-kqw]")) st.qw = t.dataset.kqw; else
+      if (t.matches("[data-kq]")) { st.q = t.checked; if (st.q) st.imp = false; else st.qw = ""; } else if (t.matches("[data-kn]")) st.neg = t.checked; else if (t.matches("[data-ki]")) { st.imp = t.checked; if (st.imp) st.q = false; } else return false;
       st.gc = ""; return true; },
     // tabs and characters only change what is shown: true when handled
     click(e, getUi) { const t = e.target.closest("[data-kwt],[data-kwc]"); if (!t) return false; const ui = getUi(t.dataset.kui || ""); if (!ui) return false;
