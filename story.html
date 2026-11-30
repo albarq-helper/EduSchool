@@ -473,8 +473,10 @@ function gClause(i,form){const g0=gInfo(i);if(g0.fixed)return g0.fixed.replace(/
   return [v,g.objT,...ex].filter(Boolean).join(" ");}
 const LOW=/^(who|why|where|when|she|he|it|we|you|they|there|this|that|these|those|a|an|the|my|your|his|her|our|their|do|does|did|is|are|am|was|were|can|could|will|would|has|have|had|should|must|might|let's|don't|doesn't|didn't|be|every|each|some|any|no|another|which|what|how|one|two|three|many|all)\b/i;
 // one joining step: what is built so far (a) + the next purple sentence (i2) with the joiner w
+// small first letter inside a sentence, except I and real names (Jad, Aunt Mona): "Minister, bring me…" · "a language that sane people…"
+const loS=x=>{x=String(x||"");if(/^I\b/.test(x))return x;const nm=(typeof cast==="function"?cast():[]).map(castName).filter(n=>n&&!/^the /i.test(n));if(nm.some(n=>x.startsWith(n)))return x;return x.charAt(0).toLowerCase()+x.slice(1);};
 const SAYV=/^(say|think|know|believe|hope|feel|tell|hear|see|understand|decide|mean|show|dream|wish|promise|remember|forget)$/;
-function joinStep(a,i1,i2,w,jf,prevW,iP){const c=gText(i2,gInfo(i1).person),q=/\?$/.test(a)||/\?$/.test(c)?"?":".",st=x=>x.replace(/[.?!]$/,""),lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
+function joinStep(a,i1,i2,w,jf,prevW,iP){const c=gText(i2,gInfo(i1).person),q=/\?$/.test(a)||/\?$/.test(c)?"?":".",st=x=>x.replace(/[.?!]$/,""),lo=loS;
   // after "to …" or "…ing", and / or go on the same way: to help people and to tell the truth
   if(["and","or"].includes(w)&&(prevW==="to"||prevW==="ing"))return `${st(a)} ${w} ${prevW==="to"?"to "+gClause(i2,"base"):gClause(i2,"ing")}${q}`;
   if(w==="to"){const g2=gInfo(i2);if(isAsk(g2.obj)){const np=nPhrase(g2.obj),cl=gClause(i2,"base").replace(new RegExp("\\s*"+np.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"$"),"");return `${st(a)} ${np} to ${cl}.`;}   // chose carefully which wolf to feed
@@ -491,14 +493,14 @@ function joinStep(a,i1,i2,w,jf,prevW,iP){const c=gText(i2,gInfo(i1).person),q=/\
   let c2=lo(st(c));const p1=gInfo(i1).person,p2x=gInfo(i2).person,p2=p2x==="n1:(who?)"?p1:p2x;
   if(["and","but","or"].includes(w)&&p1===p2&&q==="."){const sj=Tense.subjOf(p2);if(c2.toLowerCase().startsWith(sj.toLowerCase()+" "))c2=c2.slice(sj.length+1);}
   return `${st(a)}${w==="but"||w==="so"?",":""} ${w} ${c2}${q}`;}
-function partText(k){const B=CUR.blocks,R=jRuns(k),n=R.indexOf(runAt(k)[0]);if(n<=0)return gText(k);const w=B[R[n-1]].jc,pw=n>1?B[R[n-2]].jc:"",lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
+function partText(k){const B=CUR.blocks,R=jRuns(k),n=R.indexOf(runAt(k)[0]);if(n<=0)return gText(k);const w=B[R[n-1]].jc,pw=n>1?B[R[n-2]].jc:"",lo=loS;
   if(w==="to")return "to "+gClause(k,"base");if(w==="ing")return "… "+gClause(k,"ing");if(["and","or"].includes(w)&&(pw==="to"||pw==="ing"))return `${w} ${pw==="to"?"to "+gClause(k,"base"):gClause(k,"ing")}`;
   return `${jLab(w)} ${lo(gText(k))}`;}
 function jText(i){const R=jRuns(i),B=CUR.blocks;let t=gText(R[0]),prev="";
   for(let n=1;n<R.length;n++){const w=B[R[n-1]].jc;t=joinStep(t,R[0],R[n],w,R.length===2&&B[R[0]].jf,prev,R[n-1]);prev=w;}return t;}
 // 🗣️ a sentence (purple or black) can be said by a character: “Wise man, I have a problem,” the young man said kindly.
 const SAYHOW=[["","—","just said"],["kindly","kindly","in a nice way"],["quietly","quietly","not loud"],["softly","softly","gently"],["sadly","sadly","feeling sad"],["angrily","angrily","feeling angry"],["happily","happily","feeling happy"],["loudly","loudly","with a big voice"]];
-function speech(t,f,known){if(!f||!f.sp)return t;const lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x,c=cast().find(x=>castName(x)===f.sp),pr=c&&Tense.prOf?(Tense.PRON.find(r=>r.k===Tense.prOf(c))||{}).sub:"",nm=known&&pr?pr:f.sp.replace(/^The /,"the "),how=f.sh?" "+f.sh:"";
+function speech(t,f,known){if(!f||!f.sp)return t;const lo=loS,c=cast().find(x=>castName(x)===f.sp),pr=c&&Tense.prOf?(Tense.PRON.find(r=>r.k===Tense.prOf(c))||{}).sub:"",nm=known&&pr?pr:f.sp.replace(/^The /,"the "),how=f.sh?" "+f.sh:"";
   const voc=f.sv?f.sv.replace(/^the /i,"").replace(/^./,c=>c.toUpperCase()):"";let inner=voc?`${voc}, ${lo(t)}`:t;
   if(/!$/.test(inner)&&["kindly","quietly","softly","sadly","happily",""].includes(f.sh||""))inner=inner.replace(/!$/,".");   // "Tell me about them," he said kindly.
   const q=/\?$/.test(inner),ex=/!$/.test(inner);if(!q&&!ex)inner=inner.replace(/\.$/,",");
