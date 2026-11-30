@@ -191,7 +191,7 @@ li.jbar .h{width:100%;font-weight:700}li.jbar.hint{background:#f4f4f5;color:#3f3
 .tchip{display:inline-block;margin-left:6px;font:800 .78rem var(--f-body);color:#4338ca;background:#e0e7ff;border-radius:999px;padding:1px 8px;vertical-align:middle}
 .wxdif{border-left:4px solid #f97316;padding:4px 0 4px 10px;margin:8px 0}.wxdif p{margin:2px 0 6px}.wxw.on{border-color:#fdba74;background:#fff7ed}
 </style>
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261130f"></script><script src="js/wordbox.js?v=20261130i"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261129p"></script><link rel="stylesheet" href="css/vendor/air-datepicker.css"><link rel="stylesheet" href="css/vendor/nouislider.min.css"><script src="js/vendor/air-datepicker.js"></script><script src="js/vendor/nouislider.min.js"></script><script src="js/storyclock.js?v=20261129z"></script><script src="js/partnerfill.js?v=20261130d"></script><script src="js/talk.js?v=20261128e"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261130g"></script><script src="js/wordbox.js?v=20261130j"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261130a"></script><link rel="stylesheet" href="css/vendor/air-datepicker.css"><link rel="stylesheet" href="css/vendor/nouislider.min.css"><script src="js/vendor/air-datepicker.js"></script><script src="js/vendor/nouislider.min.js"></script><script src="js/storyclock.js?v=20261129z"></script><script src="js/partnerfill.js?v=20261130d"></script><script src="js/talk.js?v=20261130a"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
 </head><body>
 <div class="wrap" style="max-width:1280px">
   <div class="head2">
@@ -287,7 +287,7 @@ const libBase=()=>{const out=[],seen=new Set();selBoxes().forEach(b=>b.idx.forEa
 let ACT=null;
 // a / an / the: only naming words (nouns) from the dictionary get the article button in joiner boxes
 Joiners.isPerson=w=>{const v=D[wi(w)];return !!v&&(v.tags||[]).some(t=>/^Naming: people/i.test(t));};
-Joiners.isNoun=w=>{const v=D[wi(w)];return !!v&&!v.author&&v.boxKind!=="link"&&(v.tags||[]).some(t=>/^Naming/.test(t));};
+Joiners.castObjs=()=>cast();Joiners.isNoun=w=>{const v=D[wi(w)];return !!v&&!v.author&&v.boxKind!=="link"&&(v.tags||[]).some(t=>/^Naming/.test(t));};
 function fillSlot(i){if(!ACT||!CUR)return false;const b=CUR.blocks[ACT[0]];if(!b||(b.k!=="j"&&b.k!=="d")){ACT=null;return false;}const v=D[i];if(!v)return false;
   if(b.k==="d"){const o=b.o;if(Tense.isVerb(v)&&!o.v)o.v=v.w;else{const w=clean(v.w);o.rest=[(o.rest||"").trim(),w.charAt(0).toLowerCase()+w.slice(1)].filter(Boolean).join(" ");}
     if(o.v)ACT=null;changed();drawBoard();return true;}
@@ -524,6 +524,12 @@ $("addTalk").onclick=()=>{const b=Talk.make(cast());addBlock(b);ACT=[CUR.blocks.
 // 💬 conversation frames
 const nextSpeaker=b=>{const N=cast().map(castName).filter(Boolean);if(!N.length)return "";const said=[b.o.by,...(b.r||[]).map(r=>r.by)];return N.find(n=>!said.includes(n))||N.find(n=>n!==said[said.length-1])||N[0];};
 $("board").addEventListener("click",e=>{const db=e.target.closest(".dbox");if(!db)return;e.stopPropagation();const t=e.target,d=x=>(t.closest(`[data-${x}]`)||{}).dataset,pr=v=>v.split("|"),B=CUR.blocks;let x;
+  // 👤 who says it / about who / who agrees: the same panels as the word boxes
+  if(window.Tense&&Tense.kit&&Tense.kit.click(e,key=>/^t:/.test(key)?(Talk.TUI[key.slice(2)]=Talk.TUI[key.slice(2)]||{}):null))return drawBoard();
+  if((x=d("dpk"))&&x.dpk){const i=x.dpk.indexOf("|"),k=x.dpk.slice(0,i),key=x.dpk.slice(i+1);Talk.TO[k]=Talk.TO[k]===key?"":key;return drawBoard();}
+  if((x=d("dset"))&&x.dset!=null){const [k,f,n,...vv]=pr(x.dset),v=vv.join("|"),b=B[+k];
+    if(f==="by"){if(+n<0)b.o.by=v;else b.r[+n].by=v;}else if(f==="who")b.o.who=v;else b.r[+n].who=v;
+    Talk.TO[k]="";changed();return drawBoard();}
   if((x=d("dopt"))&&x.dopt){const [k,key]=pr(x.dopt),b=B[+k];b.o[key]=!b.o[key];changed();return drawBoard();}
   if((x=d("dmode"))&&x.dmode){const [k,m]=pr(x.dmode),b=B[+k];b.o.mode=m;b.r=(b.r||[]).filter(r=>Talk.kinds(b.o).some(([kk])=>kk===r.kind));changed();return drawBoard();}
   if((x=d("dt"))&&x.dt){const [k,v]=pr(x.dt);B[+k].o.t=v;changed();return drawBoard();}
@@ -552,7 +558,13 @@ $("board").addEventListener("click",e=>{const jb=e.target.closest(".jbox");if(!j
   if((x=d("jlv"))&&x.jlv){const [k,v]=pr(x.jlv);B[+k].lv=v;changed();return drawBoard();}
   if((x=d("jmf"))&&x.jmf!=null){const b=B[+x.jmf];b.mf=!b.mf;changed();return drawBoard();}
   if((x=d("jopt"))&&x.jopt){const [k,key,val]=pr(x.jopt),b=B[+k];b[key]=val==="!"?!b[key]:val;changed();return drawBoard();}
-  if((x=d("jart"))&&x.jart){const [k,n]=pr(x.jart).map(Number),s=B[k].s[n];s.a=s.a==="a"?"the":s.a==="the"?"":"a";changed();return drawBoard();}
+  // 👤 who and a / the open the same panels as the word boxes
+  if(window.Tense&&Tense.kit&&Tense.kit.click(e,key=>/^j:/.test(key)?Joiners.ui(key.slice(2)):null))return drawBoard();
+  if((x=d("jwhoopen"))&&x.jwhoopen){const i=x.jwhoopen.indexOf("|"),k=+x.jwhoopen.slice(0,i),key=x.jwhoopen.slice(i+1);Joiners.setOpen(k,Joiners.isOpen(k,"who:"+key)?"words":"who:"+key);SEL=k;return drawBoard();}
+  if((x=d("jwhoset"))&&x.jwhoset!=null){const ps=x.jwhoset.split("|"),k=+ps[0],v=ps.pop(),key=ps.slice(1),b=B[k];
+    if(key[0]==="s")b.s[+key[2]].who=v;else if(key[0]==="who0")b.who0=v;else b.w0=v;Joiners.setOpen(k,"words");changed();return drawBoard();}
+  if((x=d("jart"))&&x.jart){const [k,n]=pr(x.jart).map(Number);Joiners.setOpen(k,Joiners.isOpen(k,"art:"+n)?"words":"art:"+n);SEL=k;return drawBoard();}
+  if((x=d("jartset"))&&x.jartset){const [k,n,v]=x.jartset.split("|");B[+k].s[+n].a=v;Joiners.setOpen(+k,"words");changed();return drawBoard();}
   if(t.closest("input,select"))return;
   if((x=d("jslot"))&&x.jslot){const [k,n]=pr(x.jslot).map(Number);ACT=ACT&&ACT[0]===k&&ACT[1]===n?null:[k,n];SEL=k;drawBoard();}},true);
 $("board").addEventListener("change",e=>{const t=e.target;

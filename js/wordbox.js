@@ -227,11 +227,8 @@
     const tabsHtml = (tabs, cur, attr) => `<div class="tm-tabs">${tabs.map(([kk, l]) => `<button type="button" ${attr}="${kk}" aria-selected="${cur === kk}">${l}</button>`).join("")}</div>`;
     const charsHtml = (cur2, at) => `<div class="tm-chars">${cast.map(x => `<button type="button" class="tm-ch${x.name === cur2 ? " on" : ""}" ${at || "data-nwc"}="${esc(x.name)}">${esc(x.emoji || "🙂")} ${esc(x.name)}</button>`).join("")}</div>`;
     const opt2 = (attr, val, on, big, small) => `<button type="button" class="tm-o${on ? " on" : ""}" ${attr}="${esc(val)}"><b>${big}</b><small>${small}</small></button>`;
-    const whoRow = () => { if (/^c:/.test(st.p)) st.wc = st.p.slice(2); const c = cast.find(x => x.name === st.wc), pr = c ? prC(c) : null, wt = cast.length ? st.wt : "pron";
-      const body = wt === "pron" ? `<div class="tm-pron">${PR().map(x => `<button type="button" class="tm-pc${st.p === x.k ? " on" : ""}" data-wp="${x.k}"><b>${x.k === "i" ? "I" : x.sub}</b><span class="ar" dir="rtl">${x.ar || ""}</span></button>`).join("")}</div>`
-        : charsHtml(st.wc) + (c && pr.sub ? `<div class="tm-opts">${opt2("data-wp", "c:" + c.name, st.p === "c:" + c.name, `${esc(c.emoji || "🙂")} ${esc(c.name)}`, "use the name")}${opt2("data-wp", pr.k, st.p === pr.k, pr.sub.charAt(0).toUpperCase() + pr.sub.slice(1), `when we already know who (${esc(c.name)} → ${pr.sub})`)}</div>
-          <p class="tm-tip">${esc(c.name)} → <b>${pr.sub}</b> · ${pr.obj} · ${pr.adj} · ${pr.pos} · ${pr.ref}. You can change it in 🎭 Characters.</p>` : "");
-      return pick("who", "Who?", "", `<div class="tm-whop">${cast.length ? tabsHtml([["char", "🎭 My characters"], ["pron", "🙋 Pronouns"]], wt, "data-nwt") : ""}${body}</div>`); };
+    const whoUi = { wt: cast.length ? "char" : "pron", wc: "" };
+    const whoRow = () => pick("who", "Who?", "", T.kit.who(whoUi, cast, st.p, v2 => `data-wp="${esc(v2)}"`, "who"));
     const L = () => beTimes(st.d).map(TI);
     function whenRows() {
       const t = TI(st.k);
@@ -279,12 +276,14 @@
         const lw = clean(word).toLowerCase(), framed = !!st.frame;
         // 1 · how many?
         const nums = st.c ? [["1", "one"], ["many", "many"]].concat(Object.keys(NUMW).map(n2 => [n2, n2])) : [];
-        pick("num", "How many?", "", (st.c ? grp("How many?", nums.map(([n2, l]) => pill("data-num", n2, st.num === n2, esc(l), n2 === "1" ? "just one" : n2 === "many" ? "more than one" : NUMW[n2])).join("")) : "")
-          + grp("Can you count it?", pill("data-cnt", "1", st.c, st.c ? `🧮 yes: one ${esc(lw)}, two ${esc(plural(word))}` : `🫗 no: some ${esc(lw)}, much ${esc(lw)}`, "Tap to change")));
+        const nTab = st.c ? "c" : "u";
+        pick("num", "How many?", "", `<div class="tm-whop"><div class="tm-tabs"><button type="button" data-cnt="c" aria-selected="${st.c}">🧮 I can count it</button><button type="button" data-cnt="u" aria-selected="${!st.c}">🫗 I can't count it</button></div>
+          ${st.c ? T.kit.opts([["1", `one ${esc(lw)}`, "just one"], ["many", esc(plural(word)), "more than one"]].concat(Object.keys(NUMW).map(n2 => [n2, `${NUMW[n2]} ${esc(plural(word))}`, n2])), st.num, v2 => `data-num="${v2}"`)
+            : `<p class="tm-tip">You can't count ${esc(lw)}: no a / an and no -s. Say how much in 🏷️ Which? (some, much, a little, a lot of).</p>`}</div>`);
         items.push({ k: "num", ico: "num", name: "How many", val: !st.c ? "can't count" : st.num === "1" ? "one" : st.num === "many" ? "many" : NUMW[st.num], on: !st.c || st.num !== "1" });
         // 2 · which one? (fits the number)
         if (st.frame === "point") { const many = isMany(st, st.c), L2 = many ? ["these", "those"] : ["this", "that"], cur = many ? (st.ptr === "that" || st.ptr === "those" ? "those" : "these") : (st.ptr === "that" || st.ptr === "those" ? "that" : "this");
-          pick("det", "Which?", "", grp("Near or far?", L2.map((x, i2) => pill("data-ptr", x, cur === x, `${esc(x)} ${i2 ? "(far)" : "(near)"}`)).join(""))); items.push({ k: "det", ico: "which", name: "Which", val: cur, on: cur !== "this" && cur !== "these" }); }
+          pick("det", "Which?", "", `<div class="tm-whop">${T.kit.opts(L2.map((x, i2) => [x, `${x} ${esc(many ? plural(word) : lw)}`, i2 ? "far away 👉" : "near me 👇"]), cur, v2 => `data-ptr="${v2}"`)}</div>`); items.push({ k: "det", ico: "which", name: "Which", val: cur, on: cur !== "this" && cur !== "these" }); }
         else { const cur = detNow(st, st.c), L2 = whichList(st, st.c), ex1 = d => detLab(d) ? `${detLab(d === "a" ? T.AN(lw) : d)} …` : "";
           // the same panel as Who?: tabs for each kind of little word, cards with what it means
           const POSSK = { my: "i", your: "you", his: "he", her: "she", its: "it", our: "we", their: "they" }, gOf = d => /^c:/.test(d) ? "char" : ["", "a", "the"].includes(d) ? "art" : ["this", "that", "these", "those"].includes(d) ? "point" : POSSK[d] ? "pron" : "amt";
@@ -315,9 +314,9 @@
         if (!st.imp) whoItem();
         const CMI = { base: ["✏️", "just the word"], very: ["💪", "a lot"], er: ["⚖️", "more than another"], est: ["🏆", "the most of all"], asas: ["🟰", "the same"], too: ["🚨", "more than is OK"], enough: ["👌", "as much as needed"] };
         let cp = "";
-        if (st.cmp === "er" || st.cmp === "asas") cp += `<div class="tm-sayit"><span class="lab">${st.cmp === "er" ? "than" : "as"}</span>${cast.filter(c => "c:" + c.name !== st.p).map(c => pill("data-oth", c.name, st.other === c.name, `${esc(c.emoji || "🙂")} ${esc(c.name)}`)).join("")}
+        if (st.cmp === "er" || st.cmp === "asas") cp += `<div class="tm-whop"><b class="tm-tip" style="margin:0">${st.cmp === "er" ? "… than who?" : "… as who?"}</b><div class="tm-chars">${cast.filter(c => "c:" + c.name !== st.p).map(c => `<button type="button" class="tm-ch${st.other === c.name ? " on" : ""}" data-oth="${esc(c.name)}">${esc(c.emoji || "🙂")} ${esc(c.name)}</button>`).join("")}</div>
           <input type="text" maxlength="30" data-othx value="${esc(cast.some(c => c.name === st.other) ? "" : st.other)}" placeholder="someone or something" style="border:1.5px solid #c7d2fe;border-radius:999px;padding:3px 10px;font:inherit;min-width:10em"></div>`;
-        if (st.cmp === "est") cp += `<div class="tm-sayit"><span class="lab">Of what?</span>${[["", "—"], ["in the class", "in the class"], ["in the world", "in the world"], ["in the family", "in the family"], ["of all", "of all"]].map(([v2, l]) => pill("data-plc", v2, st.place === v2, esc(l))).join("")}</div>`;
+        if (st.cmp === "est") cp += `<div class="tm-whop"><b class="tm-tip" style="margin:0">… of what?</b>${T.kit.opts([["", "—", "just the best"], ["in the class", "in the class", ""], ["in the world", "in the world", ""], ["in the family", "in the family", ""], ["of all", "of all", ""]], st.place, v2 => `data-plc="${esc(v2)}"`)}</div>`;
         P.cmp = T.cards(CMPS.map(([kk, l]) => T.card(`data-cmp="${kk}"`, st.cmp === kk, CMI[kk][0], l, CMI[kk][1], ex({ cmp: kk }))).join("")) + cp; items.push({ k: "cmp", ico: "cmp", name: "Compare", val: (CMPS.find(c => c[0] === st.cmp) || CMPS[0])[1], on: st.cmp !== "base" });
       }
       const bare = k === "noun" && !st.frame;
@@ -346,7 +345,7 @@
       let x;
       if ((x = g("data-prow"))) { st.prow = st.prow === x.dataset.prow ? "" : x.dataset.prow; draw(false); setTimeout(() => { const s2 = el.querySelector("[data-psearch]"); if (s2) s2.focus(); }); return; }
       if ((x = g("data-pown"))) { addOwn(x.dataset.pown, x.dataset.pk); return; }
-      if ((x = g("data-nwt"))) { st.wt = x.dataset.nwt; return draw(false); }
+      if (T.kit.click(e, key => key === "who" ? whoUi : null)) return draw(false);
       if ((x = g("data-ndt"))) { st.dt2 = x.dataset.ndt; return draw(false); }
       if ((x = g("data-nwc"))) { st.wc = x.dataset.nwc; return draw(false); }
       if ((x = g("data-nwc2"))) { st.wc2 = x.dataset.nwc2; return draw(false); }
@@ -363,7 +362,7 @@
       if ((x = g("data-btd"))) { st.d = +x.dataset.btd; try { localStorage.setItem("tenseDepth", st.d); } catch (y) {} return draw(false); }
       if (g("data-bfull")) { st.full = !st.full; try { localStorage.setItem("tenseFull", st.full ? "1" : "0"); } catch (y) {} return draw(false); }
       if ((x = g("data-fr"))) { st.frame = x.dataset.fr; st.nv = ""; st.gc = ""; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
-      if (g("data-cnt")) { st.c = !st.c; st.det = ""; st.num = "1"; st.gc = st.c ? "count" : "uncount"; return draw(true); }
+      if ((x = g("data-cnt"))) { if ((x.dataset.cnt === "c") === !!st.c) return; st.c = !st.c; st.det = ""; st.num = "1"; st.gc = st.c ? "count" : "uncount"; return draw(true); }
       if ((x = g("data-det"))) { st.det = x.dataset.det; st.gc = ""; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
       if ((x = g("data-ptr"))) { st.ptr = x.dataset.ptr; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
       if ((x = g("data-wp"))) { st.p = x.dataset.wp; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }

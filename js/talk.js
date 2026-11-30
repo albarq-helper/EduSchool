@@ -129,27 +129,40 @@
 .dl .say{font:800 1rem var(--f-display,system-ui);color:#0f172a}.dl.op .say{color:#075985}.dl .x{border:0;background:none;color:#94a3b8;cursor:pointer}
 .dadd{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.dadd small{font:700 .78rem var(--f-body,system-ui);color:#64748b}
 .dadd button{border:1.5px dashed #7dd3fc;background:#fff;border-radius:999px;padding:3px 9px;font:800 .78rem var(--f-body,system-ui);cursor:pointer;color:#075985}
+.dbox .jwho{border:1.5px solid #c7d2fe;background:#fff;border-radius:999px;padding:3px 10px;font:800 .82rem var(--f-body,system-ui);color:#3730a3;cursor:pointer}.dbox .jwho.on{background:#4338ca;color:#fff;border-color:#4338ca}.dpanel{display:block;width:100%}
 .dtip{font-size:.82rem;color:#0369a1}`;
   const addCss = () => { if (!document.getElementById("talk-css")) { const s = document.createElement("style"); s.id = "talk-css"; s.textContent = css; document.head.appendChild(s); } };
-  const spk = (k, n, cur, names) => `<select data-dby="${k}|${n}" aria-label="Who says it">${["", ...names].map(x => `<option value="${esc(x)}"${(cur || "") === x ? " selected" : ""}>${x ? esc(x) : "(someone)"}</option>`).join("")}</select>`;
+  // 👤 every "who" opens the same panels as the word boxes (🎭 My characters · 🙋 Pronouns), right under its line
+  const TO = {}, TUI = {};
+  const whoLab = w => !w ? "someone" : /^c:/.test(w) ? w.slice(2) : w === "i" ? "I" : w;
+  const btn = (k, key, lab, title) => `<button type="button" class="jwho${TO[k] === key ? " on" : ""}" data-dpk="${k}|${key}" title="${esc(title)}">👤 ${esc(lab)} ▾</button>`;
   function frame(b, k, act, cast) {
+    const castO = (cast || []).filter(c => c && (c.name || "").trim()), K = window.Tense && Tense.kit;
+    const panel = key => { if (TO[k] !== key || !K) return ""; const [f, n] = key.split(":"), set = v => `data-dset="${k}|${f}|${n || ""}|${esc(v)}"`;
+      if (f === "by") { const cur = n === "-1" ? b.o.by : (b.r[+n] || {}).by;
+        return `<span class="dpanel"><div class="tm-whop"><b class="tm-tip" style="margin:0">Who says it?</b><div class="tm-chars">${castO.map(c => `<button type="button" class="tm-ch${cur === c.name ? " on" : ""}" ${set(c.name)}>${esc(c.emoji || "🙂")} ${esc(c.name)}</button>`).join("")}<button type="button" class="tm-ch${!cur ? " on" : ""}" ${set("")}>🙂 someone</button></div></div></span>`; }
+      if (f === "who") return `<span class="dpanel">${K.who(TUI[k] = TUI[k] || {}, castO, b.o.who, set, "t:" + k)}</span>`;
+      const cur = (b.r[+n] || {}).who || "i";
+      return `<span class="dpanel"><div class="tm-whop"><b class="tm-tip" style="margin:0">Who agrees?</b>${K.opts([["i", "I", "me"], ["we", "we", "all of us"]].concat(castO.map(c => ["c:" + c.name, `${esc(c.emoji || "🙂")} ${esc(c.name)}`, "use the name"])), cur, set)}</div></span>`; };
+    const spk = (k2, n, cur) => btn(k2, "by:" + n, cur || "someone", "Who says it");
     addCss(); const o = b.o, names = (cast || []).map(c => (c.name || "").trim()).filter(Boolean), t = T(o.t), on = act && act[0] === k && act[1] === "o";
     const whoOpts = [["you", "you"], ["i", "I"], ["we", "we"], ["they", "they"], ["he", "he"], ["she", "she"], ["it", "it"], ...names.map(n => ["c:" + n, n])];
     const op = `<span class="dop${o.v || t.noVerb ? " full" : ""}${on ? " act" : ""}" data-dslot="${k}" title="Tap, then pick a doing word on the left">
-      <select data-dwho="${k}" aria-label="About who">${whoOpts.map(([v, l]) => `<option value="${esc(v)}"${o.who === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>
+      ${btn(k, "who", whoLab(o.who), "About who")}
       ${t.noVerb ? `<span class="dv">${esc(o.t === "was" ? "was / were" : "am / is / are")}</span>` : o.v ? `<span class="dv">${esc(clean(o.v).toLowerCase())}</span><button type="button" class="x" data-dvx="${k}" aria-label="Take away the verb">✕</button>` : `<span class="ph" style="color:#0284c7;font-weight:700">⬚ ${on ? "pick a doing word" : "doing word"}</span>`}
       <input data-drest="${k}" value="${esc(o.rest || "")}" placeholder="${t.noVerb ? "tired, at home…" : "+ more words"}" aria-label="More words"><label><input type="checkbox" data-dneg="${k}"${o.neg ? " checked" : ""}> not</label></span>`;
+    const opP = panel("who");
     const ls = lines(b, cast), used = new Set((b.r || []).map(r => r.kind));
     return `<span class="dbox"><span class="dhd"><span class="jt">💬 Conversation</span><span class="dseg">${MODES.map(([m, l]) => `<button type="button" data-dmode="${k}|${m}" aria-pressed="${o.mode === m}">${esc(l)}</button>`).join("")}</span></span>
       <span class="dseg" title="Time">${TIMES.map(x => `<button type="button" data-dt="${k}|${x.k}" aria-pressed="${o.t === x.k}" title="${esc(x.ex)}">${esc(x.name)}</button>`).join("")}</span>
-      ${op}
-      <span class="dl op">${spk(k, -1, o.by, names)}<span class="say">${esc(ls[0].text)}</span></span>
+      ${op}${opP}
+      <span class="dl op">${spk(k, -1, o.by)}<span class="say">${esc(ls[0].text)}</span></span>${panel("by:-1")}
       ${o.v || t.noVerb ? `<span class="dseg"><button type="button" data-dopt="${k}|rep" aria-pressed="${!!o.rep}" title="Tell it later: what did they say?">🗣️ ${esc(o.by || "She")} said…</button>${canPol(o) ? `<button type="button" data-dopt="${k}|pol" aria-pressed="${!!o.pol}" title="Ask politely">🙏 polite</button>` : ""}</span>` : ""}
       ${o.rep && (o.v || t.noVerb) ? `<span class="dl"><span class="say" style="color:#7c3aed">🗣️ ${esc(reported(o, cast))}</span></span><span class="dtip">💡 Telling what someone said: the time goes one step back (like → liked, will → would, can → could) and I / you change to fit who is telling it. Questions become "asked if …" with no question mark.</span><span class="dtip" dir="rtl" lang="ar">‏في الكلام المنقول نرجع الزمن خطوة للوراء (like → liked, will → would) ونغيّر الضمائر، والسؤال يصبح asked if بدون علامة استفهام.</span>` : ""}
       ${o.pol && canPol(o) ? `<span class="dtip">🙏 Could you…? and Would you…? are softer than Can you…? and Will you…?, and please makes it kinder.</span>` : ""}
-      ${(b.r || []).map((r, n) => `<span class="dl">${spk(k, n, r.by, names)}<span class="say">${esc(ls[n + 1].text)}</span>${["so", "neither", "disagree", "yesso"].includes(r.kind) ? `<select data-drwho="${k}|${n}" aria-label="Who agrees">${[["i", "I"], ["we", "we"], ...names.map(x => ["c:" + x, x])].map(([v, l]) => `<option value="${esc(v)}"${(r.who || "i") === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>` : ""}<button type="button" class="x" data-drx="${k}|${n}" aria-label="Remove this reply">✕</button></span>`).join("")}
+      ${(b.r || []).map((r, n) => `<span class="dl">${spk(k, n, r.by)}<span class="say">${esc(ls[n + 1].text)}</span>${["so", "neither", "disagree", "yesso"].includes(r.kind) ? `${btn(k, "rw:" + n, whoLab(r.who || "i"), "Who agrees")}` : ""}<button type="button" class="x" data-drx="${k}|${n}" aria-label="Remove this reply">✕</button></span>${panel("by:" + n)}${panel("rw:" + n)}`).join("")}
       ${(b.r || []).length < 8 && (o.v || t.noVerb) ? `<span class="dadd"><small>＋ Reply:</small>${kinds(o).map(([kk, l]) => `<button type="button" data-dadd="${k}|${kk}" title="${esc(TIPS[kk])}">${esc(l)}</button>`).join("")}</span>` : ""}
       <span class="dtip">💡 ${esc((b.r || []).length ? TIPS[b.r[b.r.length - 1].kind] : o.mode === "q" ? "Ask a question, then add the answers." : "Say something, then let the others agree or disagree.")}</span></span>`;
   }
-  window.Talk = { reported, canPol, TIMES, MODES, make, opener, reply, lines, complete, words, kinds, frame, answerer, TIPS };
+  window.Talk = { TO, TUI,  reported, canPol, TIMES, MODES, make, opener, reply, lines, complete, words, kinds, frame, answerer, TIPS };
 })();

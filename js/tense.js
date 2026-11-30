@@ -759,5 +759,25 @@
     const subj = subjOf(p), sj = PEOPLE.some(x => x[1] === subj) && subj !== "I" ? subj.toLowerCase() : subj;
     return [sj, v, (o.rest || "").trim()].filter(Boolean).join(" ");
   }
-  window.Tense = { ownPhrase, pairSlots, pairsFor, pairPanel, pairToggle, card, cards, autoClose, acBox, icoRow, icoNav, ICO, lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
+  // 🧰 the kit: the same few views in every box (doing words, naming words, describing words, joiners), so children learn them once
+  //   kit.who   — 🎭 My characters (name or he / she) · 🙋 Pronouns     kit.opts — cards: big word + what it means
+  //   ui = {wt, wc} remembers the open tab and character; mk(val) gives the attributes of a choice button; uiKey finds ui again in kit.click
+  const kit = {
+    who(ui, cast, cur, mk, uiKey, extra) {
+      cast = (cast || []).filter(c => c && c.name); const wt = cast.length ? ui.wt || "char" : "pron";
+      if (/^c:/.test(cur || "")) ui.wc = cur.slice(2); if (!ui.wc || !cast.some(c => c.name === ui.wc)) ui.wc = cast[0] ? cast[0].name : "";
+      const K = ` data-kui="${esc(uiKey || "")}"`, c = cast.find(x => x.name === ui.wc), pr = c ? PRON.find(x => x.k === prOf(c)) || PRON[6] : null;
+      const tabs = cast.length ? `<div class="tm-tabs">${[["char", "🎭 My characters"], ["pron", "🙋 Pronouns"]].map(([k, l]) => `<button type="button" data-kwt="${k}"${K} aria-selected="${wt === k}">${l}</button>`).join("")}</div>` : "";
+      const body = wt === "pron" ? `<div class="tm-pron">${PRON.map(x => `<button type="button" class="tm-pc${cur === x.k ? " on" : ""}" ${mk(x.k)}><b>${x.k === "i" ? "I" : x.sub}</b><span class="ar" dir="rtl">${x.ar}</span></button>`).join("")}</div>`
+        : `<div class="tm-chars">${cast.map(x => `<button type="button" class="tm-ch${x.name === ui.wc ? " on" : ""}" data-kwc="${esc(x.name)}"${K}>${esc(x.emoji || "🙂")} ${esc(x.name)}</button>`).join("")}</div>
+          ${c ? `<div class="tm-opts"><button type="button" class="tm-o${cur === "c:" + c.name ? " on" : ""}" ${mk("c:" + c.name)}><b>${esc(c.emoji || "🙂")} ${esc(c.name)}</b><small>use the name</small></button><button type="button" class="tm-o${cur === pr.k ? " on" : ""}" ${mk(pr.k)}><b>${pr.k === "i" ? "I" : pr.sub.charAt(0).toUpperCase() + pr.sub.slice(1)}</b><small>when we already know who (${esc(c.name)} → ${pr.sub})</small></button></div>
+          <p class="tm-tip">${esc(c.name)} → <b>${pr.sub}</b> · ${pr.obj} · ${pr.adj} · ${pr.pos} · ${pr.ref}. You can change it in 🎭 Characters.</p>` : ""}`;
+      return `<div class="tm-whop">${tabs}${body}${extra || ""}</div>`;
+    },
+    opts: (items, cur, mk) => `<div class="tm-opts">${items.map(([v, big, small]) => `<button type="button" class="tm-o${cur === v ? " on" : ""}" ${mk(v)}><b>${big}</b>${small ? `<small>${small}</small>` : ""}</button>`).join("")}</div>`,
+    // tabs and characters only change what is shown: true when handled
+    click(e, getUi) { const t = e.target.closest("[data-kwt],[data-kwc]"); if (!t) return false; const ui = getUi(t.dataset.kui || ""); if (!ui) return false;
+      if (t.dataset.kwt) ui.wt = t.dataset.kwt; else ui.wc = t.dataset.kwc; return true; }
+  };
+  window.Tense = { kit, ownPhrase, pairSlots, pairsFor, pairPanel, pairToggle, card, cards, autoClose, acBox, icoRow, icoNav, ICO, lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
 })();

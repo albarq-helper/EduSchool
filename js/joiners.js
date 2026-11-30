@@ -124,7 +124,7 @@
 .jslot{display:inline-flex;align-items:center;gap:4px;border:2px dashed #c4b5fd;background:#faf5ff;border-radius:12px;padding:4px 10px;font:700 .92rem var(--f-body,system-ui);cursor:pointer;color:#1e1b4b;min-height:34px}
 .jslot.full{border-style:solid;border-color:#a78bfa;background:#fff}.jslot.act{border-color:#7c3aed;box-shadow:0 0 0 4px #ddd6fe;animation:jglow 1.4s ease-in-out infinite}
 @keyframes jglow{50%{box-shadow:0 0 0 7px #ede9fe}}
-.jart{border:1px dashed #a78bfa;background:#fff;color:#7c3aed;border-radius:8px;font:700 .78rem var(--f-body,system-ui);padding:1px 6px;margin-right:4px;cursor:pointer}.jart.on{border-style:solid;background:#ede9fe;font-size:.9rem}
+.jwho{border:1.5px solid #c7d2fe;background:#fff;border-radius:999px;padding:3px 10px;font:800 .85rem var(--f-body,system-ui);color:#3730a3;cursor:pointer}.jwho.on{background:#4338ca;color:#fff;border-color:#4338ca}.jart{border:1px dashed #a78bfa;background:#fff;color:#7c3aed;border-radius:8px;font:700 .78rem var(--f-body,system-ui);padding:1px 6px;margin-right:4px;cursor:pointer}.jart.on{border-style:solid;background:#ede9fe;font-size:.9rem}
 .jx{border:0;background:none;color:#94a3b8;cursor:pointer;font-size:.8rem;padding:0 2px}.jslot .ph{color:#7c3aed;font-weight:700}
 .jcl{display:flex;flex-wrap:wrap;gap:5px;align-items:center;border:2px dashed #c4b5fd;background:#faf5ff;border-radius:12px;padding:5px 8px;cursor:pointer}
 .jcl.act{border-color:#7c3aed;box-shadow:0 0 0 4px #ddd6fe}.jcl.full{border-style:solid;border-color:#a78bfa;background:#fff}
@@ -222,9 +222,13 @@
   const ico = k => JICO[k] || (window.Tense && Tense.ICO && Tense.ICO[k]) || JICO.form;
   const plainLab = l => String(l).replace(/<[^>]*>/g, "").replace(/^[^A-Za-z(…"']+/u, "").trim();
   const addCss = () => { if (window.Tense && Tense.css) Tense.css(); if (!document.getElementById("joiners-css")) { const s = document.createElement("style"); s.id = "joiners-css"; s.textContent = css; document.head.appendChild(s); } };
+  // 👤 who: a small button that opens the same Who? panel as the doing-word box (🎭 My characters · 🙋 Pronouns)
+  const JUI = {}, WHO = {};
   function whoSel(k, n, x, cast, none, attr) {
-    const opts = [...(none ? [["", none]] : []), ...cast.map(c => ["c:" + c, c]), ...Tense.PEOPLE.map(([v, l]) => [v, l === "I" ? "I" : l.toLowerCase()])];
-    return `<select ${attr || `data-jwho="${k}|${n}"`} aria-label="Who">${opts.map(([v, l]) => `<option value="${esc(v)}"${(x.who || "") === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+    const key = attr ? (/jwho0/.test(attr) ? `who0|${k}` : `w0|${k}`) : `s|${k}|${n}`, w = x.who || "";
+    WHO[key] = { none, cur: w };
+    const lab = !w ? (none ? none.replace(/\s*\(.*$/, "") : "who?") : /^c:/.test(w) ? w.slice(2) : Tense.subjOf(w) === "I" ? "I" : Tense.subjOf(w).toLowerCase();
+    return `<button type="button" class="jwho${OPEN[k] === "who:" + key ? " on" : ""}" data-jwhoopen="${k}|${esc(key)}" aria-label="Who: ${esc(lab)}">👤 ${esc(lab)} ▾</button>`;
   }
   // act = [k, n] the glowing slot; cast = character names
   function frame(b, k, act, cast) {
@@ -247,7 +251,7 @@
         <input data-jrest="${k}|${n}" value="${esc(x.rest || "")}" placeholder="＋ more words" aria-label="More words">
         ${o2.noNeg ? "" : `<label class="jpc-not"><input type="checkbox" data-jneg="${k}|${n}"${x.neg ? " checked" : ""}> 🚫 not</label>`}</div>`,
         [lab, o2.noWho ? "" : whoTxt(x.who), x.v ? clean(x.v).toLowerCase() : "…"].filter(Boolean).join(" "), !!x.v); };
-    const wslotH = (x, n) => `<span class="jslot${filled(x) ? " full" : ""}${on(n) ? " act" : ""}" data-jslot="${k}|${n}" role="button" tabindex="0" title="Tap, then pick a word on the left">${filled(x) ? `${canArt(x, cast) ? `<button type="button" class="jart${x.a ? " on" : ""}" data-jart="${k}|${n}" title="${x.a ? "Tap to change: a/an → the → nothing" : "Does it need a, an or the? Tap to add"}">${x.a ? esc(artOf(x, wordOf(x, cast, true))) : "＋a/the"}</button>` : ""}${esc(wordOf(x, cast, true))}<button type="button" class="jx" data-jx="${k}|${n}" aria-label="Empty this box">✕</button>` : `<span class="ph">⬚ ${on(n) ? "pick a word" : "tap here"}</span>`}</span>`;
+    const wslotH = (x, n) => `<span class="jslot${filled(x) ? " full" : ""}${on(n) ? " act" : ""}" data-jslot="${k}|${n}" role="button" tabindex="0" title="Tap, then pick a word on the left">${filled(x) ? `${canArt(x, cast) ? `<button type="button" class="jart${x.a ? " on" : ""}" data-jart="${k}|${n}" data-x="" title="${x.a ? "Tap to change: a/an → the → nothing" : "Does it need a, an or the? Tap to add"}">${x.a ? esc(artOf(x, wordOf(x, cast, true))) : "＋a/the"}</button>` : ""}${esc(wordOf(x, cast, true))}<button type="button" class="jx" data-jx="${k}|${n}" aria-label="Empty this box">✕</button>` : `<span class="ph">⬚ ${on(n) ? "pick a word" : "tap here"}</span>`}</span>`;
     let body = "", ctl = "", tip = T.tip, warn = "";
     // every control becomes a round button: G = [{k, ico, name, val, on, html (panel) | attr (one-tap toggle)}]
     const CARD = (...a) => window.Tense && Tense.card ? Tense.card(...a) : "", CARDS = h => window.Tense && Tense.cards ? Tense.cards(h) : h;
@@ -324,8 +328,14 @@
       const W = { k: "words", ico: "parts", name: "The words", val: SL.map(x => x.val).join(" · "), on: done, todo: !done, html: `<div class="jparts${T.kind === "cond" ? " two" : ""}">${body}</div>` };
       G.splice(G.length ? 1 : 0, 0, W); }
     if (act && act[0] === k && SL.length && (OPEN[k] === undefined || OPEN[k] === "words")) OPEN[k] = "words";
+    const o0 = String(OPEN[k] || "");
+    if (/^who:/.test(o0) && window.Tense && Tense.kit) { const key = o0.slice(4), W = WHO[key] || {}, cO = (api.castObjs ? api.castObjs() : []).filter(c => cast.includes(c.name));
+      const objs = cast.map(nm => cO.find(c => c.name === nm) || { name: nm }), ui = JUI[key] = JUI[key] || {};
+      G.push({ k: o0, html: Tense.kit.who(ui, objs, W.cur, v => `data-jwhoset="${k}|${esc(key)}|${esc(v)}"`, "j:" + key, W.none ? `<div class="tm-opts"><button type="button" class="tm-o${!W.cur ? " on" : ""}" data-jwhoset="${k}|${esc(key)}|"><b>—</b><small>${esc(W.none)}</small></button></div>` : "") }); }
+    if (/^art:/.test(o0) && window.Tense && Tense.kit) { const n = +o0.slice(4), x = (b.s || [])[n] || {}, w = wordOf(x, cast, true);
+      G.push({ k: o0, html: `<div class="tm-whop">${Tense.kit.opts([["a", `${AN(w)} ${esc(w)}`, "any one · the first time we say it"], ["the", `the ${esc(w)}`, "the one we already know"], ["", esc(w), "no little word"]], x.a || "", v => `data-jartset="${k}|${n}|${v}"`)}</div>` }); }
     const op = G.some(g => g.k === OPEN[k] && g.html) ? OPEN[k] : "";
-    const row = G.length ? `<div class="wb-ic" role="toolbar">${G.map(g => g.html ? `<button type="button" data-jop="${k}|${g.k}" class="${g.on ? "on" : ""}${g.todo ? " todo" : ""}" aria-expanded="${op === g.k}" title="${esc(g.name)}: ${esc(g.val)}"><span class="c">${ico(g.ico)}</span><span class="v">${esc(g.val)}</span></button>`
+    const GR = G.filter(g => !/^(who|art):/.test(g.k)); const row = GR.length ? `<div class="wb-ic" role="toolbar">${GR.map(g => g.html ? `<button type="button" data-jop="${k}|${g.k}" class="${g.on ? "on" : ""}${g.todo ? " todo" : ""}" aria-expanded="${op === g.k}" title="${esc(g.name)}: ${esc(g.val)}"><span class="c">${ico(g.ico)}</span><span class="v">${esc(g.val)}</span></button>`
       : `<button type="button" ${g.attr} class="${g.on ? "on" : ""}"><span class="c">${ico(g.ico)}</span><span class="v">${esc(g.val)}</span></button>`).join("")}</div>` : "";
     const panel = op ? `<div class="jpanel">${G.find(g => g.k === op).html}${window.Tense && Tense.acBox ? Tense.acBox() : ""}</div>` : "";
     return `<span class="jbox"><span class="jhd"><span class="jt">🔗 ${esc(T.i)} ${esc(T.name)}</span>${ctl}</span>${complete(b) ? `<span class="jout">${esc(out)}</span>` : ""}${row}${panel}${SL.length ? "" : `<span class="jslots">${body}</span>`}
@@ -347,6 +357,6 @@
     setTimeout(() => document.addEventListener("click", off, true));
     m.onclick = e => { const b = e.target.closest("[data-jpick]"); if (!b) return; m.remove(); document.removeEventListener("click", off, true); onPick(b.dataset.jpick); };
   }
-  const api = { open: (k, key) => { OPEN[k] = OPEN[k] === key ? "" : key; }, isOpen: (k, key) => OPEN[k] === key, shut: k => { if (k == null) Object.keys(OPEN).forEach(x => delete OPEN[x]); else delete OPEN[k]; }, TYPES, LV, CONJ, make, text, complete, label, words, nextEmpty, frame, menu, filled, age, AN, vvKind, isNoun: null, isPerson: null };
+  const api = { ui: key => (JUI[key] = JUI[key] || {}), setOpen: (k, v) => { OPEN[k] = v; }, castObjs: null, open: (k, key) => { OPEN[k] = OPEN[k] === key ? "" : key; }, isOpen: (k, key) => OPEN[k] === key, shut: k => { if (k == null) Object.keys(OPEN).forEach(x => delete OPEN[x]); else delete OPEN[k]; }, TYPES, LV, CONJ, make, text, complete, label, words, nextEmpty, frame, menu, filled, age, AN, vvKind, isNoun: null, isPerson: null };
   window.Joiners = api;
 })();
