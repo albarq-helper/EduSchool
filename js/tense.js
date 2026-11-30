@@ -21,6 +21,8 @@
     wear: ["wore", "worn"], tear: ["tore", "torn"], forget: ["forgot", "forgotten"], understand: ["understood", "understood"], sleep: ["slept", "slept"], sweep: ["swept", "swept"],
     hang: ["hung", "hung"], shine: ["shone", "shone"], shoot: ["shot", "shot"], shut: ["shut", "shut"], spread: ["spread", "spread"], light: ["lit", "lit"], dig: ["dug", "dug"],
     feed: ["fed", "fed"], blow: ["blew", "blown"], drive: ["drove", "driven"], rise: ["rose", "risen"], shake: ["shook", "shaken"], mean: ["meant", "meant"], seek: ["sought", "sought"],
+    hurt: ["hurt", "hurt"], cost: ["cost", "cost"], burst: ["burst", "burst"], bet: ["bet", "bet"], fit: ["fit", "fit"], split: ["split", "split"], upset: ["upset", "upset"],
+    bend: ["bent", "bent"], bleed: ["bled", "bled"], creep: ["crept", "crept"], weep: ["wept", "wept"], kneel: ["knelt", "knelt"], swing: ["swung", "swung"], sting: ["stung", "stung"], stick: ["stuck", "stuck"],
   };
   // a sense can change the forms: lie (tell a lie) is regular, lie (lie down) is lay / lain
   const SENSE = { "lie|lie down": ["lay", "lain"], "lie|down": ["lay", "lain"] };
