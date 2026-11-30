@@ -434,9 +434,12 @@ function fixGroups(){if(!CUR)return;const B=CUR.blocks,seen=new Set();
     if(seen.has(b.g)||!okRun(r))r.forEach(x=>delete x.g);else seen.add(b.g);i=s+len;}
   const js=new Set();
   for(let i=0;i<B.length;){const b=B[i];if(!b.jg){i++;continue;}let e=i;while(B[e+1]&&B[e+1].jg===b.jg)e++;const r=B.slice(i,e+1);
-    const [,l1]=r[0].g?runAt(i):[0,0],[,l2]=r[l1]&&r[l1].g?runAt(i+l1):[0,0];
-    if(js.has(b.jg)||!b.jc||!l1||!l2||l1+l2!==r.length||r[0].g===r[l1].g)r.forEach(x=>{delete x.jg;delete x.jc;delete x.jf;});else js.add(b.jg);i=e+1;}
-  PICK.forEach(g=>{const i=B.findIndex(x=>x.g===g);if(i<0||B[i].jg)PICK.delete(g);});}
+    const R=[];let ok=true;for(let x=i;x<=e;){if(!B[x].g){ok=false;break;}const [,l]=runAt(x);if(x+l-1>e){ok=false;break;}R.push(x);x+=l;}
+    ok=ok&&R.length>=2&&R.length<=4&&new Set(R.map(x=>B[x].g)).size===R.length&&R.slice(0,-1).every(x=>B[x].jc);
+    if(js.has(b.jg)||!ok)r.forEach(x=>{delete x.jg;delete x.jc;delete x.jf;});else{js.add(b.jg);delete B[R[R.length-1]].jc;}i=e+1;}
+  PICK.forEach(id=>{const i=B.findIndex(x=>x.jg===id||(x.g===id&&!x.jg));if(i<0)PICK.delete(id);});}
+// the purple sentences inside a black one: their first blocks
+function jRuns(i){const [s,len]=unitOf(i),out=[];for(let x=s;x<s+len;){const [,l]=runAt(x);out.push(x);x+=l;}return out;}
 // the parts of a purple sentence: who (a naming word or the doing word's Who?), the doing word, the thing after it
 function gInfo(i){const B=CUR.blocks,[s,len]=runAt(i),r=B.slice(s,s+len);
   if(r.length===1&&!isVerbB(r[0])){const b=r[0];return {r,s,len,solo:true,fixed:b.ph,vb:b,sub:null,obj:null,base:"",lw:"",objT:"",extra:[],before:[],person:(b.wb&&b.wb.p)||""};}
@@ -465,16 +468,21 @@ function gText(i){const g=gInfo(i),vb=g.vb;if(g.fixed)return g.fixed;
 function gClause(i,form){const g0=gInfo(i);if(g0.fixed)return g0.fixed.replace(/[.?!]$/,"").replace(/^\S+\s/,"");if(g0.adj)return `${form==="ing"?"being":"be"} ${[clean(g0.adj.w).toLowerCase()].concat((g0.adj.wb||{}).also||[]).join(" and ")}`;const g=g0,F=Tense.forms(g.base)||{},v=form==="ing"?(F.ing||g.base+"ing"):g.base,ex=g.extra.map(x=>String(x).replace(new RegExp("^"+g.base+"\\s*","i"),"").trim()).filter(Boolean);
   return [v,g.objT,...ex].filter(Boolean).join(" ");}
 const LOW=/^(she|he|it|we|you|they|there|this|that|these|those|a|an|the|my|your|his|her|our|their|do|does|did|is|are|am|was|were|can|could|will|would|has|have|had|should|must|might|let's|don't|doesn't|didn't|be|every|each|some|any|no)\b/i;
-function jText(i){const B=CUR.blocks,b=B[i],w=b.jc,[,l1]=runAt(i),i2=i+l1,a=gText(i),c=gText(i2),q=/\?$/.test(a)||/\?$/.test(c)?"?":".",st=x=>x.replace(/[.?!]$/,""),lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
+// one joining step: what is built so far (a) + the next purple sentence (i2) with the joiner w
+function joinStep(a,i1,i2,w,jf,prevW){const c=gText(i2),q=/\?$/.test(a)||/\?$/.test(c)?"?":".",st=x=>x.replace(/[.?!]$/,""),lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
+  // after "to …" or "…ing", and / or go on the same way: to help people and to tell the truth
+  if(["and","or"].includes(w)&&(prevW==="to"||prevW==="ing"))return `${st(a)} ${w} ${prevW==="to"?"to "+gClause(i2,"base"):gClause(i2,"ing")}${q}`;
   if(w==="to")return `${st(a)} to ${gClause(i2,"base")}${q}`;
-  if(w==="that"){const g1=gInfo(i);if(g1.sub){const np=Tense.subjOf(g1.person),rel=(isPersonB(g1.sub)?"who":"that"),at=a.toLowerCase().indexOf(np.toLowerCase());
+  if(w==="that"){const g1=gInfo(i1);if(g1.sub){const np=Tense.subjOf(g1.person),rel=(isPersonB(g1.sub)?"who":"that"),at=a.toLowerCase().indexOf(np.toLowerCase());
     if(at>=0){const e=at+np.length;return `${a.slice(0,e)} ${rel} ${lo(st(c))}${a.slice(e).replace(/[.?!]$/,"")}${q}`;}}}
   if(w==="ing")return `${st(a)}, ${gClause(i2,"ing")}${q}`;
-  if(b.jf&&JSUB.has(w)){const t=`${w} ${lo(st(c))}, ${lo(st(a))}${q}`;return t.charAt(0).toUpperCase()+t.slice(1);}
+  if(jf&&JSUB.has(w)){const t=`${w} ${lo(st(c))}, ${lo(st(a))}${q}`;return t.charAt(0).toUpperCase()+t.slice(1);}
   // the same who in both: say it once (The wise man smiled and put a stick on the fire)
-  let c2=lo(st(c));const p1=gInfo(i).person,p2=gInfo(i2).person;
+  let c2=lo(st(c));const p1=gInfo(i1).person,p2=gInfo(i2).person;
   if(["and","but","or"].includes(w)&&p1===p2&&q==="."){const sj=Tense.subjOf(p2);if(c2.toLowerCase().startsWith(sj.toLowerCase()+" "))c2=c2.slice(sj.length+1);}
   return `${st(a)}${w==="but"||w==="so"?",":""} ${w} ${c2}${q}`;}
+function jText(i){const R=jRuns(i),B=CUR.blocks;let t=gText(R[0]),prev="";
+  for(let n=1;n<R.length;n++){const w=B[R[n-1]].jc;t=joinStep(t,R[0],R[n],w,R.length===2&&B[R[0]].jf,prev);prev=w;}return t;}
 // 🗣️ a sentence (purple or black) can be said by a character: “Wise man, I have a problem,” the young man said kindly.
 const SAYHOW=[["","—","just said"],["kindly","kindly","in a nice way"],["quietly","quietly","not loud"],["softly","softly","gently"],["sadly","sadly","feeling sad"],["angrily","angrily","feeling angry"],["happily","happily","feeling happy"],["loudly","loudly","with a big voice"]];
 function speech(t,f){if(!f||!f.sp)return t;const lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x,nm=f.sp.replace(/^The /,"the "),how=f.sh?" "+f.sh:"";
@@ -506,7 +514,7 @@ function boardRows(B){fixGroups();const rows=[],skip=new Set();let scene=1,n=0;
     const list=[["","—","no little word"]].concat(vl.map(x=>[x,x,`${g.base} ${x} …`]),LWS.filter(([x])=>!vl.includes(x)).map(([x,m])=>[x,x,m]));
     return `<li class="ghead lwp">🔗 Little word before <b>${esc(clean(g.obj.w).toLowerCase())}</b>: ${Tense.kit.opts(list.map(([v,b2,m])=>[v,esc(b2),esc(m)]),g.lw,v=>`data-lw="${k}|${esc(v)}"`)}</li>`;};
   const sentRow=(k,inj)=>{const b=B[k],g=b.g,G=gInfo(k);n++;return `<li class="bk sent${inj?" inj":""}" data-k="${k}" data-len="${G.len}"><span class="num">${n}</span>${inj?"":`<label class="gsel" title="Pick it to join with another sentence"><input type="checkbox" data-gpick="${esc(g)}" ${PICK.has(g)?"checked":""} aria-label="Pick this sentence"></label>`}<span class="tx"><b>${esc(inj?gText(k):unitText(k))}</b><small class="gw">🟣 ${G.r.map(x=>esc(wLab(x))).join(" + ")}</small></span>${G.obj?`<button type="button" class="gb lwb${LWOPEN===g?" on":""}" data-lwopen="${esc(g)}" title="A little word before the thing (up, by, on, at…)">🔗 ${esc(G.lw||"little word")} ▾</button>`:""}${inj?"":spBtn(k,g)}<button type="button" class="gb" data-gsay="${k}" title="Hear it">🔊</button><button type="button" class="gb" data-gopen="${esc(g)}" title="Fix the words">✏️</button>${inj?"":uctl(k)}</li>${lwPanel(k,G)}${inj?"":spPanel(k,g)}`;};
-  const jnRow=(k,len)=>{const b=B[k];n++;return `<li class="bk jn" data-k="${k}" data-len="${len}"><span class="num">${n}</span><span class="tx"><b>${esc(unitText(k))}</b><small class="gw">⚫ two sentences joined with “${esc(jLab(b.jc))}”</small></span><button type="button" class="gb" data-jsay="${k}" title="Hear it">🔊</button>${JSUB.has(b.jc)?`<button type="button" class="gb" data-jflip="${k}" title="Start with “${esc(b.jc)}”, or put it in the middle">⇄</button>`:""}${spBtn(k,b.jg)}<button type="button" class="gb" data-gopen="${esc(b.jg)}" title="Fix it">✏️</button>${uctl(k)}</li>${spPanel(k,b.jg)}`;};
+  const jnRow=(k,len)=>{const b=B[k],R=jRuns(k);n++;return `<li class="bk jn" data-k="${k}" data-len="${len}"><span class="num">${n}</span>${R.length<4?`<label class="gsel" title="Pick it to join one more sentence"><input type="checkbox" data-gpick="${esc(b.jg)}" ${PICK.has(b.jg)?"checked":""} aria-label="Pick this sentence"></label>`:""}<span class="tx"><b>${esc(unitText(k))}</b><small class="gw">⚫ ${R.length} sentences joined with ${R.slice(0,-1).map(x=>`“${esc(jLab(B[x].jc))}”`).join(" + ")}</small></span><button type="button" class="gb" data-jsay="${k}" title="Hear it">🔊</button>${JSUB.has(b.jc)?`<button type="button" class="gb" data-jflip="${k}" title="Start with “${esc(b.jc)}”, or put it in the middle">⇄</button>`:""}${spBtn(k,b.jg)}<button type="button" class="gb" data-gopen="${esc(b.jg)}" title="Fix it">✏️</button>${uctl(k)}</li>${spPanel(k,b.jg)}`;};
   const jPills=(attr,cur,k)=>JN.map(([w,i,m])=>`<button type="button" ${attr}="${w}" data-jk="${k}" aria-pressed="${cur===w}" title="${esc(m)}">${i} ${jLab(w)}</button>`).join("");
   rows.push(`<li class="scene" data-scene="1">Scene 1${clkChip(1)}${shotChip(1)}</li>`);
   B.forEach((b,k)=>{if(skip.has(k))return;
@@ -514,7 +522,7 @@ function boardRows(B){fixGroups();const rows=[],skip=new Set();let scene=1,n=0;
     if(b.k==="c"&&DIRCATS().length)return;
     const jFirst=b.jg&&!(B[k-1]&&B[k-1].jg===b.jg),gFirst=b.g&&!(B[k-1]&&B[k-1].g===b.g),jOpen=b.jg&&OPENG.has(b.jg);
     if(jFirst&&!jOpen){const [,len]=unitOf(k);for(let x=1;x<len;x++)skip.add(k+x);rows.push(jnRow(k,len));return;}
-    if(jFirst)rows.push(`<li class="ghead jn">✏️ Fixing: <b>${esc(jText(k))}</b><span style="width:100%"></span>${jPills("data-jset",b.jc,k)}${JSUB.has(b.jc)?`<button type="button" data-jflip="${k}" aria-pressed="${!!b.jf}">⇄ ${esc(b.jc)} first</button>`:""}<button type="button" class="done" data-gclose="${esc(b.jg)}">✓ Done</button></li>`);
+    if(jFirst){const R=jRuns(k);rows.push(`<li class="ghead jn">✏️ Fixing: <b>${esc(jText(k))}</b>${R.slice(0,-1).map((x,n2)=>`<span style="width:100%"></span>${R.length>2?`<small>Joiner ${n2+1}:</small> `:""}${jPills("data-jset",B[x].jc,x)}${R.length===2&&JSUB.has(B[x].jc)?`<button type="button" data-jflip="${k}" aria-pressed="${!!b.jf}">⇄ ${esc(B[x].jc)} first</button>`:""}`).join("")}<button type="button" class="done" data-gclose="${esc(b.jg)}">✓ Done</button></li>`);}
     if(gFirst&&!OPENG.has(b.g)){const [,len]=runAt(k);for(let x=1;x<len;x++)skip.add(k+x);rows.push(sentRow(k,jOpen));return;}
     if(gFirst)rows.push(`<li class="ghead${jOpen?" inj":""}">✏️ Fixing: <b>${esc(gText(k))}</b><button type="button" class="done" data-gclose="${esc(b.g)}">✓ Done</button></li>`);
     n++;rows.push(blockRow(b,k,n,scene,ctl(k),(b.g?" ing":"")+(jOpen?" inj":"")));
@@ -524,9 +532,12 @@ function boardRows(B){fixGroups();const rows=[],skip=new Set();let scene=1,n=0;
     const k=+m[1]+(+m[2]||1)-1,L=canLink(k);if(!L||(B[k].g&&OPENG.has(B[k].g)))return;
     out.push(`<li class="lnk"><button type="button" data-link="${k}" title="Make one sentence from these words">🔗 Connect ${L.r.map(x=>`<b>${esc(wLab(x))}</b>`).join(" + ")}</button></li>`);});
   return out;}
-function joinBar(rows,B){if(!PICK.size)return rows;const st=[...PICK].map(g=>B.findIndex(x=>x.g===g)).sort((a,c)=>a-c);
-  const at=rows.findIndex(r=>r.includes(`data-gpick="${esc(B[st[st.length-1]].g)}"`));if(at<0)return rows;
-  const bar=PICK.size===1?`<li class="jbar hint">⚫ Pick one more sentence to join it with.</li>`:PICK.size>2?`<li class="jbar hint">⚫ Pick only two sentences.</li>`:st[1]!==st[0]+runAt(st[0])[1]?`<li class="jbar hint">⚫ The two sentences must be next to each other. Move one with ▲ ▼.</li>`
+const unitStart=(B,id)=>{const i=B.findIndex(x=>x.jg===id||(x.g===id&&!x.jg));return i<0?-1:unitOf(i)[0];};
+const nRuns=(B,s)=>B[s]&&B[s].jg?jRuns(s).length:1;
+function joinBar(rows,B){if(!PICK.size)return rows;const ids=[...PICK],st=ids.map(id=>unitStart(B,id)).sort((a,c)=>a-c),last=ids.find(id=>unitStart(B,id)===st[st.length-1]);
+  const at=rows.findIndex(r=>r.includes(`data-gpick="${esc(last)}"`));if(at<0)return rows;
+  const bar=PICK.size===1?`<li class="jbar hint">⚫ Pick one more sentence to join it with.</li>`:PICK.size>2?`<li class="jbar hint">⚫ Pick only two sentences.</li>`:st[1]!==st[0]+unitOf(st[0])[1]?`<li class="jbar hint">⚫ The two sentences must be next to each other. Move one with ▲ ▼.</li>`
+    :nRuns(B,st[0])+nRuns(B,st[1])>4?`<li class="jbar hint">⚫ That is too long for one sentence: four parts at most.</li>`
     :`<li class="jbar"><span class="h">⚫ Join the two sentences with…</span>${JN.map(([w,i,m])=>`<button type="button" data-join="${w}" title="${esc(m)}">${i} ${jLab(w)}</button>`).join("")}</li>`;
   let end=at;while(rows[end+1]&&/^<li class="ghead lwp/.test(rows[end+1]))end++;
   rows.splice(end+1,0,bar);return rows;}
@@ -556,7 +567,8 @@ function drawPreview(){const B=CUR?CUR.blocks:[];if(!B.some(b=>b.k!=="s")){$("pr
   const sc=[[]],skp=new Set();fixGroups();B.forEach((b,k)=>skp.has(k)?0:b.k==="s"?sc.push([]):b.jg?((l=>{for(let x=1;x<l;x++)skp.add(k+x);})(unitOf(k)[1]),sc[sc.length-1].push(`<b class="jprev">${esc(unitText(k))}</b>`)):b.g?((l=>{for(let x=1;x<l;x++)skp.add(k+x);})(runAt(k)[1]),sc[sc.length-1].push(`<b>${esc(unitText(k))}</b>`)):sc[sc.length-1].push(b.k==="w"?`${b.by?`<i>${esc(b.by)}:</i> `:""}<b>${esc(b.sp?unitText(k):(wSent(b)||clean(b.w)))}</b>${(b.p||[]).length&&!b.tw?` <i class="muted">(${esc(b.p.join(", "))})</i>`:""}`:b.k==="d"?Talk.lines(b,cast()).map(l=>`<br><i>${esc(l.by||"Someone")}:</i> “${esc(l.text)}”`).join("")+"<br>":b.k==="j"?`<b class="jprev">${esc(Joiners.text(b,cast().map(castName)))}</b>`:b.k==="q"?`<i>${b.by?esc(b.by)+": ":""}“${esc(b.w)}”</i>`:b.k==="c"?`<span class="muted">[${b.m?"🎵":b.tr?"🎞️":"🎥"} ${esc(b.w)}]</span>`:esc(b.t||"")));
   const P=window.Clock?Clock.phrases(CUR):[];sc.forEach((s,i)=>{const t=(P[i+1]||{}).text;if(t&&s.length)s.unshift(`<b class="clkop">${esc(t)},</b>`);});
   // after a piece that ends with a comma (One evening, · Inside me,) the next sentence goes on in small letters: One evening, a young man…
-  const txt=h=>String(h).replace(/<[^>]*>/g,"").trim();sc.forEach(s=>{for(let i=1;i<s.length;i++)if(!/[.?!”"]$/.test(txt(s[i-1]))&&LOW.test(txt(s[i])))s[i]=s[i].replace(/^((?:<[^>]*>|\s)*)(\S)/,(m,a2,c)=>a2+c.toLowerCase());});
+  const txt=h=>String(h).replace(/<[^>]*>/g,"").trim();
+  sc.forEach(s=>{for(let i=s.length-1;i>0;i--)if(/”$/.test(txt(s[i-1]))&&/^“/.test(txt(s[i]))&&!/”\s/.test(txt(s[i]))){s[i-1]=s[i-1].replace(/”(?=(?:<\/[^>]+>)*$)/,"")+" "+s[i].replace(/“/,"");s.splice(i,1);}});sc.forEach(s=>{for(let i=1;i<s.length;i++)if(!/[.?!”"]$/.test(txt(s[i-1]))&&LOW.test(txt(s[i])))s[i]=s[i].replace(/^((?:<[^>]*>|\s)*)(\S)/,(m,a2,c)=>a2+c.toLowerCase());});
   $("preview").innerHTML=`<h3>My story so far</h3>`+sc.filter(s=>s.length).map((s,k)=>`<p><span class="muted">Scene ${k+1}:</span> ${s.join(" ")}</p>`).join("");}
 function move(k,d){const B=CUR.blocks,j=k+d;if(j<0||j>=B.length)return;[B[k],B[j]]=[B[j],B[k]];SEL=j;changed();drawBoard();}
 $("board").addEventListener("click",e=>{const wp=e.target.closest("input[data-wpick]");if(wp){const b=CUR.blocks[+wp.dataset.wpick],g=gid();b.g=g;PICK.add(g);changed();return drawBoard();}
@@ -571,8 +583,9 @@ $("board").addEventListener("click",e=>{const wp=e.target.closest("input[data-wp
   if(ds.sp!=null||ds.sh!=null||ds.sv!=null){const v=ds.sp??ds.sh??ds.sv,[k,...rest]=v.split("|"),f=B_[+k],val=rest.join("|"),key=ds.sp!=null?"sp":ds.sh!=null?"sh":"sv";if(val)f[key]=val;else delete f[key];if(key==="sp"&&!val){delete f.sh;delete f.sv;}changed();return drawBoard();}
   if(ds.lwopen!=null){LWOPEN=LWOPEN===ds.lwopen?"":ds.lwopen;return drawBoard();}
   if(ds.lw!=null){const [k,...v]=ds.lw.split("|"),G=gInfo(+k);if(G.obj)G.obj.lw=v.join("|");if(!Tense.autoClose||Tense.autoClose())LWOPEN="";changed();return drawBoard();}
-  if(ds.join!=null){const st=[...PICK].map(g=>B_.findIndex(x=>x.g===g)).sort((a,c)=>a-c),jg=gid();if(st.length!==2||st[1]!==st[0]+runAt(st[0])[1])return;
-    for(let x=st[0];x<st[1]+runAt(st[1])[1];x++)B_[x].jg=jg;B_[st[0]].jc=ds.join;PICK.clear();changed();drawBoard();return App.status(`⚫ Joined: "${jText(st[0])}"`,true);}
+  if(ds.join!=null){const st=[...PICK].map(id=>unitStart(B_,id)).sort((a,c)=>a-c);if(st.length!==2||st[1]!==st[0]+unitOf(st[0])[1]||nRuns(B_,st[0])+nRuns(B_,st[1])>4)return;
+    const jg=B_[st[0]].jg||B_[st[1]].jg||gid(),lastRun=B_[st[0]].jg?jRuns(st[0]).pop():st[0];
+    for(let x=st[0];x<st[1]+unitOf(st[1])[1];x++)B_[x].jg=jg;B_[lastRun].jc=ds.join;PICK.clear();changed();drawBoard();return App.status(`⚫ Joined: "${jText(st[0])}"`,true);}
   if(ds.jset!=null){B_[+ds.jk].jc=ds.jset;if(!JSUB.has(ds.jset))delete B_[+ds.jk].jf;changed();return drawBoard();}
   if(ds.jflip!=null){const x=B_[+ds.jflip];x.jf=!x.jf;changed();return drawBoard();}
   if(ds.gopen!=null){OPENG.add(ds.gopen);return drawBoard();}
