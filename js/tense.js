@@ -476,7 +476,7 @@
           + (g.k === "preposition" && !(objs || {})[on.phrase] ? ` <button type="button" class="slot" data-open="pairs" title="Finish it">＋ what?</button>` : ""));
         return; }
       const lab = label && g.k.split(":")[0] === groups[0].k.split(":")[0] ? label : g.k === "preposition" ? `${pairExtras(g.items[0].phrase, word)} …` : { adverb: "how?", adjective: "what kind?", noun: "what?" }[g.k] || "word";
-      slots.push(`<button type="button" class="slot" data-open="pairs" title="Add a word from the dictionary">＋ ${esc(lab)}</button>`);
+      // empty "＋ what kind?" places are gone: the 🎨 round button adds these words in every box
     });
     return slots.length ? where(html, slots.join(" ")) : html;
   }
