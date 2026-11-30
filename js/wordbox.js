@@ -196,7 +196,8 @@
         [...ORDER, "other"].forEach(c => { if (by[c]) out.push({ k: "adjective:" + c, title: c === "other" ? "What kind? (describing words)" : ORDER_LAB[c][1], items: by[c] }); }); }
       return out.concat(g.filter(x => x.k !== "adjective")); };
     const VERBS = () => { if (k !== "noun") return []; const w = clean(word).toLowerCase(), fs = new Set([w, plural(word).toLowerCase(), "a", "an", "the", "some", "my", "your", "his", "her"]);
-      return [...new Set((o.pairs || []).filter(x => x && x.kind === "verb" && x.phrase && hasW(x.phrase, word)).map(x => x.phrase.toLowerCase().split(/\s+/).filter(y => !fs.has(y)).join(" ")).filter(Boolean))].slice(0, 8); };
+      return [...new Set((o.pairs || []).filter(x => x && x.kind === "verb" && x.phrase && hasW(x.phrase, word)).map(x => x.phrase.toLowerCase().split(/\s+/).filter(y => !fs.has(y)).join(" ")).filter(Boolean))].slice(0, 8).concat((o.storyVerbs || []).filter(v2 => v2 !== "have")).filter((v2, i2, arr) => arr.indexOf(v2) === i2).slice(0, 12); };
+    const fromStory = v2 => (o.storyVerbs || []).includes(v2) && !(o.pairs || []).some(x => x.kind === "verb" && (x.phrase || "").toLowerCase().split(/\s+/)[0] === v2);
     const ordered = () => k !== "noun" ? pp : [...pp].sort((a, b) => (ORDER.indexOf(cats[a.toLowerCase()] || "") + 1 || 9) - (ORDER.indexOf(cats[b.toLowerCase()] || "") + 1 || 9));
     const ph = () => phrase(word, st, { cast, partners: ordered(), cats });
     const ex = ch => phrase(word, { ...st, ...ch }, { cast, partners: ordered(), cats });
@@ -256,7 +257,7 @@
         const dets = DETS.filter(d => d[3] === "b" || (d[3] === "c") === !!st.c), FR = [["there", "🏠 There is…"], ["have", k === "noun" && VERBS().length ? "🏃 Jad drives / buys…" : "🎒 I have…"], ["point", "👉 This is…"]];
         let nvItem = null;
         if (st.frame === "have") { whoItem(); const vs = ["have"].concat(VERBS());
-          if (vs.length > 1) { pick("nv", "Doing word", "", T.cards(vs.map(v2 => T.card(`data-nv="${esc(v2)}"`, (st.nv || "have") === v2, v2 === "have" ? "🎒" : "🏃", v2, v2 === "have" ? "it is yours" : "from the dictionary", ex({ frame: "have", nv: v2, neg: false, q: false }))).join("")));
+          if (vs.length > 1) { pick("nv", "Doing word", "", T.cards(vs.map(v2 => T.card(`data-nv="${esc(v2)}"`, (st.nv || "have") === v2, v2 === "have" ? "🎒" : fromStory(v2) ? "📖" : "🏃", v2, v2 === "have" ? "it is yours" : fromStory(v2) ? "📖 already in your story" : "goes with this word", ex({ frame: "have", nv: v2, neg: false, q: false }))).join("")));
             nvItem = { k: "nv", ico: "say", name: "Doing word", val: st.nv || "have", on: !!st.nv && st.nv !== "have" }; } }
         const fr = (FR.find(f => f[0] === st.frame) || FR[0])[1];
         pick("fr", "Say it with", fr, T.cards(FR.map(f => T.card(`data-fr="${f[0]}"`, st.frame === f[0], f[1].split(" ")[0], f[1].replace(/^\S+ /, ""), { there: "it is there", have: VERBS().length ? "someone does something with it" : "someone owns it", point: "showing it" }[f[0]], ex({ frame: f[0], neg: false, q: false }))).join("")), `<span class="lab">Can you count it?</span>${pill("data-cnt", "1", st.c, st.c ? "🧮 can count" : "🫗 can't count", "Tap to change")}`);

@@ -13,8 +13,8 @@
 .lwrap{max-height:72vh;overflow:auto;padding:2px}
 .lib .gopp{grid-template-columns:1fr}.lib .gslv{grid-template-columns:1fr}.lib .gsr{flex-direction:row;align-items:center;gap:8px}.lib .gopp .gvs{justify-self:center;font-size:1.3rem}.lib .gsec{margin:10px 0 6px}
 .boxes{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
-.boxes button{font:800 .92rem var(--f-body);padding:8px 14px;border-radius:12px;border:2px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
-.boxes button[aria-selected="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+.boxes>button{font:800 .92rem var(--f-body);padding:8px 14px;border-radius:12px;border:2px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.boxes>button[aria-selected="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
 .boxes button small{font-weight:700;opacity:.75;margin-left:4px}
 .lw .mt{position:absolute;top:10px;left:10px;border:0;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.2);font-size:.95rem;padding:3px 7px;cursor:pointer}
 .lw .from{font:700 .7rem var(--f-body);color:var(--muted)}
@@ -176,7 +176,7 @@
 .tchip{display:inline-block;margin-left:6px;font:800 .78rem var(--f-body);color:#4338ca;background:#e0e7ff;border-radius:999px;padding:1px 8px;vertical-align:middle}
 .wxdif{border-left:4px solid #f97316;padding:4px 0 4px 10px;margin:8px 0}.wxdif p{margin:2px 0 6px}.wxw.on{border-color:#fdba74;background:#fff7ed}
 </style>
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261130b"></script><script src="js/wordbox.js?v=20261130b"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261129p"></script><link rel="stylesheet" href="css/vendor/air-datepicker.css"><link rel="stylesheet" href="css/vendor/nouislider.min.css"><script src="js/vendor/air-datepicker.js"></script><script src="js/vendor/nouislider.min.js"></script><script src="js/storyclock.js?v=20261129z"></script><script src="js/partnerfill.js?v=20261130d"></script><script src="js/talk.js?v=20261128e"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261130b"></script><script src="js/wordbox.js?v=20261130c"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261129p"></script><link rel="stylesheet" href="css/vendor/air-datepicker.css"><link rel="stylesheet" href="css/vendor/nouislider.min.css"><script src="js/vendor/air-datepicker.js"></script><script src="js/vendor/nouislider.min.js"></script><script src="js/storyclock.js?v=20261129z"></script><script src="js/partnerfill.js?v=20261130d"></script><script src="js/talk.js?v=20261128e"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
 </head><body>
 <div class="wrap" style="max-width:1280px">
   <div class="head2">
@@ -186,7 +186,7 @@
   <div class="sb">
     <section class="panel lib" aria-label="Word library">
       <h2><span data-i="book-open"></span>Word library<button type="button" class="btn small" id="wheelBtn" style="margin-left:auto" title="See the words of this box as a wheel or circles">🎡 Wheel</button></h2>
-      <div class="boxes" id="boxes" role="tablist" aria-label="Word boxes"></div>
+      <div class="boxes" id="boxes" aria-label="Word boxes"></div>
       <div class="r"><label class="q"><span data-i="search"></span><input id="q" type="search" placeholder="Search every word box…" aria-label="Search every word box"></label><div id="unitMount"></div></div>
       <div id="groupMount" style="margin-bottom:10px"></div>
       <p class="muted" style="margin:0 0 8px;font-size:.86rem">Tap a picture to watch and hear it. Press <b>+ Add</b> or drag a word into your story.</p>
@@ -244,14 +244,29 @@ const UP=Sets.unitPicker($("unitMount"),()=>drawLib());
 let GP=Sets.groupPicker($("groupMount"),()=>drawLib());
 let BOXES=[{id:SET.id,title:SET.title,kind:"set",icon:"📘",idx:D.map((v,i)=>i)}], BOX=SET.id, START={};
 const boxOf=id=>BOXES.find(b=>b.id===id)||BOXES[0];
-function drawBoxes(){$("boxes").innerHTML=BOXES.length>1?BOXES.map(b=>`<button type="button" role="tab" data-box="${b.id}" aria-selected="${b.id===BOX}">${b.icon} ${esc(b.title.replace(/\s*·.*$/,"").replace(/:.*$/,""))}<small>${b.idx.length}</small></button>`).join(""):"";}
-function setBox(id){BOX=boxOf(id).id;try{localStorage.setItem("storyBox",BOX);}catch(e){}const b=boxOf(BOX);
-  $("unitMount").hidden=b.kind!=="set";
-  const old=$("groupMount"),n=old.cloneNode(false);old.replaceWith(n);
-  const words=b.idx.map(i=>D[i]),hasScale=words.some(v=>(v.tags||[]).some(t=>/^📶/.test(t)));
-  GP=Sets.groupPicker(n,()=>drawLib(),{words,key:"wordGroupSel:"+BOX,kind:b.kind==="link"?"theme":(b.kind==="words"&&hasScale?"scale":"all"),view:"meter",follow:true});
+// 📚 word boxes: one drop-down with tick boxes (like units) — tick several and their words show together
+let BOXSEL=[];
+const selBoxes=()=>{const s=BOXES.filter(b=>BOXSEL.includes(b.id));return s.length?s:[BOXES[0]];};
+const boxName=b=>b.title.replace(/\s*·.*$/,"").replace(/:.*$/,"");
+function drawBoxes(){const el=$("boxes");if(BOXES.length<2){el.innerHTML="";return;}
+  if(!el.querySelector(".unitpick"))el.innerHTML=`<details class="unitpick boxpick"><summary></summary><div class="ubox"></div></details>`;
+  const S=selBoxes(),n=S.reduce((a,b)=>a+b.idx.length,0);
+  el.querySelector("summary").textContent=`📚 ${S.length===BOXES.length?"All word boxes":S.length===1?S[0].icon+" "+boxName(S[0]):S.slice(0,2).map(boxName).join(" + ")+(S.length>2?` + ${S.length-2} more`:"")} (${n} words)`;
+  el.querySelector(".ubox").innerHTML=`<div class="uquick"><button type="button" data-bq="all">All</button><button type="button" data-bq="one">Only ${esc(boxName(BOXES[0]))}</button></div>`
+    +BOXES.map(b=>`<label><input type="checkbox" value="${b.id}" ${S.includes(b)?"checked":""}><span>${b.icon} ${esc(boxName(b))}</span><span class="uc">${b.idx.length}</span></label>`).join("");}
+function setBoxes(ids){BOXSEL=BOXES.filter(b=>ids.includes(b.id)).map(b=>b.id);if(!BOXSEL.length)BOXSEL=[BOXES[0].id];BOX=BOXSEL[0];
+  try{localStorage.setItem("storyBoxes",JSON.stringify(BOXSEL));localStorage.setItem("storyBox",BOX);}catch(e){}
+  const S=selBoxes();$("unitMount").hidden=!S.some(b=>b.kind==="set");
+  const old=$("groupMount"),nm=old.cloneNode(false);old.replaceWith(nm);
+  const words=[...new Set(S.flatMap(b=>b.idx))].map(i=>D[i]),hasScale=words.some(v=>(v.tags||[]).some(t=>/^📶/.test(t))),b=S[0];
+  GP=Sets.groupPicker(nm,()=>drawLib(),{words,key:"wordGroupSel:"+BOXSEL.join("+"),kind:S.length>1?"all":b.kind==="link"?"theme":(b.kind==="words"&&hasScale?"scale":"all"),view:"meter",follow:true});
   drawBoxes();drawLib();}
-$("boxes").onclick=e=>{const b=e.target.closest("[data-box]");if(b){$("q").value="";setBox(b.dataset.box);}};
+function setBox(id){setBoxes([id]);}
+$("boxes").addEventListener("change",e=>{if(e.target.matches("input[type=checkbox]")){$("q").value="";setBoxes([...$("boxes").querySelectorAll("input:checked")].map(c=>c.value));const d=$("boxes").querySelector("details");if(d)d.open=true;}});
+$("boxes").addEventListener("click",e=>{const q=e.target.closest("[data-bq]");if(!q)return;setBoxes(q.dataset.bq==="all"?BOXES.map(b=>b.id):[BOXES[0].id]);const d=$("boxes").querySelector("details");if(d)d.open=true;});
+document.addEventListener("click",e=>{const d=$("boxes").querySelector("details");if(d&&d.open&&!d.contains(e.target))d.open=false;});
+// the library words of the ticked boxes (a word in two boxes shows once)
+const libBase=()=>{const out=[],seen=new Set();selBoxes().forEach(b=>b.idx.forEach(i=>{if(seen.has(i))return;seen.add(i);const v=D[i];if((b.kind!=="set"||UP.match(v))&&GP.match(v))out.push(i);}));return out;};
 // add a library word: linking words become the student's own words; others are vocabulary words
 // 🔗 joiners: the glowing slot [block, slot] takes the next word picked on the left
 let ACT=null;
@@ -327,7 +342,7 @@ function drawLib(){const q=$("q").value.trim().toLowerCase();const used=new Map(
   const grid=M=>`<div class="lgrid">${M.map(card).join("")}</div>`;
   let secs;
   if(q){secs=BOXES.map(b=>({title:b.title,icon:b.icon,items:b.idx.filter(i=>hit(D[i]))})).filter(x=>x.items.length);}
-  else{const b=boxOf(BOX),L=b.idx.filter(i=>{const v=D[i];return (b.kind!=="set"||UP.match(v))&&GP.match(v);});secs=GP.sections(L);}
+  else{secs=GP.sections(libBase());}
   const vo=q?{mode:"both",follow:false}:GP.view();
   $("lib").innerHTML=secs.some(x=>(x.items||[]).length||x.scale||x.sides)?Sets.sectionsHTML(secs,grid,vo):`<p class="muted">No words match.</p>`;
   Sets.mountMeters($("lib"),secs,{onAdd:i=>addIdx(i),start:START,addLabel:"+ Add to story",follow:vo.follow,onLevel:(t,r)=>{START[t]=r;}});
@@ -563,7 +578,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-fitadd]");
   if(e.target.closest("[data-wxsayall]")){WX.sayAll=1;drawWX();}});
 // ---------- 🎡 the words of the open box as a wheel or a Venn diagram ----------
 let VWK="wheel";
-function libIdx(){const b=boxOf(BOX);return b.idx.filter(i=>{const v=D[i];return (b.kind!=="set"||UP.match(v))&&GP.match(v);});}
+function libIdx(){return libBase();}
 function drawVW(){const b=boxOf(BOX),units=b.kind==="set"?(window.UNITS_LIST||[]):((D[b.idx[0]]||{}).boxUnits||[]);
   document.querySelectorAll("#vwSeg [data-vk]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.vk===VWK));
   Views[VWK]($("vwBody"),{D,idx:libIdx(),units,unitsOn:b.kind==="set"?UP.selected():null,addLabel:"+ Add to my story",onAdd:i=>addIdx(i)});}
@@ -647,6 +662,8 @@ const nmw=i=>clean(D[i]?D[i].w:"");
 const sameName=(i,j)=>nmw(i).toLowerCase()===nmw(j).toLowerCase();
 function uniqIdx(list,not){const seen=new Set([String(nmw(not)).toLowerCase()]);return list.filter(j=>{const k=nmw(j).toLowerCase();if(!k||seen.has(k))return false;seen.add(k);return true;});}
 // ✨ the word's partners from the dictionary (its own and the ones that use it), for the sentence boxes
+// the doing words already used in this story (buy, see…), so a naming word can join one of them
+function storyVerbs(){const out=[];(CUR?CUR.blocks:[]).forEach(b=>{if(b.k!=="w")return;const v=D[wi(b.w)];if(!v||!Tense.isVerb(v))return;const f=Tense.forms(b.vb||b.w)||{},w=String(f.base||b.w).toLowerCase();if(w&&!out.includes(w))out.push(w);});return out.slice(0,8);}
 function pairsOf(v){const P=(window.PARTNERS_MAP&&v&&v.wid&&window.PARTNERS_MAP.get(v.wid))||{own:[],also:[]};return [...P.own,...P.also];}
 function wxGroups(i){const v=D[i],T=v.tags||[],all=D.map((_,j)=>j);
   const scales=T.filter(t=>/^📶\s/.test(t)).map(t=>{const m=t.replace(/^📶\s*/,"").match(/^(.*):\s*([+-]?\d+)$/);return m?{g:m[1].trim(),r:+m[2]}:null;}).filter(Boolean);
@@ -725,7 +742,7 @@ function drawWX(){const b=CUR.blocks[WX.k],i=wi(b.w),v=D[i]||{},G=WX.G=wxGroups(
       ${b.from?`<p class="wxfrom">↺ You first chose <b>${esc(clean(b.from))}</b>. <button type="button" class="btn small" data-back="1">Go back to ${esc(clean(b.from))}</button></p>`:""}
       ${subs?`<div class="wxsubs">With: ${subs}</div>`:""}${b.tw?`<p class="wxfrom">🧱 In your story: <b>${esc(b.ph||b.tw)}</b> <button type="button" class="btn small" data-untense="1">✕ Back to "${esc(clean(b.w))}"</button></p>`:""}</div></div>
     <div class="wxtabs" role="tablist">${tabs.map(x=>`<button type="button" role="tab" class="wxt" data-wxt="${x.id}" aria-selected="${x.id===WX.tab}">${esc(x.label)}</button>`).join("")}</div>${body}`;
-  if(t&&t.id==="time"&&$("wxTime")&&window.WordBox&&!Tense.isVerb(v)&&WordBox.kind(v)&&!WX.verbMode){const R=WX.rev;WordBox.mount($("wxTime"),{word:b.w,v,kind:WordBox.kind(v),state:b.wb,cast:cast(),partners:b.p||[],pairs:pairsOf(v),verb:R?R.base:"",onVerb:()=>{WX.verbMode=true;drawWX();},
+  if(t&&t.id==="time"&&$("wxTime")&&window.WordBox&&!Tense.isVerb(v)&&WordBox.kind(v)&&!WX.verbMode){const R=WX.rev;WordBox.mount($("wxTime"),{word:b.w,v,kind:WordBox.kind(v),state:b.wb,cast:cast(),partners:b.p||[],pairs:pairsOf(v),storyVerbs:storyVerbs(),verb:R?R.base:"",onVerb:()=>{WX.verbMode=true;drawWX();},
     onPick:r=>{["tense","per","who","when","dt","shape","vb","neg","q","md","imp","tag","tpr","pas"].forEach(x=>delete b[x]);b.wb=r.state;if(r.partners)b.p=r.partners.length?r.partners:undefined;b.tw=r.phrase;b.ph=r.phrase;b.gr=r.grammar.length?r.grammar:undefined;changed();drawBoard();drawWX();App.status(`Now it says "${r.phrase}"`,true);}});}
   else if(t&&t.id==="time"&&$("wxTime")){const R=WX.rev;delete b.wb;Tense.mount($("wxTime"),{word:R?R.base:b.w,tense:b.tense,person:b.per,when:b.when,dt:b.dt||null,neg:b.neg,q:b.q,modal:b.md,imp:b.imp,tag:b.tag,pas:b.pas,shape:b.shape||(R?{k:R.kind,w:R.form,c:R.c,own:"the",many:false}:null),partners:R?[]:b.p||[],pairs:R?[]:pairsOf(v),cast:cast(),
     addChar:()=>pickChar(),
@@ -821,5 +838,6 @@ $("infoDlg").addEventListener("click",e=>{if(e.target===$("infoDlg"))$("infoDlg"
   // ✨ words with no partners yet: the parent's account asks the AI once (in the background) and saves them for everyone
   if(window.PartnerFill)PartnerFill.run(D,{max:2,daily:6,role:ME.role}).then(async n=>{if(!n)return;try{window.PARTNERS_MAP=await Sets.loadPartners(D);}catch(e){}if($("wxDlg").open&&WX)drawWX();}).catch(()=>{});
   let sb="";try{sb=localStorage.getItem("storyBox")||"";}catch(e){}
-  setBox(BOXES.some(b=>b.id===sb)?sb:SET.id);drawBoard();})();
+  let sbs=null;try{sbs=JSON.parse(localStorage.getItem("storyBoxes")||"null");}catch(e){}
+  setBoxes(Array.isArray(sbs)&&sbs.some(id=>BOXES.some(b=>b.id===id))?sbs:[BOXES.some(b=>b.id===sb)?sb:SET.id]);drawBoard();})();
 </script><script>Sets.boot({min:2})</script></body></html>
