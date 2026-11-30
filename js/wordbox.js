@@ -307,14 +307,12 @@
           items.push({ k: "det", ico: "which", name: "Which", val: (d => d === "a" ? T.AN(lw) : d === "" ? "—" : detLab(d))(cur), on: cur !== L2[0][0] }); }
         // 3 · what kind? the describing words get their own round button too
         kindItem(items);
-        // 3 · doing word (or There is / This is): nothing at the start; the story board can also connect it to a doing word
-        const vs = VERBS(), cur = st.frame === "have" ? st.nv || "have" : "", opt = (v2, x2) => `<button type="button" class="pr-o${cur === v2 ? " on" : ""}" data-nv="${esc(v2)}" data-pl="${esc(v2)}"${x2 || ""}>${esc(v2)}</button>`;
-        const all = (o.allVerbs || []).filter(v2 => !vs.includes(v2) && v2 !== "have");
-        pick("nv", "Doing word", "", `<div class="pr-list"><div class="pr-h">Use the ${esc(lw)} in a sentence?</div>
-          <div class="pr-own" style="margin:0 0 6px"><span>Say it as:</span>${[["", "just the word"], ["there", "There is…"], ["point", "This is…"]].map(([f, l]) => `<button type="button" class="pr-o${st.frame === f ? " on" : ""}" data-fr="${f}">${l}</button>`).join("")}</div>
-          <div class="pr-dd" style="margin:0"><input class="pr-s" data-nvsearch placeholder="Find a doing word, or type your own + Enter">
-          <div class="pr-opts">${["have"].concat(vs.filter(v2 => !fromStory(v2))).map(v2 => opt(v2)).join("")}${all.map(v2 => opt(v2, " data-all hidden")).join("")}</div>${vs.some(fromStory) ? `<div class="pr-own"><span>From your story:</span>${vs.filter(fromStory).map(v2 => opt(v2)).join("")}</div>` : ""}</div></div>`);
-        items.push({ k: "nv", ico: "verb", name: "Doing word", val: !framed ? "—" : st.frame === "there" ? "There is" : st.frame === "point" ? "This is" : cur, on: framed });
+        // 3 · say it as: just the word · There is… · This is…  (doing words are joined on the story board: 🔗 Connect)
+        const exF = f => ex({ frame: f, nv: "", neg: false, q: false }), FR2 = [["", "✏️ just the word", "to join it with a doing word on the story board"], ["there", "🏠 There is…", "it is there"], ["point", "👉 This is…", "showing it"]]
+          .concat(st.frame === "have" ? [["have", `🏃 ${esc(st.nv || "have")}…`, "from an older sentence"]] : []);
+        pick("nv", "Say it as", "", T.cards(FR2.map(([f, l, m]) => T.card(`data-fr="${f}"`, (st.frame || "") === f, l.split(" ")[0], l.replace(/^\S+ /, ""), m, f === "have" ? ph() : exF(f))).join(""))
+          + `<p class="tm-tip" style="text-align:center">🔗 Want a doing word (buy, drive…)? Put it just before the ${esc(lw)} on the story board and tap <b>Connect</b>.</p>`);
+        items.push({ k: "nv", ico: "frame", name: "Say it as", val: !framed ? "just the word" : st.frame === "there" ? "There is" : st.frame === "point" ? "This is" : st.nv || "have", on: framed });
         if (st.frame === "have") whoItem();
       } else {
         if (!st.imp) whoItem();
