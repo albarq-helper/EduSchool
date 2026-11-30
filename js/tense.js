@@ -214,8 +214,10 @@
   // 👉 "Swim!", "Don't swim!", "Be careful!"
   function impPhrase(F, o) {
     const shp = o.shape && o.shape.k && o.shape.k !== "verb" && o.shape.k !== "thing" ? o.shape : null;
-    const v = shp ? `be ${shp.k === "person" ? AN(shp.w) + " " + shp.w : shp.w}` : F.base, extra = (o.partners || []).filter(Boolean);
-    const out = [o.neg ? "don't" : "", v, ...extra, o.when && !MID.has(o.when.toLowerCase()) ? o.when : ""].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+    // partners that hold the doing word take its place: "tell me about them" → Tell me about them! (not "Tell tell me…")
+    const b0 = F.base.split(" ")[0], re0 = new RegExp(`^${b0}\\b\\s*`, "i"); let v = shp ? `be ${shp.k === "person" ? AN(shp.w) + " " + shp.w : shp.w}` : F.base;
+    const extra = (o.partners || []).filter(Boolean).map(x => !shp && re0.test(x) ? (v = v + " " + x.replace(re0, "").trim(), "") : x).filter(Boolean);
+    const out = [o.neg ? "don't" : "", v.trim(), ...extra, o.when && !MID.has(o.when.toLowerCase()) ? o.when : ""].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
     return out.charAt(0).toUpperCase() + out.slice(1) + "!";
   }
   // 🔄 passive: "The cake was eaten by Rover." — o.pas = { obj: "the cake", many: false, by: true }

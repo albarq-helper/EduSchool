@@ -13,7 +13,7 @@
   const UNC = new Set(("water milk juice tea coffee rice bread sugar salt money homework advice information news music furniture luggage weather rain snow air " +
     "love happiness sadness anger fear time work help knowledge courage patience honesty kindness wisdom food fruit hair paper chocolate cheese meat soup butter oil sand " +
     "grass traffic fun peace health jealousy envy pride shame trust respect confidence equality equity guidance support compassion empathy gratitude laziness boredom").split(" "));
-  const IRRP = { child: "children", man: "men", woman: "women", person: "people", foot: "feet", tooth: "teeth", mouse: "mice", goose: "geese", sheep: "sheep", fish: "fish", deer: "deer",
+  const IRRP = { people: "people", police: "police", child: "children", man: "men", woman: "women", person: "people", foot: "feet", tooth: "teeth", mouse: "mice", goose: "geese", sheep: "sheep", fish: "fish", deer: "deer",
     species: "species", leaf: "leaves", knife: "knives", wife: "wives", life: "lives", half: "halves", shelf: "shelves", wolf: "wolves", potato: "potatoes", tomato: "tomatoes", hero: "heroes", ox: "oxen" };
   const countable = (w, tags) => { const lw = clean(w).toLowerCase(); if (UNC.has(lw)) return false;
     if (/(ness|ity|ism|hood|dom)$/.test(lw) && !/(city|activity|community|university|opportunity)$/.test(lw)) return false;
