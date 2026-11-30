@@ -230,6 +230,10 @@
     const whoUi = { wt: cast.length ? "char" : "pron", wc: "" };
     const whoRow = () => pick("who", "Who?", "", T.kit.who(whoUi, cast, st.p, v2 => `data-wp="${esc(v2)}"`, "who"));
     const L = () => beTimes(st.d).map(TI);
+    // 🎨 the describing words (naming words) or how-much words (describing words) as a round button
+    function kindItem(items) { const pg = PG(); if (!pg.length) return; const w = clean(word).toLowerCase(), ws = [w, plural(word).toLowerCase()];
+      const on = ordered().filter(x => pg.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))).map(x => x.split(/\s+/).filter(y => !ws.includes(y.toLowerCase())).join(" ")).filter(Boolean);
+      items.push({ k: "pairs", ico: "kind", name: k === "adj" ? "How much" : "What kind", val: on.join(" · ") || "—", on: !!on.length }); }
     function whenRows() {
       const t = TI(st.k);
       return pick("when", "When?", `${t.ico} ${esc(t.name)}${st.when ? ` · ${esc(st.when)}` : ""}`, (T.lineHtml ? T.lineHtml(L(), st.k, "data-bk", x => x.name) : "")
@@ -301,6 +305,8 @@
           else body = `<div class="tm-opts">${L2.filter(x => gOf(x[0]) === st.dt2).map(([d]) => opt2("data-det", d, cur === d, esc((MEAN[d] || [detLab(d)])[0]), esc((MEAN[d] || ["", ""])[1]))).join("")}</div>`;
           pick("det", "Which?", "", `<div class="tm-whop">${tabsHtml(tabs, st.dt2, "data-ndt")}${body}</div>`);
           items.push({ k: "det", ico: "which", name: "Which", val: (d => d === "a" ? T.AN(lw) : d === "" ? "—" : detLab(d))(cur), on: cur !== L2[0][0] }); }
+        // 3 · what kind? the describing words get their own round button too
+        kindItem(items);
         // 3 · doing word (or There is / This is): nothing at the start; the story board can also connect it to a doing word
         const vs = VERBS(), cur = st.frame === "have" ? st.nv || "have" : "", opt = (v2, x2) => `<button type="button" class="pr-o${cur === v2 ? " on" : ""}" data-nv="${esc(v2)}" data-pl="${esc(v2)}"${x2 || ""}>${esc(v2)}</button>`;
         const all = (o.allVerbs || []).filter(v2 => !vs.includes(v2) && v2 !== "have");
@@ -318,6 +324,7 @@
           <input type="text" maxlength="30" data-othx value="${esc(cast.some(c => c.name === st.other) ? "" : st.other)}" placeholder="someone or something" style="border:1.5px solid #c7d2fe;border-radius:999px;padding:3px 10px;font:inherit;min-width:10em"></div>`;
         if (st.cmp === "est") cp += `<div class="tm-whop"><b class="tm-tip" style="margin:0">… of what?</b>${T.kit.opts([["", "—", "just the best"], ["in the class", "in the class", ""], ["in the world", "in the world", ""], ["in the family", "in the family", ""], ["of all", "of all", ""]], st.place, v2 => `data-plc="${esc(v2)}"`)}</div>`;
         P.cmp = T.cards(CMPS.map(([kk, l]) => T.card(`data-cmp="${kk}"`, st.cmp === kk, CMI[kk][0], l, CMI[kk][1], ex({ cmp: kk }))).join("")) + cp; items.push({ k: "cmp", ico: "cmp", name: "Compare", val: (CMPS.find(c => c[0] === st.cmp) || CMPS[0])[1], on: st.cmp !== "base" });
+        kindItem(items);
       }
       const bare = k === "noun" && !st.frame;
       if (!st.imp && !bare) { whenRows(); items.push({ k: "when", ico: "when", name: "When", val: st.when || TI(st.k).name.replace(/ simple$/, ""), on: st.k !== "present" || !!st.when }); }

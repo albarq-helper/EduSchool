@@ -413,6 +413,7 @@
     hear: SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>'),
     add: SV('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/>'),
     num: SV('<path d="M9.5 4L7.5 20M16.5 4l-2 16M4.5 9h15M4 15h15"/>'),
+    kind: SV('<path d="M12 3.5c-4.7 0-8.5 3.4-8.5 7.8 0 4.2 3.5 7.2 7.3 7.2 1.3 0 1.7-.8 1.4-1.7-.4-1 .2-2 1.3-2h2.2c2.6 0 4.8-2 4.8-4.6C20.5 6.4 16.7 3.5 12 3.5z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>'),
     which: SV('<path d="M3.5 12.5l8-8h8v8l-8 8z"/><circle cx="15.5" cy="8.5" r="1.4"/>'),
     verb: SV('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'),
     left: SV('<path d="M14.5 6l-6 6 6 6"/>'), right: SV('<path d="M9.5 6l6 6-6 6"/>')
@@ -663,7 +664,7 @@
       const items = [{ k: "who", ico: "who", name: "Who", val: subj.charAt(0).toUpperCase() + subj.slice(1), on: st.p !== p0 }]
         .concat(st.imp ? [] : [{ k: "when", ico: "when", name: "When", val: st.when || t.name.replace(/ simple$/, ""), on: st.k !== "present" || !!st.when }])
         .concat([{ k: "say", ico: "say", name: "Say it", val: sayVal, on: st.imp || st.q || st.neg }])
-        .concat(false ? [{ k: "pairs", ico: "add", name: "Add a word", val: st.pp.filter(x => PG.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))).join(" · ") || "add a word", on: st.pp.some(x => PG.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))) }] : [])
+        .concat(PG.length ? [{ k: "pairs", ico: "kind", name: "Add a word", val: st.pp.filter(x => PG.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))).join(" · ") || "add a word", on: st.pp.some(x => PG.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))) }] : [])
         .concat(P.more !== undefined ? [{ k: "more", ico: "more", name: "More", val: moreCur === "＋ add" ? "more" : moreCur.replace(/^\S+ /, ""), on: moreCur !== "＋ add" }] : []);
       const panel = st.open === "who" ? whoPanel().replace(/<\/div>\s*$/, acBox() + "</div>") : P[st.open] ? `<div class="wb-opts">${P[st.open]}${acBox()}</div>` : "";
       const sayit = `${icoRow(items, st.open)}${panel}
