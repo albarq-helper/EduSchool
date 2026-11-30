@@ -425,6 +425,8 @@ const solo=b=>isVerbB(b)||/[.?!]$/.test(b.ph||"");
 const wSent=b=>{const t=b.ph||b.tw||"";return t&&b.k==="w"&&isVerbB(b)&&b.tense!=null&&!/[.?!]$/.test(t)&&/\s/.test(t)?t+".":t;};   // "He understood" → "He understood."
 const okRun=r=>(r.length===1&&solo(r[0]))||r.length>=2&&/^(N?VN?|NA)$/.test(r.map(b=>isVerbB(b)?"V":isNounB(b)?"N":isAdjB(b)?"A":"x").join(""));
 function fixGroups(){if(!CUR)return;const B=CUR.blocks,seen=new Set();
+  // while the word boxes are still loading, a word may not be known yet: keep every sentence as it is
+  if(B.some(b=>b.k==="w"&&(b.g||b.jg)&&wi(b.w)<0))return;
   for(let i=0;i<B.length;){const b=B[i];if(!b.g){i++;continue;}const [s,len]=runAt(i),r=B.slice(s,s+len);
     if(seen.has(b.g)||!okRun(r))r.forEach(x=>delete x.g);else seen.add(b.g);i=s+len;}
   const js=new Set();
@@ -436,6 +438,7 @@ function fixGroups(){if(!CUR)return;const B=CUR.blocks,seen=new Set();
 function gInfo(i){const B=CUR.blocks,[s,len]=runAt(i),r=B.slice(s,s+len);
   if(r.length===1&&!isVerbB(r[0])){const b=r[0];return {r,s,len,solo:true,fixed:b.ph,vb:b,sub:null,obj:null,base:"",lw:"",objT:"",extra:[],before:[],person:(b.wb&&b.wb.p)||""};}
   if(r.length===2&&isAdjB(r[1])){const sub=r[0];return {r,s,len,sub,adj:r[1],vb:r[1],obj:null,base:"be",lw:"",objT:"",extra:[],before:[],person:(nMany(sub)?"n2:":"n1:")+nPhrase(sub)};}
+  if(!r.some(isVerbB))return {r,s,len,solo:true,fixed:r.map(b=>b.ph||clean(b.w)).join(" "),vb:r[0],sub:null,obj:null,base:"",lw:"",objT:"",extra:[],before:[],person:""};   // words still loading
   const vi=r.findIndex(isVerbB),vb=r[vi],sub=vi>0?r[0]:null,obj=r[vi+1]||null,base=vBase(vb);
   const preps=pairsOf(wv(vb)).filter(x=>x.kind==="preposition").map(x=>String(x.phrase).toLowerCase()),pw=(vb.p||[]).find(x=>preps.includes(String(x).toLowerCase()));
   const lw=obj?(obj.lw!=null?obj.lw:pw?String(pw).slice(base.length).trim():""):"",objT=obj?[lw,nPhrase(obj)].filter(Boolean).join(" "):"";
