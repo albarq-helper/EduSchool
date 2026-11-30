@@ -155,6 +155,8 @@ li.jbar .h{width:100%;font-weight:700}li.jbar.hint{background:#f4f4f5;color:#3f3
 .bk .by select{flex:1;min-width:0;padding:4px 8px;border:1.5px solid var(--rule);border-radius:8px;font:600 .9rem var(--f-body);background:var(--paper);color:var(--ink)}
 .thw{position:relative;display:inline-flex;flex:none}
 /* the word sits under its picture; once a sentence is built, the sentence takes the title's place */
+.showw{display:flex;justify-content:flex-end;align-items:center;gap:6px;font:700 .82rem var(--f-body);color:var(--ink-2,#475569);cursor:pointer;margin:0 0 6px}.showw input{accent-color:#7e22ce}
+#board:not(.showw) .thn,#board:not(.showw) .gw{display:none}
 .thc{display:inline-flex;flex-direction:column;align-items:center;gap:2px;flex:none;min-width:52px}.thc .thn{font:800 .72rem var(--f-body);color:var(--ink-2,#475569);max-width:72px;text-align:center;line-height:1.1;overflow-wrap:anywhere}
 .bk .tx b.built{color:#3730a3;font-size:1.08em}
 .hq{font:800 1.15rem var(--f-body);margin:4px 0 2px}.hq+small{display:block;color:var(--muted);margin-bottom:10px}.hlg{display:flex;flex-direction:column;gap:8px;margin-top:8px}.hlg button{display:flex;align-items:center;gap:10px;text-align:start;border:2px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:14px;padding:10px 14px;font:800 1rem var(--f-body);cursor:pointer}.hlg button.def{border-color:var(--accent);background:#eef1ff}.hlg button.on{background:var(--accent);border-color:var(--accent);color:#fff}.hlg button:disabled{opacity:.5;cursor:not-allowed}.hlg small{font-weight:600;opacity:.75;margin-inline-start:auto}.hlg .tx{flex:1}
@@ -217,6 +219,7 @@ li.jbar .h{width:100%;font-weight:700}li.jbar.hint{background:#f4f4f5;color:#3f3
       <div class="cast" id="cast"></div>
       <div class="fb" id="fb" hidden></div>
       <div class="hearbar" id="hearbar" hidden></div>
+      <label class="showw"><input type="checkbox" id="showWords"> 🔤 Show the original words</label>
       <ol class="board" id="board" aria-label="Story steps"></ol>
       <div class="adds"><button class="chipb" type="button" id="addText">✏️ Add my own words</button><button class="chipb" type="button" id="addJoin" aria-haspopup="menu">🔗 Joiners</button><button class="chipb" type="button" id="addTalk">💬 Conversation</button><button class="chipb" type="button" id="addScene">🎬 New scene</button>
         <span id="quick"></span></div>
@@ -419,7 +422,9 @@ function fixGroups(){if(!CUR)return;const B=CUR.blocks,seen=new Set();
     delete b.jg;delete b.jc;delete b.jf;}
   PICK.forEach(g=>{const i=B.findIndex(x=>x.g===g);if(i<0||B[i].jg)PICK.delete(g);});}
 function gText(i){const vb=CUR.blocks[i],nb=CUR.blocks[i+1],base=vBase(vb);
-  const r=Tense.phrase(base,{tense:vb.tense||"present",person:vb.per||((c0=>c0?"c:"+castName(c0):"she")(cast().find(c=>castName(c)))),partners:[`${base} ${nPhrase(nb)}`].concat(vb.p||[]),neg:!!vb.neg,q:!!vb.q,modal:vb.md||"",when:vb.when||"",imp:!!vb.imp,tag:!!vb.tag,tagPr:vb.tpr});
+  // a little word picked for the doing word comes before the thing: care + about + the car → cares about the car
+  const preps=pairsOf(wv(vb)).filter(x=>x.kind==="preposition").map(x=>String(x.phrase).toLowerCase()),pw=(vb.p||[]).find(x=>preps.includes(String(x).toLowerCase()));
+  const r=Tense.phrase(base,{tense:vb.tense||"present",person:vb.per||((c0=>c0?"c:"+castName(c0):"she")(cast().find(c=>castName(c)))),partners:[`${pw||base} ${nPhrase(nb)}`].concat((vb.p||[]).filter(x=>x!==pw)),neg:!!vb.neg,q:!!vb.q,modal:vb.md||"",when:vb.when||"",imp:!!vb.imp,tag:!!vb.tag,tagPr:vb.tpr});
   return /[.?!]$/.test(r)?r:r+".";}
 const LOW=/^(she|he|it|we|you|they|there|this|that|these|those|a|an|the|my|your|his|her|our|their|do|does|did|is|are|am|was|were|can|could|will|would|has|have|had|should|must|might|let's|don't|doesn't|didn't|be)\b/i;
 function jText(i){const b=CUR.blocks[i],w=b.jc,a=gText(i),c=gText(i+2),q=/\?$/.test(a)||/\?$/.test(c)?"?":".",st=x=>x.replace(/[.?!]$/,""),lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
@@ -434,8 +439,8 @@ function sayIt(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";spe
 function boardRows(B){fixGroups();const rows=[],skip=new Set();let scene=1,n=0;
   const ctl=k=>`<span class="ctl"><button type="button" data-up="${k}" aria-label="Move up" title="Move up">▲</button><button type="button" data-down="${k}" aria-label="Move down" title="Move down">▼</button><button type="button" data-del="${k}" aria-label="Remove" title="Remove">✕</button></span>`;
   const uctl=k=>`<span class="ctl"><button type="button" data-uup="${k}" title="Move up">▲</button><button type="button" data-udown="${k}" title="Move down">▼</button><button type="button" data-usplit="${k}" title="Take it apart again">✂️</button><button type="button" data-udel="${k}" title="Remove">✕</button></span>`;
-  const sentRow=(k,inj)=>{const b=B[k],g=b.g;n++;return `<li class="bk sent${inj?" inj":""}" data-k="${k}" data-len="2"><span class="num">${n}</span>${inj?"":`<label class="gsel" title="Pick it to join with another sentence"><input type="checkbox" data-gpick="${esc(g)}" ${PICK.has(g)?"checked":""} aria-label="Pick this sentence"></label>`}<span class="tx"><b>${esc(gText(k))}</b><small>🟣 ${esc(vBase(b))} + ${esc(clean(B[k+1].w).toLowerCase())}</small></span><button type="button" class="gb" data-gsay="${k}" title="Hear it">🔊</button><button type="button" class="gb" data-gopen="${esc(g)}" title="Fix the words">✏️</button>${inj?"":uctl(k)}</li>`;};
-  const jnRow=k=>{const b=B[k];n++;return `<li class="bk jn" data-k="${k}" data-len="4"><span class="num">${n}</span><span class="tx"><b>${esc(jText(k))}</b><small>⚫ two sentences joined with “${esc(b.jc)}”</small></span><button type="button" class="gb" data-jsay="${k}" title="Hear it">🔊</button>${JSUB.has(b.jc)?`<button type="button" class="gb" data-jflip="${k}" title="Start with “${esc(b.jc)}”, or put it in the middle">⇄</button>`:""}<button type="button" class="gb" data-gopen="${esc(b.jg)}" title="Fix it">✏️</button>${uctl(k)}</li>`;};
+  const sentRow=(k,inj)=>{const b=B[k],g=b.g;n++;return `<li class="bk sent${inj?" inj":""}" data-k="${k}" data-len="2"><span class="num">${n}</span>${inj?"":`<label class="gsel" title="Pick it to join with another sentence"><input type="checkbox" data-gpick="${esc(g)}" ${PICK.has(g)?"checked":""} aria-label="Pick this sentence"></label>`}<span class="tx"><b>${esc(gText(k))}</b><small class="gw">🟣 ${esc(vBase(b))} + ${esc(clean(B[k+1].w).toLowerCase())}</small></span><button type="button" class="gb" data-gsay="${k}" title="Hear it">🔊</button><button type="button" class="gb" data-gopen="${esc(g)}" title="Fix the words">✏️</button>${inj?"":uctl(k)}</li>`;};
+  const jnRow=k=>{const b=B[k];n++;return `<li class="bk jn" data-k="${k}" data-len="4"><span class="num">${n}</span><span class="tx"><b>${esc(jText(k))}</b><small class="gw">⚫ two sentences joined with “${esc(b.jc)}”</small></span><button type="button" class="gb" data-jsay="${k}" title="Hear it">🔊</button>${JSUB.has(b.jc)?`<button type="button" class="gb" data-jflip="${k}" title="Start with “${esc(b.jc)}”, or put it in the middle">⇄</button>`:""}<button type="button" class="gb" data-gopen="${esc(b.jg)}" title="Fix it">✏️</button>${uctl(k)}</li>`;};
   const jPills=(attr,cur,k)=>JN.map(([w,i,m])=>`<button type="button" ${attr}="${w}" data-jk="${k}" aria-pressed="${cur===w}" title="${esc(m)}">${i} ${w}</button>`).join("");
   rows.push(`<li class="scene" data-scene="1">Scene 1${clkChip(1)}${shotChip(1)}</li>`);
   B.forEach((b,k)=>{if(skip.has(k))return;
@@ -466,6 +471,9 @@ function blockRow(b,k,n,scene,ctl,xc){
     else if(b.k==="j")return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}${Joiners.frame(b,k,ACT,cast().map(castName).filter(Boolean))}${ctl}</li>`);
     else if(b.k==="q")return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}<span class="thw"><span class="th qth">📜</span>${spkDot(b,k)}</span><span class="tx"><b class="qt">“${esc(b.w)}”</b>${spkLine(b)}<small>${esc(b.a||"")}</small></span>${hearBtn(k)}${ctl}</li>`);
     else{const ck=ownClockHint(b.t||"",scene);return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}<span class="owt"><input value="${esc(b.t||"")}" maxlength="300" placeholder="Type your own words…" aria-label="My own words" data-t="${k}">${ck?`<small class="ckw">${ck}</small>`:""}</span>${ctl}</li>`);}}
+// 🔤 the original words (under the pictures, and "care + car" under a sentence) are hidden unless she asks for them
+(()=>{const c=$("showWords");let on=false;try{on=localStorage.getItem("showWords")==="1";}catch(e){}c.checked=on;$("board").classList.toggle("showw",on);
+  c.onchange=()=>{$("board").classList.toggle("showw",c.checked);try{localStorage.setItem("showWords",c.checked?"1":"0");}catch(e){}};})();
 function drawBoard(){if(ACT&&!(CUR&&CUR.blocks[ACT[0]]&&/^[jd]$/.test(CUR.blocks[ACT[0]].k)))ACT=null;applyClock();const B=CUR?CUR.blocks:[];
   const rows=CUR?joinBar(boardRows(B),B):[];
   let SL=$("speakerList");if(!SL){SL=document.createElement("datalist");SL.id="speakerList";document.body.appendChild(SL);}
