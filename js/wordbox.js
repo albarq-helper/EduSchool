@@ -102,17 +102,16 @@
   function nounSentence(word, st, o) {
     o = o || {}; const c = st.c, k = KT(st), neg = !!st.neg, q = !!st.q, md = st.md || "", when = st.when || "";
     norm(st);
-    if (st.frame === "point") {
-      const many = isMany(st, c), far = st.ptr === "that" || st.ptr === "those", ptr = many ? (far ? "those" : "these") : (far ? "that" : "this");
-      const n0 = withPartner(many ? plural(word) : clean(word).toLowerCase(), word, o.partners, o.cats);
-      const np = many || !c ? n0 : `${T.AN(n0)} ${n0}`;
-      return beSentence(ptr, many ? "they" : "it", np, { k, md, neg, q, when, tag: st.tag && md !== "might" && md !== "sure", tagPr: many ? "they" : "it" });
-    }
-    const many = isMany(st, c), n1 = many ? plural(word) : clean(word).toLowerCase(), np0 = nounPhrase(word, st, c, neg, q);
+    const PT = ["this", "that", "these", "those"], stN = st.frame && PT.includes(st.det) ? { ...st, det: "" } : st;
+    const many = isMany(st, c), n1 = many ? plural(word) : clean(word).toLowerCase(), np0 = nounPhrase(word, stN, c, neg, q);
     const np = reArt(np0.replace(new RegExp(`${n1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), withPartner(n1, word, o.partners, o.cats)));
     const amt = (o.partners || []).find(x => hasW(x, word) && /^(a|an)\s/i.test(x)), np2 = amt && !many && !neg && !q ? reArt(String(amt).toLowerCase()) : np;
     const extra = (o.partners || []).filter(x => x && !hasW(x, word)).join(" "), tail = extra ? " " + extra : "";
-    if (!st.frame) return np2 + tail;   // just the word: "a big red sports car"
+    if (!st.frame) return np2 + tail;
+    if (st.frame === "point") {   // This is a car · These are my red cars (is / are follow the number)
+      const far = st.ptr === "that" || st.ptr === "those", ptr = many ? (far ? "those" : "these") : (far ? "that" : "this");
+      return beSentence(ptr, many ? "they" : "it", np2 + tail, { k, md, neg, q, when, tag: st.tag && md !== "might" && md !== "sure", tagPr: many ? "they" : "it" });
+    }   // just the word: "a big red sports car"
     if (st.frame === "have") {
       // the doing word: have, or one that goes with this word in the dictionary (drive a car → drive, ride in a car → ride in)
       const vp = String(st.nv || "have").trim().toLowerCase(), head = vp.split(" ")[0], rest = vp.slice(head.length).trim();
@@ -230,6 +229,9 @@
     const whoUi = { wt: cast.length ? "char" : "pron", wc: "" };
     const whoRow = () => pick("who", "Who?", "", T.kit.who(whoUi, cast, st.p, v2 => `data-wp="${esc(v2)}"`, "who"));
     const L = () => beTimes(st.d).map(TI);
+    // is / are (or was / were, will be…) follows the number and the time the child picked
+    const beW = many => { const z = TI(st.k).z; return z === "past" ? (many ? "were" : "was") : z === "future" ? "will be" : many ? "are" : "is"; };
+    const exF0 = () => ex({ frame: "", nv: "", neg: false, q: false });
     // 🎨 the describing words (naming words) or how-much words (describing words) as a round button
     function kindItem(items) { const pg = PG(); if (!pg.length) return; const w = clean(word).toLowerCase(), ws = [w, plural(word).toLowerCase()];
       const on = ordered().filter(x => pg.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))).map(x => x.split(/\s+/).filter(y => !ws.includes(y.toLowerCase())).join(" ")).filter(Boolean);
@@ -286,9 +288,7 @@
             : `<p class="tm-tip">You can't count ${esc(lw)}: no a / an and no -s. Say how much in 🏷️ Which? (some, much, a little, a lot of).</p>`}</div>`);
         items.push({ k: "num", ico: "num", name: "How many", val: !st.c ? "can't count" : st.num === "1" ? "one" : st.num === "many" ? "many" : NUMW[st.num], on: !st.c || st.num !== "1" });
         // 2 · which one? (fits the number)
-        if (st.frame === "point") { const many = isMany(st, st.c), L2 = many ? ["these", "those"] : ["this", "that"], cur = many ? (st.ptr === "that" || st.ptr === "those" ? "those" : "these") : (st.ptr === "that" || st.ptr === "those" ? "that" : "this");
-          pick("det", "Which?", "", `<div class="tm-whop">${T.kit.opts(L2.map((x, i2) => [x, `${x} ${esc(many ? plural(word) : lw)}`, i2 ? "far away 👉" : "near me 👇"]), cur, v2 => `data-ptr="${v2}"`)}</div>`); items.push({ k: "det", ico: "which", name: "Which", val: cur, on: cur !== "this" && cur !== "these" }); }
-        else { const cur = detNow(st, st.c), L2 = whichList(st, st.c), ex1 = d => detLab(d) ? `${detLab(d === "a" ? T.AN(lw) : d)} …` : "";
+        { const cur = st.frame && ["this", "that", "these", "those"].includes(st.det) ? "" : detNow(st, st.c), L2 = whichList(st, st.c), ex1 = d => detLab(d) ? `${detLab(d === "a" ? T.AN(lw) : d)} …` : "";
           // the same panel as Who?: tabs for each kind of little word, cards with what it means
           const POSSK = { my: "i", your: "you", his: "he", her: "she", its: "it", our: "we", their: "they" }, gOf = d => /^c:/.test(d) ? "char" : ["", "a", "the"].includes(d) ? "art" : ["this", "that", "these", "those"].includes(d) ? "point" : POSSK[d] ? "pron" : "amt";
           const MEAN = { "": [st.c ? plural(word) : lw, "no little word: things in general"], a: [`${T.AN(lw)} ${lw}`, "any one · the first time we say it"], the: [`the ${st.c && st.num !== "1" ? plural(word) : lw}`, "the one we already know"],
@@ -302,17 +302,16 @@
           if (st.dt2 === "char") { const c = cast.find(x => x.name === st.wc2), pr = c ? prC(c) : null;
             body = charsHtml(st.wc2, "data-nwc2") + (c ? `<div class="tm-opts">${opt2("data-det", "c:" + c.name, cur === "c:" + c.name, `${esc(c.emoji || "🙂")} ${esc(c.name)}'s ${esc(lw)}`, "use the name")}${pr.adj ? opt2("data-det", pr.adj, cur === pr.adj, `${pr.adj} ${esc(lw)}`, `when we already know who (${esc(c.name)} → ${pr.adj})`) : ""}</div>` : ""); }
           else if (st.dt2 === "pron") body = `<div class="tm-pron">${PR().map(x => `<button type="button" class="tm-pc${cur === x.adj ? " on" : ""}" data-det="${x.adj}"><b>${x.adj}</b><span class="ar">${x.k === "i" ? "I" : x.sub} → ${x.adj}</span></button>`).join("")}</div>`;
+          else if (st.dt2 === "point") { const many = isMany(st, st.c), far = st.ptr === "that" || st.ptr === "those", nn = esc(many ? plural(word) : lw), be = beW(many), P1 = many ? ["these", "those"] : ["this", "that"];
+            body = `<b class="tm-tip" style="margin:0">Before the word</b><div class="tm-opts">${P1.map((d, i2) => opt2("data-det", d, !st.frame && cur === d, `${d} ${nn}`, i2 ? "far away 👉" : "near me 👇")).join("")}</div>
+              <b class="tm-tip" style="margin:0">A whole sentence <small>(${be} goes with ${many ? "many" : "one"})</small></b><div class="tm-opts">${P1.map((d, i2) => opt2("data-sent", "point:" + d, st.frame === "point" && far === !!i2, `${cap(d)} ${be} …`, i2 ? "showing it, far away 👉" : "showing it, near me 👇")).join("")}${opt2("data-sent", "there", st.frame === "there", `There ${be} …`, "it is there")}</div>`; }
           else body = `<div class="tm-opts">${L2.filter(x => gOf(x[0]) === st.dt2).map(([d]) => opt2("data-det", d, cur === d, esc((MEAN[d] || [detLab(d)])[0]), esc((MEAN[d] || ["", ""])[1]))).join("")}</div>`;
           pick("det", "Which?", "", `<div class="tm-whop">${tabsHtml(tabs, st.dt2, "data-ndt")}${body}</div>`);
-          items.push({ k: "det", ico: "which", name: "Which", val: (d => d === "a" ? T.AN(lw) : d === "" ? "—" : detLab(d))(cur), on: cur !== L2[0][0] }); }
+          const sv = st.frame === "point" ? `${(isMany(st, st.c) ? (st.ptr === "that" || st.ptr === "those" ? "those" : "these") : (st.ptr === "that" || st.ptr === "those" ? "that" : "this"))} ${beW(isMany(st, st.c))}` : st.frame === "there" ? `there ${beW(isMany(st, st.c))}` : "";
+          items.push({ k: "det", ico: "which", name: "Which", val: [sv, (d => d === "a" ? T.AN(lw) : d === "" ? (sv ? "" : "—") : detLab(d))(cur)].filter(Boolean).join(" · "), on: cur !== L2[0][0] || !!st.frame }); }
         // 3 · what kind? the describing words get their own round button too
         kindItem(items);
-        // 3 · say it as: just the word · There is… · This is…  (doing words are joined on the story board: 🔗 Connect)
-        const exF = f => ex({ frame: f, nv: "", neg: false, q: false }), FR2 = [["", "✏️ just the word", "to join it with a doing word on the story board"], ["there", "🏠 There is…", "it is there"], ["point", "👉 This is…", "showing it"]]
-          .concat(st.frame === "have" ? [["have", `🏃 ${esc(st.nv || "have")}…`, "from an older sentence"]] : []);
-        pick("nv", "Say it as", "", T.cards(FR2.map(([f, l, m]) => T.card(`data-fr="${f}"`, (st.frame || "") === f, l.split(" ")[0], l.replace(/^\S+ /, ""), m, f === "have" ? ph() : exF(f))).join(""))
-          + `<p class="tm-tip" style="text-align:center">🔗 Want a doing word (buy, drive…)? Put it just before the ${esc(lw)} on the story board and tap <b>Connect</b>.</p>`);
-        items.push({ k: "nv", ico: "frame", name: "Say it as", val: !framed ? "just the word" : st.frame === "there" ? "There is" : st.frame === "point" ? "This is" : st.nv || "have", on: framed });
+        if (st.frame === "have") { pick("nv", "Doing word", "", T.cards(T.card('data-fr=""', false, "✏️", "just the word", "join a doing word on the story board with 🔗 Connect", exF0()) + T.card('data-fr="have"', true, "🏃", st.nv || "have", "from an older sentence", ph()))); items.push({ k: "nv", ico: "verb", name: "Doing word", val: st.nv || "have", on: true }); }
         if (st.frame === "have") whoItem();
       } else {
         if (!st.imp) whoItem();
@@ -368,7 +367,9 @@
       if (g("data-bfull")) { st.full = !st.full; try { localStorage.setItem("tenseFull", st.full ? "1" : "0"); } catch (y) {} return draw(false); }
       if ((x = g("data-fr"))) { st.frame = x.dataset.fr; st.nv = ""; st.gc = ""; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
       if ((x = g("data-cnt"))) { if ((x.dataset.cnt === "c") === !!st.c) return; st.c = !st.c; st.det = ""; st.num = "1"; st.gc = st.c ? "count" : "uncount"; return draw(true); }
-      if ((x = g("data-det"))) { st.det = x.dataset.det; st.gc = ""; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
+      if ((x = g("data-sent"))) { const [f, d] = x.dataset.sent.split(":"); if (st.frame === f && (!d || st.ptr === d)) st.frame = ""; else { st.frame = f; if (d) st.ptr = d; } if (["this", "that", "these", "those"].includes(st.det)) st.det = ""; st.gc = ""; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
+      if ((x = g("data-det"))) { if (["this", "that", "these", "those"].includes(x.dataset.det) && st.frame !== "have") st.frame = "";
+        st.det = x.dataset.det; st.gc = ""; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
       if ((x = g("data-ptr"))) { st.ptr = x.dataset.ptr; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
       if ((x = g("data-wp"))) { st.p = x.dataset.wp; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
       if ((x = g("data-cmp"))) { st.cmp = x.dataset.cmp; st.gc = ""; st.open = ["er", "asas", "est"].includes(st.cmp) || !(T.autoClose ? T.autoClose() : true) ? "cmp" : ""; return draw(true); }
