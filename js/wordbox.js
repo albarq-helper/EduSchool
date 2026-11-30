@@ -277,8 +277,14 @@
         if (st.frame === "point") { const many = isMany(st, st.c), L2 = many ? ["these", "those"] : ["this", "that"], cur = many ? (st.ptr === "that" || st.ptr === "those" ? "those" : "these") : (st.ptr === "that" || st.ptr === "those" ? "that" : "this");
           pick("det", "Which?", "", grp("Near or far?", L2.map((x, i2) => pill("data-ptr", x, cur === x, `${esc(x)} ${i2 ? "(far)" : "(near)"}`)).join(""))); items.push({ k: "det", ico: "which", name: "Which", val: cur, on: cur !== "this" && cur !== "these" }); }
         else { const cur = detNow(st, st.c), L2 = whichList(st, st.c), ex1 = d => detLab(d) ? `${detLab(d === "a" ? T.AN(lw) : d)} …` : "";
-          pick("det", "Which?", "", grp("Which one? Whose?", L2.map(([d, l]) => pill("data-det", d, cur === d, esc(d === "a" ? T.AN(lw) : l), ex1(d))).join(""))
-            + (cast.length ? grp("Someone's", cast.map(c2 => pill("data-det", "c:" + c2.name, cur === "c:" + c2.name, `${esc(c2.emoji || "🙂")} ${esc(c2.name)}'s`)).join("")) : ""));
+          // the same groups as "Who?": characters, then pronouns (here: whose), then the other small words, each kind in its own row
+          const PRW = { my: "I", your: "you", his: "he", her: "she", its: "it", our: "we", their: "they" }, GRP = [["art", "a / the"], ["point", "Pointing · near or far"], ["amt", "How many? How much?"]];
+          const gOf = d => ["", "a", "the"].includes(d) ? "art" : ["this", "that", "these", "those"].includes(d) ? "point" : PRW[d] ? "poss" : "amt";
+          const pl = ([d, l]) => pill("data-det", d, cur === d, esc(d === "a" ? T.AN(lw) : l), PRW[d] ? `${PRW[d]} → ${d}` : ex1(d));
+          pick("det", "Which?", "", `<div>${GRP.slice(0, 1).map(([g2, t2]) => grp(t2, L2.filter(x => gOf(x[0]) === g2).map(pl).join(""))).join("")}
+            ${cast.length ? grp("Characters · whose?", cast.map(c2 => pill("data-det", "c:" + c2.name, cur === "c:" + c2.name, `${esc(c2.emoji || "🙂")} ${esc(c2.name)}'s`)).join("")) : ""}
+            ${grp('Pronouns · whose? · <bdi lang="ar">ضمائر الملكية</bdi>', L2.filter(x => gOf(x[0]) === "poss").map(pl).join(""))}
+            ${GRP.slice(1).map(([g2, t2]) => { const xs = L2.filter(x => gOf(x[0]) === g2); return xs.length ? grp(t2, xs.map(pl).join("")) : ""; }).join("")}</div>`);
           items.push({ k: "det", ico: "which", name: "Which", val: (d => d === "a" ? T.AN(lw) : d === "" ? "—" : detLab(d))(cur), on: cur !== L2[0][0] }); }
         // 3 · doing word (or There is / This is): nothing at the start; the story board can also connect it to a doing word
         const vs = VERBS(), cur = st.frame === "have" ? st.nv || "have" : "", opt = (v2, x2) => `<button type="button" class="pr-o${cur === v2 ? " on" : ""}" data-nv="${esc(v2)}" data-pl="${esc(v2)}"${x2 || ""}>${esc(v2)}</button>`;
