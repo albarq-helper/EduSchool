@@ -482,7 +482,9 @@ function joinStep(a,i1,i2,w,jf,prevW,iP){const c=gText(i2,gInfo(i1).person),q=/\
   if(w==="that"){const gp=gInfo(iP==null?i1:iP);
     if(gp.obj||SAYV.test(gp.base||""))return `${st(a)} that ${lo(st(c))}${q}`;   // a language that sane people couldn't understand · say that they are sane
     const g1=gInfo(i1);if(g1.sub){const np=Tense.subjOf(g1.person),rel=(isPersonB(g1.sub)?"who":"that"),at=a.toLowerCase().indexOf(np.toLowerCase());
-    if(at>=0){const e=at+np.length;return `${a.slice(0,e)} ${rel} ${lo(st(c))}${a.slice(e).replace(/[.?!]$/,"")}${q}`;}}}
+    // no who of its own: it is the same one (Every person who drank from the river went mad)
+    let cc=lo(st(c));if(gInfo(i2).person==="n1:(who?)"&&cc.toLowerCase().startsWith(np.toLowerCase()+" "))cc=cc.slice(np.length+1);
+    if(at>=0){const e=at+np.length;return `${a.slice(0,e)} ${rel} ${cc}${a.slice(e).replace(/[.?!]$/,"")}${q}`;}}}
   if(w==="ing")return `${st(a)}, ${gClause(i2,"ing")}${q}`;
   if(jf&&JSUB.has(w)){const t=`${w} ${lo(st(c))}, ${lo(st(a))}${q}`;return t.charAt(0).toUpperCase()+t.slice(1);}
   // the same who in both: say it once (The wise man smiled and put a stick on the fire)
