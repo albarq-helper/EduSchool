@@ -97,7 +97,10 @@
     const w = clean(word).toLowerCase(), forms = new Set([w, plural(word).toLowerCase(), "a", "an", "the", "some"]);
     const adj = ps.map((p, i) => ({ i, c: (cats || {})[String(p).toLowerCase()] || "", x: String(p).split(/\s+/).filter(y => !forms.has(y.toLowerCase())).join(" ") })).filter(a => a.x);   // keeps capitals: Japanese
     adj.sort((a, b) => ((ORDER.indexOf(a.c) + 1 || 1.5) - (ORDER.indexOf(b.c) + 1 || 1.5)) || a.i - b.i);
-    return [...adj.map(a => a.x), n].join(" ");
+    // two or more words of the same kind of feeling go together with "and": wonderful and kind people · kind, honest and patient people
+    const out = []; for (let i = 0; i < adj.length; ) { let e = i; while (adj[e + 1] && adj[e + 1].c && adj[e + 1].c === adj[i].c && adj[i].c === "opinion") e++;
+      const g = adj.slice(i, e + 1).map(a => a.x); out.push(g.length < 2 ? g[0] : g.slice(0, -1).join(", ") + " and " + g[g.length - 1]); i = e + 1; }
+    return [...out, n].join(" ");
   }
   const reArt = np => np.replace(/^(a|an) (\S+)/i, (m, a, x) => `${T.AN(x)} ${x}`);
   function nounSentence(word, st, o) {
@@ -156,6 +159,9 @@
   }
   const CMPS = [["base", "plain"], ["very", "very"], ["er", "-er than"], ["est", "the -est"], ["asas", "as … as"], ["too", "too"], ["enough", "enough"]];
   function adjSentence(word, st, o) {
+    // ❓ "how" is an asking word: How are the people in this city? · How was Jad?
+    if (clean(word).toLowerCase() === "how") { const r = adjSentence("ZZHOW", Object.assign({}, st, { q: true, neg: false, also: [], imp: false, cmp: "base" }), Object.assign({}, o, { partners: [] }));
+      return "How " + r.replace(/\s*zzhow\b/i, "").replace(/[.?!]$/, "").replace(/^./, c => c.toLowerCase()) + "?"; }
     o = o || {}; const w = clean(word).toLowerCase(), C = cmp(w), p = st.p || "she";
     const S = whoName(p, o.cast), other = (st.other || "").trim() || "the others", place = st.place || "";
     const also = (st.also || []).filter(Boolean), lst = a => a.length < 2 ? a[0] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];   // kind, honest and patient
@@ -415,7 +421,7 @@
   function np(word, st, partners, pairs) {
     const cats = {}; (pairs || []).forEach(x => { if (x && x.kind === "adjective" && x.phrase) { const c = catOf(x.tags); if (c) cats[x.phrase.toLowerCase()] = c; } });
     const s2 = Object.assign({ c: countable(word, []), det: "" }, st || {}, { frame: "", neg: false, q: false });
-    const ps = (partners || []).filter(x => x && hasW(x, word));
+    const ps = (partners || []).filter(Boolean);   // describing words go before the word, other words after it: "the people in this city"
     return nounSentence(word, s2, { partners: ps, cats });
   }
   window.WordBox = { np, kind, mount, phrase, chips, cmp, plural, countable, nounSentence, adjSentence };
