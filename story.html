@@ -199,7 +199,7 @@ li.jbar .h{width:100%;font-weight:700}li.jbar.hint{background:#f4f4f5;color:#3f3
 .tchip{display:inline-block;margin-left:6px;font:800 .78rem var(--f-body);color:#4338ca;background:#e0e7ff;border-radius:999px;padding:1px 8px;vertical-align:middle}
 .wxdif{border-left:4px solid #f97316;padding:4px 0 4px 10px;margin:8px 0}.wxdif p{margin:2px 0 6px}.wxw.on{border-color:#fdba74;background:#fff7ed}
 </style>
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261130l"></script><script src="js/wordbox.js?v=20261130r"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261130a"></script><link rel="stylesheet" href="css/vendor/air-datepicker.css"><link rel="stylesheet" href="css/vendor/nouislider.min.css"><script src="js/vendor/air-datepicker.js"></script><script src="js/vendor/nouislider.min.js"></script><script src="js/storyclock.js?v=20261129z"></script><script src="js/partnerfill.js?v=20261130d"></script><script src="js/talk.js?v=20261130b"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261130l"></script><script src="js/wordbox.js?v=20261130s"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261130a"></script><link rel="stylesheet" href="css/vendor/air-datepicker.css"><link rel="stylesheet" href="css/vendor/nouislider.min.css"><script src="js/vendor/air-datepicker.js"></script><script src="js/vendor/nouislider.min.js"></script><script src="js/storyclock.js?v=20261129z"></script><script src="js/partnerfill.js?v=20261130d"></script><script src="js/talk.js?v=20261130b"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
 </head><body>
 <div class="wrap" style="max-width:1280px">
   <div class="head2">
@@ -453,11 +453,11 @@ function gInfo(i){const B=CUR.blocks,[s,len]=runAt(i),r=B.slice(s,s+len);
   const kindOf=x=>(pairsOf(wv(vb)).find(y=>String(y.phrase).toLowerCase()===String(x).toLowerCase())||{}).kind,PRE=/^(up|down|to|into|at|on|in|by|next to|for|with|about|from|over|under|inside|onto|near|behind)\b/i;
   const ex0=(vb.p||[]).filter(x=>!(obj&&x===pw)),tail=x=>String(x).replace(new RegExp("^"+base+"\\s*","i"),"").trim(),before=obj?ex0.filter(x=>!kindOf(x)&&!PRE.test(tail(x))||kindOf(x)==="noun"&&!PRE.test(tail(x))):[];
   const extra=ex0.filter(x=>!before.includes(x)),objT0=objT;
-  const person=sub?subP:vb.per||((c0=>c0?"c:"+castName(c0):"she")(cast().find(c=>castName(c))));
+  const person=sub?subP:vb.per||"n1:(who?)";   // nobody picked yet: show it, she picks Who? in the doing-word box
   return {r,s,len,vb,sub,subs,obj,base,lw,objT,extra,before,person};}
 // ❓ which / what in front asks: Which wolf will win? (who) · Which hill did he walk up? (the thing comes first)
 const isAsk=b=>!!(b&&b.wb&&["which","what"].includes(b.wb.det));
-function gText(i){const g=gInfo(i),vb=g.vb;if(g.fixed)return g.fixed;
+function gText(i,pOver){const g=gInfo(i),vb=g.vb;if(g.fixed)return g.fixed;if(pOver&&g.person==="n1:(who?)")g.person=pOver;
   if(g.adj){const a=g.adj,r=WordBox.adjSentence(clean(a.w),Object.assign({k:"present"},a.wb||{},{p:g.person},isAsk(g.sub)?{q:false}:{}),{partners:a.p||[],cast:cast()});return isAsk(g.sub)?r.replace(/[.!]?$/,"?"):/[.?!]$/.test(r)?r:r+".";}
   if(isAsk(g.obj)&&!g.vb.imp){const head=[g.base].concat(g.before.map(x=>String(x).replace(new RegExp("^"+g.base+"\\s*","i"),"").trim()),g.lw?[g.lw]:[]).join(" "),np=nPhrase(g.obj);
     const r=Tense.phrase(g.base,{tense:vb.tense||"present",person:g.person,partners:[head].concat(g.extra),neg:!!vb.neg,q:!isAsk(g.sub),modal:vb.md||"",when:vb.when||""}).replace(/[.?!]$/,"");
@@ -469,16 +469,17 @@ function gClause(i,form){const g0=gInfo(i);if(g0.fixed)return g0.fixed.replace(/
   return [v,g.objT,...ex].filter(Boolean).join(" ");}
 const LOW=/^(she|he|it|we|you|they|there|this|that|these|those|a|an|the|my|your|his|her|our|their|do|does|did|is|are|am|was|were|can|could|will|would|has|have|had|should|must|might|let's|don't|doesn't|didn't|be|every|each|some|any|no)\b/i;
 // one joining step: what is built so far (a) + the next purple sentence (i2) with the joiner w
-function joinStep(a,i1,i2,w,jf,prevW){const c=gText(i2),q=/\?$/.test(a)||/\?$/.test(c)?"?":".",st=x=>x.replace(/[.?!]$/,""),lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
+function joinStep(a,i1,i2,w,jf,prevW){const c=gText(i2,gInfo(i1).person),q=/\?$/.test(a)||/\?$/.test(c)?"?":".",st=x=>x.replace(/[.?!]$/,""),lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
   // after "to …" or "…ing", and / or go on the same way: to help people and to tell the truth
   if(["and","or"].includes(w)&&(prevW==="to"||prevW==="ing"))return `${st(a)} ${w} ${prevW==="to"?"to "+gClause(i2,"base"):gClause(i2,"ing")}${q}`;
-  if(w==="to")return `${st(a)} to ${gClause(i2,"base")}${q}`;
+  if(w==="to"){const g2=gInfo(i2);if(isAsk(g2.obj)){const np=nPhrase(g2.obj),cl=gClause(i2,"base").replace(new RegExp("\\s*"+np.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"$"),"");return `${st(a)} ${np} to ${cl}.`;}   // chose carefully which wolf to feed
+    return `${st(a)} to ${gClause(i2,"base")}${q}`;}
   if(w==="that"){const g1=gInfo(i1);if(g1.sub){const np=Tense.subjOf(g1.person),rel=(isPersonB(g1.sub)?"who":"that"),at=a.toLowerCase().indexOf(np.toLowerCase());
     if(at>=0){const e=at+np.length;return `${a.slice(0,e)} ${rel} ${lo(st(c))}${a.slice(e).replace(/[.?!]$/,"")}${q}`;}}}
   if(w==="ing")return `${st(a)}, ${gClause(i2,"ing")}${q}`;
   if(jf&&JSUB.has(w)){const t=`${w} ${lo(st(c))}, ${lo(st(a))}${q}`;return t.charAt(0).toUpperCase()+t.slice(1);}
   // the same who in both: say it once (The wise man smiled and put a stick on the fire)
-  let c2=lo(st(c));const p1=gInfo(i1).person,p2=gInfo(i2).person;
+  let c2=lo(st(c));const p1=gInfo(i1).person,p2x=gInfo(i2).person,p2=p2x==="n1:(who?)"?p1:p2x;
   if(["and","but","or"].includes(w)&&p1===p2&&q==="."){const sj=Tense.subjOf(p2);if(c2.toLowerCase().startsWith(sj.toLowerCase()+" "))c2=c2.slice(sj.length+1);}
   return `${st(a)}${w==="but"||w==="so"?",":""} ${w} ${c2}${q}`;}
 function partText(k){const B=CUR.blocks,R=jRuns(k),n=R.indexOf(runAt(k)[0]);if(n<=0)return gText(k);const w=B[R[n-1]].jc,pw=n>1?B[R[n-2]].jc:"",lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
@@ -488,13 +489,17 @@ function jText(i){const R=jRuns(i),B=CUR.blocks;let t=gText(R[0]),prev="";
   for(let n=1;n<R.length;n++){const w=B[R[n-1]].jc;t=joinStep(t,R[0],R[n],w,R.length===2&&B[R[0]].jf,prev);prev=w;}return t;}
 // 🗣️ a sentence (purple or black) can be said by a character: “Wise man, I have a problem,” the young man said kindly.
 const SAYHOW=[["","—","just said"],["kindly","kindly","in a nice way"],["quietly","quietly","not loud"],["softly","softly","gently"],["sadly","sadly","feeling sad"],["angrily","angrily","feeling angry"],["happily","happily","feeling happy"],["loudly","loudly","with a big voice"]];
-function speech(t,f){if(!f||!f.sp)return t;const lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x,nm=f.sp.replace(/^The /,"the "),how=f.sh?" "+f.sh:"";
-  const voc=f.sv?f.sv.replace(/^the /i,"").replace(/^./,c=>c.toUpperCase()):"";let inner=voc?`${voc}, ${lo(t)}`:t;const q=/\?$/.test(inner),ex=/!$/.test(inner);if(!q&&!ex)inner=inner.replace(/\.$/,",");
+function speech(t,f,known){if(!f||!f.sp)return t;const lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x,c=cast().find(x=>castName(x)===f.sp),pr=c&&Tense.prOf?(Tense.PRON.find(r=>r.k===Tense.prOf(c))||{}).sub:"",nm=known&&pr?pr:f.sp.replace(/^The /,"the "),how=f.sh?" "+f.sh:"";
+  const voc=f.sv?f.sv.replace(/^the /i,"").replace(/^./,c=>c.toUpperCase()):"";let inner=voc?`${voc}, ${lo(t)}`:t;
+  if(/!$/.test(inner)&&["kindly","quietly","softly","sadly","happily",""].includes(f.sh||""))inner=inner.replace(/!$/,".");   // "Tell me about them," he said kindly.
+  const q=/\?$/.test(inner),ex=/!$/.test(inner);if(!q&&!ex)inner=inner.replace(/\.$/,",");
   return `“${inner}” ${nm} ${q?"asked":"said"}${how}.`;}
 function unitText(i){const B=CUR.blocks,[s]=unitOf(i),f=B[s],t=f.k==="w"&&!f.g?(wSent(f)||clean(f.w)):f.jg?jText(s):gText(s);
   let p=s-1;while(p>=0&&B[p].k==="c")p--;const [ps]=p>=0?unitOf(p):[-1],pf=B[ps];
   if(f.sp&&!f.sh&&!f.sv&&pf&&pf.sp===f.sp)return `“${t}”`;   // the same person keeps talking
-  return speech(t,f);}
+  // the sentence just before was about this person (The wise man smiled…): "…," he said.
+  let known=false;if(pf&&f.sp){const pp=pf.g?gInfo(ps).person:pf.per||"";known=pp==="c:"+f.sp&&!pf.sp;}
+  return speech(t,f,known);}
 function unitOf(i){const B=CUR.blocks,b=B[i];if(!b)return [i,1];
   if(b.jg){let s=i,e=i;while(s>0&&B[s-1].jg===b.jg)s--;while(B[e+1]&&B[e+1].jg===b.jg)e++;return [s,e-s+1];}if(b.g)return runAt(i);return [i,1];}
 function moveUnit(s,len,d){const B=CUR.blocks;if(d<0){if(s<=0)return;const [ps]=unitOf(s-1),seg=B.splice(s,len);B.splice(ps,0,...seg);}
