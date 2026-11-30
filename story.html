@@ -336,7 +336,9 @@ function checkItem(it){const L=LV(),t=((CUR.sentences||{})[it.key]||"").trim(),P
 function planChecks(){const L=LV(),sc=scenesOf(),nw=(CUR?CUR.blocks:[]).filter(b=>b.k==="w"&&!Sets.isSaying(D[wi(b.w)])).length,out=[];
   out.push([nw>=L.min,`${nw} of ${L.min}+ words`]);
   out.push([sc.length>=L.scenes,`${sc.length} of ${L.scenes}+ scene${L.scenes>1?"s":""}`]);
-  if(L.link&&L.mode==="none")out.push([sc.length&&sc.every(x=>x.texts.length),"your own words in every scene"]);
+  // a sentence she built herself (a word box sentence, a purple or black sentence) counts as her own words too
+  if(L.link&&L.mode==="none"){const built=[];let n=0;(CUR?CUR.blocks:[]).forEach(b=>{if(b.k==="s"){n++;return;}if(b.k==="w"&&(b.g||b.tw))built[n]=1;});const all=sc.map((x,i)=>x.texts.length||built[x.n-1]);
+    out.push([sc.length&&all.every(Boolean),"your own words or built sentences in every scene"]);}
   if(L.link&&L.mode!=="none"){const lw=/\b(then|after|before|because|but|so|suddenly|when|while|finally|later|next|meanwhile|one day|in the end)\b/i;out.push([sc.length&&sc.every(x=>Object.entries(CUR.sentences||{}).some(([k,v])=>(k==="s"+x.n||k.startsWith(x.n+"|"))&&lw.test(v))),"a linking word (then, because, suddenly…) in every scene"]);}
   StoryCore.toolChecks(CUR,D).forEach(t=>out.push([t.ok,t.text,t.how]));
   const its=items();if(its.length){const ok=its.filter(it=>!checkItem(it).length).length;out.push([ok===its.length,`${ok} of ${its.length} sentences ready`]);}
