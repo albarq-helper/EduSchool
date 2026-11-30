@@ -325,13 +325,13 @@
       }
       const bare = k === "noun" && !st.frame;
       if (!st.imp && !bare) { whenRows(); items.push({ k: "when", ico: "when", name: "When", val: st.when || TI(st.k).name.replace(/ simple$/, ""), on: st.k !== "present" || !!st.when }); }
-      if (!bare) { P.say = sayRow(); items.push({ k: "say", ico: "say", name: "Say it", val: (st.imp ? "telling to" : st.q ? "asking" : "telling") + (st.neg ? " · not" : ""), on: st.imp || st.q || st.neg }); }
       if (!st.imp && !bare) { moreRow(); const m = (T.MODALS || []).find(x => x.k === st.md), mv = [m ? m.name : "", st.tag && canTag() ? "…, isn't it?" : ""].filter(Boolean).join(" · ");
         items.push({ k: "more", ico: "more", name: "More", val: mv || "more", on: !!mv }); }
       const pg = PG(); if (pg.length) { P.pairs = T.pairPanel(pg, pp, "data-wpp", null, { open: st.prow, word: clean(word).toLowerCase(), title: k === "adj" ? `How ${clean(word).toLowerCase()}?` : `Describe the ${clean(word).toLowerCase()}`, own: o.storyAdjs || [] }); const on = pp.filter(x => pg.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase())));
       }
       if (st.open && !P[st.open]) st.open = "";
-      const rows = (T.icoRow ? T.icoRow(items, st.open) : "") + (st.open ? `<div class="wb-opts">${P[st.open]}${T.acBox ? T.acBox() : ""}</div>` : "");
+      if (st.open === "say") st.open = "";
+      const rows = (k === "noun" && !st.frame ? "" : T.kit.qn(st, k === "adj")) + (T.icoRow ? T.icoRow(items, st.open) : "") + (st.open ? `<div class="wb-opts">${P[st.open]}${T.acBox ? T.acBox() : ""}</div>` : "");
       const chipsHtml = GC.length ? `<div class="tm-gcs">${GC.map(c => `<button type="button" class="tm-gc" data-gc="${c.k}" aria-expanded="${st.gc === c.k}">🧩 ${esc(c.name)}</button>`).join("")}</div>${gOpen ? `<div class="tm-gr">${esc(gOpen.rule)}<span class="ar" dir="rtl" lang="ar">${esc(gOpen.ar)}</span></div>` : ""}` : "";
       el.innerHTML = `<div class="tm wb" role="group" aria-label="Sentence with ${esc(word)}">
         <div class="tm-say"${anim ? "" : ' style="animation:none"'}><span class="s">${(() => { const pg = PG(); if (!pg.length || st.imp) return esc(sent);
@@ -396,7 +396,7 @@
       if (vis.length === 1 && e.target.value.trim()) return vis[0].click();
       if (e.target.matches("[data-nvsearch]")) { const v2 = e.target.value.trim().toLowerCase(); if (v2) { st.frame = "have"; st.nv = v2 === "have" ? "" : v2; st.open = ""; draw(true); } return; }
       addOwn(e.target.value, e.target.dataset.psearch); });
-    el.onchange = e => { if (e.target.matches("[data-neg]")) { st.neg = e.target.checked; draw(true); return; } if (T.dateChange && T.dateChange(e, st)) setTimeout(() => draw(false)); };
+    el.onchange = e => { if (e.target.matches("[data-neg]")) { st.neg = e.target.checked; draw(true); return; } if (T.kit.qnChange(e, st)) { if (st.imp) st.gc = "imp"; draw(true); return; } if (T.dateChange && T.dateChange(e, st)) setTimeout(() => draw(false)); };
     el.oninput = e => { if (e.target.matches("[data-othx]")) { st.other = e.target.value; clearTimeout(st.tm); st.tm = setTimeout(() => { draw(false); const i2 = el.querySelector("[data-othx]"); if (i2) { i2.focus(); const L2 = i2.value.length; i2.setSelectionRange(L2, L2); } }, 450); } };
     el.onkeydown = e => { if (e.target.matches && e.target.matches("input")) return; if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; const LL = L(), i = LL.findIndex(y => y.k === st.k) + (e.key === "ArrowLeft" ? -1 : 1); if (LL[i]) { e.preventDefault(); setK(LL[i].k); draw(true); } };
     draw(false);

@@ -352,6 +352,7 @@
 .wb .wb-opts{margin:0 auto;padding:8px 10px;border:1.5px dashed #c7d2fe;border-radius:12px;background:#fff;width:min(100%,40em);display:flex;flex-direction:column;gap:5px;animation:tmIn .2s ease both}
 .wb .wb-grp .lab{text-transform:none;letter-spacing:0;font-size:.74rem}.wb .wb-line{width:100%}
 .wb .wb-tabs{display:inline-flex;border:1.5px solid #c7d2fe;border-radius:999px;overflow:hidden}.wb .wb-tabs button{border:0!important;border-radius:0!important}
+.wb .wb-qn{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:-2px 0 2px}.wb .wb-qn .wb-not{margin:0}.wb .wb-not input:disabled{opacity:.4}
 .wb .wb-not{display:inline-flex;align-items:center;gap:4px;font:700 .85rem var(--f-body,system-ui);color:#3730a3;margin-left:6px;cursor:pointer}.wb .wb-not input{width:16px;height:16px;accent-color:#4338ca}
 .wb .tm-sig2{margin-top:0}.wb .tm-say{margin-bottom:2px}
 /* gentle round choices */
@@ -663,11 +664,12 @@
       const sayVal = (st.imp ? "telling to" : st.q ? "asking" : "telling") + (st.neg ? " · not" : "");
       const items = [{ k: "who", ico: "who", name: "Who", val: subj.charAt(0).toUpperCase() + subj.slice(1), on: st.p !== p0 }]
         .concat(st.imp ? [] : [{ k: "when", ico: "when", name: "When", val: st.when || t.name.replace(/ simple$/, ""), on: st.k !== "present" || !!st.when }])
-        .concat([{ k: "say", ico: "say", name: "Say it", val: sayVal, on: st.imp || st.q || st.neg }])
+
         .concat(PG.length ? [{ k: "pairs", ico: "kind", name: "Add a word", val: st.pp.filter(x => PG.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))).join(" · ") || "add a word", on: st.pp.some(x => PG.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))) }] : [])
         .concat(P.more !== undefined ? [{ k: "more", ico: "more", name: "More", val: moreCur === "＋ add" ? "more" : moreCur.replace(/^\S+ /, ""), on: moreCur !== "＋ add" }] : []);
       const panel = st.open === "who" ? whoPanel().replace(/<\/div>\s*$/, acBox() + "</div>") : P[st.open] ? `<div class="wb-opts">${P[st.open]}${acBox()}</div>` : "";
-      const sayit = `${icoRow(items, st.open)}${panel}
+      if (st.open === "say") st.open = "";
+      const sayit = `${kit.qn(st, true)}${icoRow(items, st.open)}${panel}
         ${canP && st.pas.on ? `<div class="tm-sayit tm-pas"><span class="lab">What?</span><input type="text" maxlength="40" data-pobj value="${esc(st.pas.obj)}" placeholder="e.g. the cake, my homework" aria-label="What did it happen to?" style="border:1.5px solid #c7d2fe;border-radius:999px;padding:3px 10px;font:inherit;min-width:12em">
           <button type="button" data-pmany="0" aria-pressed="${!st.pas.many}">👤 one</button><button type="button" data-pmany="1" aria-pressed="${st.pas.many}">👥 many</button><button type="button" data-pby="1" aria-pressed="${st.pas.by}">by ${esc(subjOf(st.p).toLowerCase() === "i" ? "me" : (PRON.find(r => r.sub === subjOf(st.p).toLowerCase()) || {}).obj || subjOf(st.p))}</button></div>` : ""}
         ${GC.length ? `<div class="tm-gcs">${GC.map(c => `<button type="button" class="tm-gc" data-gc="${c.k}" aria-expanded="${st.gc === c.k}">🧩 ${esc(c.name)}</button>`).join("")}</div>${gOpen ? `<div class="tm-gr">${esc(gOpen.rule)}<span class="ar" dir="rtl" lang="ar">${esc(gOpen.ar)}</span></div>` : ""}` : ""}`;
@@ -730,7 +732,7 @@
       e.target.closest(".pr-dd").querySelectorAll("[data-pl]").forEach(b2 => { b2.hidden = !!q && !b2.dataset.pl.includes(q); }); });
     el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-psearch]")) { e.preventDefault(); const vis = [...e.target.closest(".pr-dd").querySelectorAll(".pr-opts [data-pl]")].filter(b2 => !b2.hidden);
       if (vis.length === 1) vis[0].click(); else addOwnPair(e.target.value, e.target.dataset.psearch); } });
-    el.onchange = e => { if (e.target.matches("[data-pobj]")) { const v = e.target.value.trim(); if (v) st.ppo[e.target.dataset.pobj] = v; else delete st.ppo[e.target.dataset.pobj]; setTimeout(() => draw(true)); return; } if (e.target.matches("[data-negc]")) { st.neg = e.target.checked; st.gc = ""; draw(true); return; } if (dateChange(e, st)) setTimeout(() => draw(false)); };
+    el.onchange = e => { if (e.target.matches("[data-pobj]")) { const v = e.target.value.trim(); if (v) st.ppo[e.target.dataset.pobj] = v; else delete st.ppo[e.target.dataset.pobj]; setTimeout(() => draw(true)); return; } if (e.target.matches("[data-negc]")) { st.neg = e.target.checked; st.gc = ""; draw(true); return; } if (kit.qnChange(e, st)) { if (st.imp && st.open === "when") st.open = ""; draw(true); return; } if (dateChange(e, st)) setTimeout(() => draw(false)); };
     el.onkeydown = e => { if (e.target.matches && e.target.matches("input")) return; if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; const L = shown(), j = L.findIndex(t => t.k === st.k) + (e.key === "ArrowLeft" ? -1 : 1); if (L[j]) { e.preventDefault(); st.k = L[j].k; draw(true); el.querySelector(".tm-stop.on")?.focus(); } };
     draw(false);
     if (window.App && App.client) family(o.word).then(f => { st.fam = f; if (st.sh.k !== "verb" && !f[st.sh.k].some(x => x.w === st.sh.w)) st.sh = { k: "verb" }; if (el.isConnected) draw(false); });
@@ -776,6 +778,11 @@
       return `<div class="tm-whop">${tabs}${body}${extra || ""}</div>`;
     },
     opts: (items, cur, mk) => `<div class="tm-opts">${items.map(([v, big, small]) => `<button type="button" class="tm-o${cur === v ? " on" : ""}" ${mk(v)}><b>${big}</b>${small ? `<small>${small}</small>` : ""}</button>`).join("")}</div>`,
+    // ❓ question · 🚫 not · 👉 telling to: small tick boxes under the sentence, the same in every box
+    qn: (st, canImp) => `<div class="wb-qn"><label class="wb-not"><input type="checkbox" data-kq ${st.q ? "checked" : ""}${st.imp ? " disabled" : ""}> ❓ question</label><label class="wb-not"><input type="checkbox" data-kn ${st.neg ? "checked" : ""}> 🚫 not</label>${canImp ? `<label class="wb-not"><input type="checkbox" data-ki ${st.imp ? "checked" : ""}> 👉 telling to</label>` : ""}</div>`,
+    qnChange(e, st) { const t = e.target; if (!t.matches) return false;
+      if (t.matches("[data-kq]")) { st.q = t.checked; if (st.q) st.imp = false; } else if (t.matches("[data-kn]")) st.neg = t.checked; else if (t.matches("[data-ki]")) { st.imp = t.checked; if (st.imp) st.q = false; } else return false;
+      st.gc = ""; return true; },
     // tabs and characters only change what is shown: true when handled
     click(e, getUi) { const t = e.target.closest("[data-kwt],[data-kwc]"); if (!t) return false; const ui = getUi(t.dataset.kui || ""); if (!ui) return false;
       if (t.dataset.kwt) ui.wt = t.dataset.kwt; else ui.wc = t.dataset.kwc; return true; }
