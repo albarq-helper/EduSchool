@@ -448,7 +448,7 @@ function gInfo(i){const B=CUR.blocks,[s,len]=runAt(i),r=B.slice(s,s+len);
   const lst=a=>a.length<2?a[0]:a.slice(0,-1).join(", ")+" and "+a[a.length-1],subs=[];for(const b of r){if(!isNounB(b))break;subs.push(b);}
   const subP=subs.length?(subs.length>1||nMany(subs[0])?"n2:":"n1:")+lst(subs.map(nPhrase)):"";
   if(isAdjB(r[r.length-1])&&subs.length===r.length-1){const sub=subs[0];return {r,s,len,sub,subs,adj:r[r.length-1],vb:r[r.length-1],obj:null,base:"be",lw:"",objT:"",extra:[],before:[],person:subP};}
-  if(!r.some(isVerbB))return {r,s,len,solo:true,fixed:r.map(b=>b.ph||clean(b.w)).join(" "),vb:r[0],sub:null,obj:null,base:"",lw:"",objT:"",extra:[],before:[],person:""};   // words still loading
+  if(!r.some(isVerbB))return {r,s,len,solo:true,fixed:"⏳ "+r.map(b=>clean(b.w).toLowerCase()).join(" + ")+" …",vb:r[0],sub:null,obj:null,base:"",lw:"",objT:"",extra:[],before:[],person:""};   // words still loading
   const vi=r.findIndex(isVerbB),vb=r[vi],sub=vi>0?r[0]:null,obj=r[vi+1]||null,base=vBase(vb);
   const preps=pairsOf(wv(vb)).filter(x=>x.kind==="preposition").map(x=>String(x.phrase).toLowerCase()),pw=(vb.p||[]).find(x=>preps.includes(String(x).toLowerCase()));
   const lw=obj?(obj.lw!=null?obj.lw:pw?String(pw).slice(base.length).trim():""):"",objT=obj?[lw,nPhrase(obj)].filter(Boolean).join(" "):"";
