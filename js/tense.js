@@ -174,7 +174,15 @@
     if (/^(am|is|are|was|were)$/.test(x.aux) && !x.md && !o.pas) out.push({ k: "be", name: "🧱 am / is / are", rule: "I am · he / she / it is · we / you / they are. Past: I / he / she / it was · we / you / they were.", ar: "‏I am · he / she / it is · we / you / they are، وفي الماضي was للمفرد و were للجمع." });
     return out;
   }
+  // 👤 whom? the person who gets it: "c:Laziness" → Laziness, "he" → him, "n1:the old man" → the old man
+  const objOf = k => { k = String(k || ""); const x = PRON.find(r => r.k === k); return x ? x.obj : k.replace(/^(c|n1|n2):/, ""); };
+  const ASKOB = /^n[12]:(what|who|whom)$/i;
   function phrase(word, o) {
+    // ❓ what / who as the thing asked about: What did I do to you? · Who did you see?
+    if (o && ASKOB.test(o.ob || "") && !o.imp) { const r = phrase(word, { ...o, ob: "", q: true, qw: "" }), aw = objOf(o.ob).toLowerCase();
+      return aw.charAt(0).toUpperCase() + aw.slice(1) + " " + r.replace(/^(\S+)/, w => w === "I" ? w : w.toLowerCase()); }
+    if (o && o.ob) { const b0 = String(word).toLowerCase().split(" ")[0], F0 = forms(word);
+      o = { ...o, ob: "", partners: [`${(F0 && F0.base) || b0} ${objOf(o.ob)}`].concat(o.partners || []) }; }
     // ❓ an asking word in front of a question: Why do you complain…? · Where did he go?
     // who / what as the one doing it keeps the normal order: Who drank from the river?
     if (o && /^n[12]:(who|what)\b/i.test(o.person || "") && !o.__who && !o.imp) return phrase(word, { ...o, q: false, qw: "", __who: 1 }).replace(/[.!?]?$/, "?");
@@ -195,17 +203,20 @@
     const tail = F.base.split(" ").slice(1).join("\\s+");
     const re = new RegExp(`\\b(${[base, F.s, F.past, F.pp, F.ing].map(x => x.split(" ")[0]).join("|")})\\b${tail ? `(\\s+${tail})?` : ""}`, "i");
     // "always", "never", "already", "just"… sit inside the verb: "has never given up", "always lies"
-    const w = o.when || "", mid = MID.has(w.toLowerCase()), parts = vp.split(" ");
+    // words that sit before the doing word: "almost give up" → "almost gave up", "has also seen", "will still love"
+    const PREW = /^(almost|nearly|also|still|really|even|finally|suddenly|just|never|always|often|sometimes|usually|already|soon|quickly|slowly|quietly|carefully)\s+/i, pre = [];
+    o = { ...o, partners: (o.partners || []).map(x => { const m = String(x).match(PREW); if (m && re.test(String(x).slice(m[0].length).split(" ")[0])) { pre.push(m[1].toLowerCase()); return String(x).slice(m[0].length); } return x; }) };
+    const w = o.when || "", mid0 = MID.has(w.toLowerCase()), mw = [mid0 ? w : "", ...pre].filter(Boolean).join(" "), mid = !!mw, parts = vp.split(" ");
     const AUX = /^(am|is|are|was|were|has|have|had|will|do|does|did|can|could|must|should|might|may|would|isn't|aren't|wasn't|weren't|hasn't|haven't|hadn't|won't|don't|doesn't|didn't|can't|couldn't|mustn't|shouldn't|wouldn't)$/;
     const at = parts[1] === "not" ? 2 : 1;   // "am not always", "might not always"
-    let v2 = !mid ? vp : parts.length > at && AUX.test(parts[0]) ? [...parts.slice(0, at), w, ...parts.slice(at)].join(" ") : `${w} ${vp}`;
+    let v2 = !mid ? vp : parts.length > at && AUX.test(parts[0]) ? [...parts.slice(0, at), mw, ...parts.slice(at)].join(" ") : `${mw} ${vp}`;
     // a question: the first helper word jumps in front of who ("Does she play?", "Is she playing?", "Can she swim?")
     const qa = o.q ? v2.split(" ") : null, front = qa ? qa[0] : "", core = qa ? qa.slice(1).join(" ") : v2;
     let verb = core; const extra = [];
     // partners that hold the doing word join it: "insist firmly" + "insist on going home" → "insists firmly on going home"
     (o.partners || []).forEach(x => { if (!re.test(x)) return extra.push(x); verb = verb === core ? x.replace(re, core) : `${verb} ${x.replace(re, "").trim()}`.trim(); });
     const who = subjOf(p), who2 = o.q && who !== "I" && PRON.some(r => r.sub === who.toLowerCase()) ? who.toLowerCase() : who;
-    const out = (o.q ? [front, who2, verb, ...extra, mid ? "" : w] : [who, verb, ...extra, mid ? "" : w]).filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+    const out = (o.q ? [front, who2, verb, ...extra, mid0 ? "" : w] : [who, verb, ...extra, mid0 ? "" : w]).filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
     return out.charAt(0).toUpperCase() + out.slice(1) + (o.q ? "?" : o.tag ? tagOf(F, t, p, o) : "");
   }
   const cap1 = x => x.charAt(0).toUpperCase() + x.slice(1);
@@ -427,6 +438,7 @@
     kind: SV('<path d="M12 3.5c-4.7 0-8.5 3.4-8.5 7.8 0 4.2 3.5 7.2 7.3 7.2 1.3 0 1.7-.8 1.4-1.7-.4-1 .2-2 1.3-2h2.2c2.6 0 4.8-2 4.8-4.6C20.5 6.4 16.7 3.5 12 3.5z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>'),
     which: SV('<path d="M3.5 12.5l8-8h8v8l-8 8z"/><circle cx="15.5" cy="8.5" r="1.4"/>'),
     verb: SV('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'),
+    whom: SV('<circle cx="9" cy="8" r="3.5"/><path d="M3 20c.7-3.4 3.2-5 6-5s5.3 1.6 6 5"/><path d="M15 9h6M18.5 6.5L21 9l-2.5 2.5"/>'),
     left: SV('<path d="M14.5 6l-6 6 6 6"/>'), right: SV('<path d="M9.5 6l6 6-6 6"/>')
   };
   // a row of round choices: items [{k, ico, name, val, on}] — on: something other than the plain start
@@ -579,11 +591,11 @@
     let full = false; try { full = localStorage.getItem("tenseFull") === "1"; } catch (x) {}
     const F = forms(o.word), st = { full, k: o.tense || "present", p: o.person || ((o.cast || []).find(c => c && c.name) ? "c:" + (o.cast || []).find(c => c && c.name).name : "she"), d: depth(), when: o.when || "", dt: o.dt || null, dOpen: false, sh: o.shape && o.shape.k ? { ...o.shape } : { k: "verb" }, fam: null, dk: (o.dt && o.dt.kind) || "date" };
     const cast = (o.cast || []).filter(c => c && c.name);
-    st.neg = !!o.neg; st.q = !!o.q; st.qw = o.qw || ""; st.md = o.modal || ""; st.gc = ""; st.imp = !!o.imp; st.tag = !!o.tag; st.sty = o.sty || ""; st.invA = o.invA || "rarely"; st.pas = o.pas ? { on: true, ...o.pas } : { on: false, obj: "", many: false, by: true };
+    st.ob = o.ob || ""; st.wui = {}; st.neg = !!o.neg; st.q = !!o.q; st.qw = o.qw || ""; st.md = o.modal || ""; st.gc = ""; st.imp = !!o.imp; st.tag = !!o.tag; st.sty = o.sty || ""; st.invA = o.invA || "rarely"; st.pas = o.pas ? { on: true, ...o.pas } : { on: false, obj: "", many: false, by: true };
     // who the tag is about: "she" for Rover the girl, "they" for many, nothing when we can't know
     const tagPrOf = p => { if (PRON.some(r => r.k === p)) return p; const n = String(p); if (/^c:/.test(n)) { const c = cast.find(x => "c:" + x.name === n); return c ? prOf(c) : ""; }
       if (/^n2:/.test(n)) return "they"; if (/(son|father|brother|grandfather|uncle)$/i.test(n)) return "he"; if (/(daughter|mother|sister|grandmother|aunt)$/i.test(n)) return "she"; return ""; };
-    const POf = shp => ({ tense: st.k, person: st.p, when: st.when, partners: ppFull(), shape: shp, neg: st.neg, q: st.q && !st.imp, qw: st.q ? st.qw || "" : "", modal: shp || st.imp ? "" : st.md, imp: st.imp,
+    const POf = shp => ({ ob: shp ? "" : st.ob, tense: st.k, person: st.p, when: st.when, partners: ppFull(), shape: shp, neg: st.neg, q: st.q && !st.imp, qw: st.q ? st.qw || "" : "", modal: shp || st.imp ? "" : st.md, imp: st.imp,
       tag: st.tag && !st.q && !st.imp && st.md !== "sure" && st.md !== "might", tagPr: tagPrOf(st.p), pas: st.pas.on && st.pas.obj.trim() && !shp && !st.imp ? { obj: st.pas.obj.trim(), many: st.pas.many, by: st.pas.by } : null,
       sty: !shp && !st.imp && !st.q ? st.sty : "", invA: st.invA });
     // saved partners may carry their finishing words ("insist on going home" → "insist on" + "going home")
@@ -669,12 +681,18 @@
         + (styOk ? grp("✨ Style", `<button type="button" data-sty="" aria-pressed="${!st.sty}">plain</button><button type="button" data-sty="inv" aria-pressed="${st.sty === "inv"}">Rarely does…</button><button type="button" data-sty="cleft" aria-pressed="${st.sty === "cleft"}">It was … who</button>
           ${st.sty === "inv" ? ["never", "rarely", "seldom", "hardly ever", "little"].map(a => `<button type="button" class="md" data-inva="${a}" aria-pressed="${st.invA === a}">${a}</button>`).join("") : ""}`) : ""));
       if (st.open === "when" && st.imp) st.open = "";
+      if (!o.__pre) { o.__pre = 1; const b1 = F.base; o.pairs = (o.pairs || []).concat(["almost", "also", "still", "really", "even", "finally", "suddenly", "nearly", "just", "never", "always"].filter(a => !(o.pairs || []).some(x => String(x.phrase).toLowerCase() === a + " " + b1)).map(a => ({ kind: "adverb", phrase: `${a} ${b1}`, tags: [], pre: 1 }))); }
       const PG = pairsFor(o.pairs, o.word, [["adverb", "How? (adverbs)"], ["noun", "What? (nouns)"], ["preposition", "Little words"]]);
       if (PG.length) P.pairs = pairPanel(PG, st.pp, "data-tpp", st.ppo, { open: st.prow, word: o.word, title: `Add to “${o.word}”` });
+      if (!shp && !st.pas.on) P.whom = kit.who(st.wui, cast, st.ob, v => `data-ob="${esc(v)}"`, "whom",
+        `<div class="tm-opts"><button type="button" class="tm-o${!st.ob ? " on" : ""}" data-ob=""><b>✕ nobody</b><small>no one gets it</small></button>${st.imp ? "" : `<button type="button" class="tm-o${st.ob === "n1:what" ? " on" : ""}" data-ob="n1:what"><b>❓ what?</b><small>What did I do?</small></button><button type="button" class="tm-o${st.ob === "n1:who" ? " on" : ""}" data-ob="n1:who"><b>❓ who?</b><small>Who did you see?</small></button>`}</div>
+        <div class="tm-otherf"><input type="text" maxlength="40" data-obx placeholder="✏️ someone else: the old man, everyone" value="${esc(/^n[12]:/.test(st.ob) && !ASKOB.test(st.ob) ? objOf(st.ob) : "")}"><button type="button" class="tm-o" data-obok="1"><b>✓ Use</b></button></div>
+        <p class="tm-tip">👤 Whom? The one who gets it: Madness found <b>Laziness</b> · Madness leads <b>him</b>.</p>`);
       const sayVal = (st.imp ? "telling to" : st.q ? "asking" : "telling") + (st.neg ? " · not" : "");
       const items = [{ k: "who", ico: "who", name: "Who", val: subj.charAt(0).toUpperCase() + subj.slice(1), on: st.p !== p0 }]
         .concat(st.imp ? [] : [{ k: "when", ico: "when", name: "When", val: st.when || t.name.replace(/ simple$/, ""), on: st.k !== "present" || !!st.when }])
 
+        .concat(P.whom !== undefined ? [{ k: "whom", ico: "whom", name: "Whom", val: st.ob ? objOf(st.ob) : "nobody", on: !!st.ob }] : [])
         .concat(PG.length ? [{ k: "pairs", ico: "kind", name: "Add a word", val: st.pp.filter(x => PG.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))).join(" · ") || "add a word", on: st.pp.some(x => PG.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase()))) }] : [])
         .concat(P.more !== undefined ? [{ k: "more", ico: "more", name: "More", val: moreCur === "＋ add" ? "more" : moreCur.replace(/^\S+ /, ""), on: moreCur !== "＋ add" }] : []);
       const panel = st.open === "who" ? whoPanel().replace(/<\/div>\s*$/, acBox() + "</div>") : P[st.open] ? `<div class="wb-opts">${P[st.open]}${acBox()}</div>` : "";
@@ -699,6 +717,9 @@
       const prw = e.target.closest("[data-prow]"); if (prw) { st.prow = st.prow === prw.dataset.prow ? "" : prw.dataset.prow; draw(false); setTimeout(() => { const s2 = el.querySelector("[data-psearch]"); if (s2) s2.focus(); }); return; }
       const pown = e.target.closest("[data-pown]"); if (pown) { addOwnPair(pown.dataset.pown, pown.dataset.pk); return; }
       const tpp = e.target.closest("[data-tpp]"); if (tpp) { st.prow = ""; st.pp = pairToggle(st.pp, tpp.dataset.tpp, tpp.dataset.pk, pairsFor(o.pairs, o.word, [[tpp.dataset.pk, ""]])); if (autoClose()) st.open = ""; draw(true); return; }
+      if (kit.click(e, k => k === "whom" ? st.wui : null)) { draw(false); return; }
+      const ob = e.target.closest("[data-ob]"); if (ob) { st.ob = st.ob === ob.dataset.ob ? "" : ob.dataset.ob; if (autoClose()) st.open = ""; draw(true); return; }
+      if (e.target.closest("[data-obok]")) { const v = (el.querySelector("[data-obx]") || {}).value; if (v && v.trim()) { st.ob = "n1:" + v.trim().replace(/\s+/g, " "); if (autoClose()) st.open = ""; draw(true); } return; }
       const op = e.target.closest("[data-open]"); if (op) { st.open = st.open === op.dataset.open ? "" : op.dataset.open; draw(false); return; }
       const sy = e.target.closest("[data-sty]"); if (sy) { st.sty = sy.dataset.sty; st.gc = st.sty === "inv" ? "inversion" : st.sty === "cleft" ? "cleft" : ""; draw(true); return; }
       const ia = e.target.closest("[data-inva]"); if (ia) { st.invA = ia.dataset.inva; draw(true); return; }
@@ -731,7 +752,7 @@
       if (dateClick(e, st)) { draw(false); return; }
       if (e.target.closest("[data-tm-use]") && o.onPick) { const thing = st.sh.k === "thing", shp = st.sh.k === "verb" ? null : { ...st.sh };
           const PO = POf(shp), ph = thing ? thingPhrase(st.sh) : phrase(o.word, PO);
-          o.onPick({ partners: ppFull(), tense: thing ? null : st.k, person: st.p, who: subjOf(st.p), when: thing ? "" : st.when, dt: thing ? null : st.dt,
+          o.onPick({ ob: thing ? "" : PO.ob || "", partners: ppFull(), tense: thing ? null : st.k, person: st.p, who: subjOf(st.p), when: thing ? "" : st.when, dt: thing ? null : st.dt,
           form: thing ? (st.sh.many ? PL(st.sh.w) : st.sh.w) : PO.imp || PO.pas ? ph : (() => { const X = Tense_vp(F, T(st.k), st.p, PO); return st.neg ? [NEG[X.aux] || X.aux + " not", X.rest].filter(Boolean).join(" ") : X.vp; })(),
           phrase: ph, shape: shp, neg: thing ? false : st.neg, q: thing ? false : PO.q, qw: thing ? "" : PO.qw || "", modal: thing ? "" : PO.modal, imp: thing ? false : PO.imp, tag: thing ? false : PO.tag, tagPr: PO.tagPr, pas: thing ? null : PO.pas, sty: thing ? "" : PO.sty, invA: PO.invA,
           grammar: thing ? [] : chipsOf(F, T(st.k), st.p, PO).map(c => c.k) }); } };
@@ -798,5 +819,5 @@
     click(e, getUi) { const t = e.target.closest("[data-kwt],[data-kwc]"); if (!t) return false; const ui = getUi(t.dataset.kui || ""); if (!ui) return false;
       if (t.dataset.kwt) ui.wt = t.dataset.kwt; else ui.wc = t.dataset.kwc; return true; }
   };
-  window.Tense = { kit, ownPhrase, pairSlots, pairsFor, pairPanel, pairToggle, card, cards, autoClose, acBox, icoRow, icoNav, ICO, lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
+  window.Tense = { objOf, kit, ownPhrase, pairSlots, pairsFor, pairPanel, pairToggle, card, cards, autoClose, acBox, icoRow, icoNav, ICO, lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
 })();
