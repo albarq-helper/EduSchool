@@ -499,12 +499,14 @@ function partText(k){const B=CUR.blocks,R=jRuns(k),n=R.indexOf(runAt(k)[0]);if(n
 function jText(i){const R=jRuns(i),B=CUR.blocks;let t=gText(R[0]),prev="";
   for(let n=1;n<R.length;n++){const w=B[R[n-1]].jc;t=joinStep(t,R[0],R[n],w,R.length===2&&B[R[0]].jf,prev,R[n-1]);prev=w;}return t;}
 // 🗣️ a sentence (purple or black) can be said by a character: “Wise man, I have a problem,” the young man said kindly.
-const SAYHOW=[["","—","just said"],["kindly","kindly","in a nice way"],["quietly","quietly","not loud"],["softly","softly","gently"],["sadly","sadly","feeling sad"],["angrily","angrily","feeling angry"],["happily","happily","feeling happy"],["loudly","loudly","with a big voice"]];
+const SAYHOW=[["","—","just said"],["kindly","kindly","in a nice way"],["quietly","quietly","not loud"],["softly","softly","gently"],["sadly","sadly","feeling sad"],["angrily","angrily","feeling angry"],["happily","happily","feeling happy"],["loudly","loudly","with a big voice"],["shouted","📢 shouted","said very loudly"],["whispered","🤫 whispered","said very quietly, close to the ear"],["cried","😢 cried","said with tears, or in a sudden strong voice"]];
+const SAYVB=new Set(["shouted","whispered","cried"]);   // these replace "said": “I am coming!” he shouted.
 function speech(t,f,known){if(!f||!f.sp)return t;const lo=loS,c=cast().find(x=>castName(x)===f.sp),pr=c&&Tense.prOf?(Tense.PRON.find(r=>r.k===Tense.prOf(c))||{}).sub:"",nm=known&&pr?pr:f.sp.replace(/^The /,"the "),how=f.sh?" "+f.sh:"";
   const voc=f.sv?f.sv.replace(/^the /i,"").replace(/^./,c=>c.toUpperCase()):"";let inner=voc?`${voc}, ${lo(t)}`:t;
   if(/!$/.test(inner)&&["kindly","quietly","softly","sadly","happily",""].includes(f.sh||""))inner=inner.replace(/!$/,".");   // "Tell me about them," he said kindly.
-  const q=/\?$/.test(inner),ex=/!$/.test(inner);if(!q&&!ex)inner=inner.replace(/\.$/,",");
-  return `“${inner}” ${nm} ${q?"asked":"said"}${how}.`;}
+  const q=/\?$/.test(inner),ex=/!$/.test(inner)||(["shouted","cried"].includes(f.sh||"")&&!q);if(!q&&!ex)inner=inner.replace(/\.$/,",");
+  const vb=SAYVB.has(f.sh||"")?f.sh:"";if(vb&&vb!=="whispered"&&!q)inner=inner.replace(/[.,]$/,"!");   // shouted / cried keep a !
+  return `“${inner}” ${nm} ${vb||(q?"asked":"said")+how}.`;}
 function unitText(i){const B=CUR.blocks,[s]=unitOf(i),f=B[s],t=f.k==="w"&&!f.g?(wSent(f)||clean(f.w)):f.jg?jText(s):gText(s);
   let p=s-1;while(p>=0&&B[p].k==="c")p--;const [ps]=p>=0?unitOf(p):[-1],pf=B[ps];
   if(f.sp&&!f.sh&&!f.sv&&pf&&pf.sp===f.sp)return `“${t}”`;   // the same person keeps talking
