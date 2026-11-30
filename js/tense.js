@@ -172,6 +172,8 @@
   }
   function phrase(word, o) {
     // ❓ an asking word in front of a question: Why do you complain…? · Where did he go?
+    // who / what as the one doing it keeps the normal order: Who drank from the river?
+    if (o && /^n[12]:(who|what)\b/i.test(o.person || "") && !o.__who && !o.imp) return phrase(word, { ...o, q: false, qw: "", __who: 1 }).replace(/[.!?]?$/, "?");
     if (o && o.q && o.qw && !o.__qw && !o.imp) { const r = phrase(word, { ...o, __qw: 1 }); return o.qw.charAt(0).toUpperCase() + o.qw.slice(1) + " " + r.replace(/^(\S+)/, w => w === "I" ? w : w.toLowerCase()); }
     if (o && o.shape && o.shape.k && o.shape.k !== "verb" && !o.neg && !o.q) return shapePhrase(o);
     if (o && o.shape && o.shape.k === "thing") return shapePhrase(o);

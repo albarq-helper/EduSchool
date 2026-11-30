@@ -199,7 +199,7 @@ li.jbar .h{width:100%;font-weight:700}li.jbar.hint{background:#f4f4f5;color:#3f3
 .tchip{display:inline-block;margin-left:6px;font:800 .78rem var(--f-body);color:#4338ca;background:#e0e7ff;border-radius:999px;padding:1px 8px;vertical-align:middle}
 .wxdif{border-left:4px solid #f97316;padding:4px 0 4px 10px;margin:8px 0}.wxdif p{margin:2px 0 6px}.wxw.on{border-color:#fdba74;background:#fff7ed}
 </style>
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261130n"></script><script src="js/wordbox.js?v=20261130u"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261130a"></script><link rel="stylesheet" href="css/vendor/air-datepicker.css"><link rel="stylesheet" href="css/vendor/nouislider.min.css"><script src="js/vendor/air-datepicker.js"></script><script src="js/vendor/nouislider.min.js"></script><script src="js/storyclock.js?v=20261129z"></script><script src="js/partnerfill.js?v=20261130d"></script><script src="js/talk.js?v=20261130b"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261130o"></script><script src="js/wordbox.js?v=20261130v"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261130a"></script><link rel="stylesheet" href="css/vendor/air-datepicker.css"><link rel="stylesheet" href="css/vendor/nouislider.min.css"><script src="js/vendor/air-datepicker.js"></script><script src="js/vendor/nouislider.min.js"></script><script src="js/storyclock.js?v=20261129z"></script><script src="js/partnerfill.js?v=20261130d"></script><script src="js/talk.js?v=20261130b"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
 </head><body>
 <div class="wrap" style="max-width:1280px">
   <div class="head2">
@@ -460,8 +460,8 @@ function gInfo(i){const B=CUR.blocks,[s,len]=runAt(i),r=B.slice(s,s+len);
 // ❓ which / what in front asks: Which wolf will win? (who) · Which hill did he walk up? (the thing comes first)
 const isAsk=b=>!!(b&&b.wb&&["which","what"].includes(b.wb.det));
 function gText(i,pOver){const g=gInfo(i),vb=g.vb;if(g.fixed)return g.fixed;if(pOver&&g.person==="n1:(who?)")g.person=pOver;
-  if(g.adj&&clean(g.adj.w).toLowerCase()==="how"){const a=g.adj,r=WordBox.adjSentence("ZZHOW",Object.assign({k:"present"},a.wb||{},{p:g.person,q:true,neg:false,also:[]}),{partners:[],cast:cast()});
-    return "How "+r.replace(/\s*zzhow\b/i,"").replace(/[.?!]$/,"").replace(/^./,c=>c.toLowerCase())+"?";}
+  if(g.adj&&["how","where"].includes(clean(g.adj.w).toLowerCase())){const a=g.adj,aw=clean(a.w).toLowerCase(),r=WordBox.adjSentence("ZZHOW",Object.assign({k:"present"},a.wb||{},{p:g.person,q:true,neg:false,also:[]}),{partners:[],cast:cast()});
+    return (aw==="where"?"Where ":"How ")+r.replace(/\s*zzhow\b/i,"").replace(/[.?!]$/,"").replace(/^./,c=>c.toLowerCase())+"?";}
   if(g.adj){const a=g.adj,r=WordBox.adjSentence(clean(a.w),Object.assign({k:"present"},a.wb||{},{p:g.person},isAsk(g.sub)?{q:false}:{}),{partners:a.p||[],cast:cast()});return isAsk(g.sub)?r.replace(/[.!]?$/,"?"):/[.?!]$/.test(r)?r:r+".";}
   if(isAsk(g.obj)&&!g.vb.imp){const head=[g.base].concat(g.before.map(x=>String(x).replace(new RegExp("^"+g.base+"\\s*","i"),"").trim()),g.lw?[g.lw]:[]).join(" "),np=nPhrase(g.obj);
     const r=Tense.phrase(g.base,{tense:vb.tense||"present",person:g.person,partners:[head].concat(g.extra),neg:!!vb.neg,q:!isAsk(g.sub),modal:vb.md||"",when:vb.when||""}).replace(/[.?!]$/,"");
@@ -471,14 +471,17 @@ function gText(i,pOver){const g=gInfo(i),vb=g.vb;if(g.fixed)return g.fixed;if(pO
 // the doing word part on its own: "visit a wise old man" (to …) or "looking at the stars" (…ing)
 function gClause(i,form){const g0=gInfo(i);if(g0.fixed)return g0.fixed.replace(/[.?!]$/,"").replace(/^\S+\s/,"");if(g0.adj)return `${form==="ing"?"being":"be"} ${[clean(g0.adj.w).toLowerCase()].concat((g0.adj.wb||{}).also||[]).join(" and ")}`;const g=g0,F=Tense.forms(g.base)||{},v=form==="ing"?(F.ing||g.base+"ing"):g.base,ex=g.extra.map(x=>String(x).replace(new RegExp("^"+g.base+"\\s*","i"),"").trim()).filter(Boolean);
   return [v,g.objT,...ex].filter(Boolean).join(" ");}
-const LOW=/^(why|where|when|she|he|it|we|you|they|there|this|that|these|those|a|an|the|my|your|his|her|our|their|do|does|did|is|are|am|was|were|can|could|will|would|has|have|had|should|must|might|let's|don't|doesn't|didn't|be|every|each|some|any|no|another|which|what|how|one|two|three|many|all)\b/i;
+const LOW=/^(who|why|where|when|she|he|it|we|you|they|there|this|that|these|those|a|an|the|my|your|his|her|our|their|do|does|did|is|are|am|was|were|can|could|will|would|has|have|had|should|must|might|let's|don't|doesn't|didn't|be|every|each|some|any|no|another|which|what|how|one|two|three|many|all)\b/i;
 // one joining step: what is built so far (a) + the next purple sentence (i2) with the joiner w
-function joinStep(a,i1,i2,w,jf,prevW){const c=gText(i2,gInfo(i1).person),q=/\?$/.test(a)||/\?$/.test(c)?"?":".",st=x=>x.replace(/[.?!]$/,""),lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
+const SAYV=/^(say|think|know|believe|hope|feel|tell|hear|see|understand|decide|mean|show|dream|wish|promise|remember|forget)$/;
+function joinStep(a,i1,i2,w,jf,prevW,iP){const c=gText(i2,gInfo(i1).person),q=/\?$/.test(a)||/\?$/.test(c)?"?":".",st=x=>x.replace(/[.?!]$/,""),lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
   // after "to …" or "…ing", and / or go on the same way: to help people and to tell the truth
   if(["and","or"].includes(w)&&(prevW==="to"||prevW==="ing"))return `${st(a)} ${w} ${prevW==="to"?"to "+gClause(i2,"base"):gClause(i2,"ing")}${q}`;
   if(w==="to"){const g2=gInfo(i2);if(isAsk(g2.obj)){const np=nPhrase(g2.obj),cl=gClause(i2,"base").replace(new RegExp("\\s*"+np.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"$"),"");return `${st(a)} ${np} to ${cl}.`;}   // chose carefully which wolf to feed
     return `${st(a)} to ${gClause(i2,"base")}${q}`;}
-  if(w==="that"){const g1=gInfo(i1);if(g1.sub){const np=Tense.subjOf(g1.person),rel=(isPersonB(g1.sub)?"who":"that"),at=a.toLowerCase().indexOf(np.toLowerCase());
+  if(w==="that"){const gp=gInfo(iP==null?i1:iP);
+    if(gp.obj||SAYV.test(gp.base||""))return `${st(a)} that ${lo(st(c))}${q}`;   // a language that sane people couldn't understand · say that they are sane
+    const g1=gInfo(i1);if(g1.sub){const np=Tense.subjOf(g1.person),rel=(isPersonB(g1.sub)?"who":"that"),at=a.toLowerCase().indexOf(np.toLowerCase());
     if(at>=0){const e=at+np.length;return `${a.slice(0,e)} ${rel} ${lo(st(c))}${a.slice(e).replace(/[.?!]$/,"")}${q}`;}}}
   if(w==="ing")return `${st(a)}, ${gClause(i2,"ing")}${q}`;
   if(jf&&JSUB.has(w)){const t=`${w} ${lo(st(c))}, ${lo(st(a))}${q}`;return t.charAt(0).toUpperCase()+t.slice(1);}
@@ -490,7 +493,7 @@ function partText(k){const B=CUR.blocks,R=jRuns(k),n=R.indexOf(runAt(k)[0]);if(n
   if(w==="to")return "to "+gClause(k,"base");if(w==="ing")return "… "+gClause(k,"ing");if(["and","or"].includes(w)&&(pw==="to"||pw==="ing"))return `${w} ${pw==="to"?"to "+gClause(k,"base"):gClause(k,"ing")}`;
   return `${jLab(w)} ${lo(gText(k))}`;}
 function jText(i){const R=jRuns(i),B=CUR.blocks;let t=gText(R[0]),prev="";
-  for(let n=1;n<R.length;n++){const w=B[R[n-1]].jc;t=joinStep(t,R[0],R[n],w,R.length===2&&B[R[0]].jf,prev);prev=w;}return t;}
+  for(let n=1;n<R.length;n++){const w=B[R[n-1]].jc;t=joinStep(t,R[0],R[n],w,R.length===2&&B[R[0]].jf,prev,R[n-1]);prev=w;}return t;}
 // 🗣️ a sentence (purple or black) can be said by a character: “Wise man, I have a problem,” the young man said kindly.
 const SAYHOW=[["","—","just said"],["kindly","kindly","in a nice way"],["quietly","quietly","not loud"],["softly","softly","gently"],["sadly","sadly","feeling sad"],["angrily","angrily","feeling angry"],["happily","happily","feeling happy"],["loudly","loudly","with a big voice"]];
 function speech(t,f,known){if(!f||!f.sp)return t;const lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x,c=cast().find(x=>castName(x)===f.sp),pr=c&&Tense.prOf?(Tense.PRON.find(r=>r.k===Tense.prOf(c))||{}).sub:"",nm=known&&pr?pr:f.sp.replace(/^The /,"the "),how=f.sh?" "+f.sh:"";
@@ -518,7 +521,7 @@ const spBtn=(k,id)=>{const B=CUR.blocks;return `<button type="button" class="gb 
 const spPanel=(k,id)=>{if(SPOPEN!==id)return "";const B=CUR.blocks,f=B[k],cs=cast().filter(c=>castName(c)),chip=(attr,v,on,l)=>`<button type="button" class="tm-ch${on?" on":""}" ${attr}="${k}|${esc(v)}">${l}</button>`;
     return `<li class="ghead lwp"><div class="tm-whop" style="width:100%"><b class="tm-tip" style="margin:0">🗣️ Who says it?</b><div class="tm-chars">${chip("data-sp","",!f.sp,"— the story tells it")}${cs.map(c=>chip("data-sp",castName(c),f.sp===castName(c),`${esc(c.emoji||"🙂")} ${esc(castName(c))}`)).join("")}</div>
       ${f.sp?`<b class="tm-tip" style="margin:0">How?</b>${Tense.kit.opts(SAYHOW.map(([v,b2,m])=>[v,b2,m]),f.sh||"",v=>`data-sh="${k}|${v}"`)}
-      <b class="tm-tip" style="margin:0">Call someone first? <small>(Wise man, …)</small></b><div class="tm-chars">${chip("data-sv","",!f.sv,"—")}${cs.filter(c=>castName(c)!==f.sp).map(c=>chip("data-sv",castName(c),f.sv===castName(c),`${esc(c.emoji||"🙂")} ${esc(castName(c))}`)).join("")}</div>`:""}</div></li>`;};
+      <b class="tm-tip" style="margin:0">Call someone first? <small>(Wise man, … · My lord, …)</small></b><div class="tm-chars">${chip("data-sv","",!f.sv,"—")}${f.sv&&!cs.some(c=>castName(c)===f.sv)?chip("data-sv",f.sv,true,esc(f.sv)):""}<input class="pr-s" data-svx="${k}" placeholder="or type: my lord" style="max-width:150px">${cs.filter(c=>castName(c)!==f.sp).map(c=>chip("data-sv",castName(c),f.sv===castName(c),`${esc(c.emoji||"🙂")} ${esc(castName(c))}`)).join("")}</div>`:""}</div></li>`;};
 function boardRows(B){fixGroups();const rows=[],skip=new Set();let scene=1,n=0;
   const ctl=k=>`<span class="ctl"><button type="button" data-up="${k}" aria-label="Move up" title="Move up">▲</button><button type="button" data-down="${k}" aria-label="Move down" title="Move down">▼</button><button type="button" data-del="${k}" aria-label="Remove" title="Remove">✕</button></span>`;
   const uctl=k=>`<span class="ctl"><button type="button" data-uup="${k}" title="Move up">▲</button><button type="button" data-udown="${k}" title="Move down">▼</button><button type="button" data-usplit="${k}" title="Take it apart again">✂️</button><button type="button" data-udel="${k}" title="Remove">✕</button></span>`;
@@ -681,6 +684,8 @@ $("board").addEventListener("click",e=>{const jb=e.target.closest(".jbox");if(!j
   if((x=d("jartset"))&&x.jartset){const [k,n,v]=x.jartset.split("|");B[+k].s[+n].a=v;Joiners.setOpen(+k,"words");changed();return drawBoard();}
   if(t.closest("input,select"))return;
   if((x=d("jslot"))&&x.jslot){const [k,n]=pr(x.jslot).map(Number);ACT=ACT&&ACT[0]===k&&ACT[1]===n?null:[k,n];SEL=k;drawBoard();}},true);
+// typed words for calling someone: "my lord"
+$("board").addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.svx!=null){const f=CUR.blocks[+t.dataset.svx],v=t.value.trim();if(f){if(v)f.sv=v;else delete f.sv;changed();drawBoard();}}});
 $("board").addEventListener("change",e=>{const t=e.target;
   if(t.dataset.jwho){const [k,n]=t.dataset.jwho.split("|").map(Number);CUR.blocks[k].s[n].who=t.value;changed();drawBoard();}
   else if(t.dataset.jvt||t.dataset.jwt){const [k,n]=(t.dataset.jvt||t.dataset.jwt).split("|").map(Number),b=CUR.blocks[k],v=t.value.trim().replace(/\s+/g," ");if(!v)return;if(t.dataset.jvt)b.s[n].v=v;else b.s[n]={t:v};const nx=Joiners.nextEmpty(b,n);ACT=nx>=0?[k,nx]:null;changed();drawBoard();}

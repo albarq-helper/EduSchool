@@ -27,7 +27,7 @@
   const WHM = [["", "—"], ["the", "the"]].concat(POSS, [["these", "these"], ["those", "those"], ["some", "some"], ["any", "any"], ["many", "many"], ["afew", "a few"], ["alot", "a lot of"], ["all", "all the"], ["no", "no"]]);
   const WHN = [["", "—"], ["the", "the"]].concat(POSS, [["these", "these"], ["those", "those"]]);
   const WHU = [["some", "some"], ["the", "the"]].concat(POSS, [["this", "this"], ["that", "that"], ["any", "any"], ["much", "much"], ["alittle", "a little"], ["alot", "a lot of"], ["no", "no"]]);
-  const detLab = d => /^c:/.test(d || "") ? d.slice(2) + "'s" : ({ afew: "a few", alittle: "a little", alot: "a lot of", all: "all the", first: "the first", second: "the second", last: "the last" })[d] ?? d;
+  const detLab = d => /^c:/.test(d || "") ? d.slice(2).replace(/^The /, "the ") + "'s" : ({ afew: "a few", alittle: "a little", alot: "a lot of", all: "all the", first: "the first", second: "the second", last: "the last" })[d] ?? d;
   // older saved boxes kept the number inside det ("two", "these"…)
   const norm = st => { if (st.num != null) return st;
     const d = st.det || ""; if (d === "two" || d === "three") { st.num = d === "two" ? "2" : "3"; st.det = ""; }
@@ -159,10 +159,13 @@
   }
   const CMPS = [["base", "plain"], ["very", "very"], ["er", "-er than"], ["est", "the -est"], ["asas", "as … as"], ["too", "too"], ["enough", "enough"]];
   function adjSentence(word, st, o) {
-    if (st && st.q && st.qw && !st.__qw && clean(word).toLowerCase() !== "how") { const r = adjSentence(word, Object.assign({}, st, { __qw: 1 }), o); return st.qw.charAt(0).toUpperCase() + st.qw.slice(1) + " " + r.replace(/^(\S+)/, w => w === "I" ? w : w.toLowerCase()); }   // Why is Jad tired?
+    if (st && st.q && st.qw && !st.__qw && !["how", "where"].includes(clean(word).toLowerCase())) { const r = adjSentence(word, Object.assign({}, st, { __qw: 1 }), o); return st.qw.charAt(0).toUpperCase() + st.qw.slice(1) + " " + r.replace(/^(\S+)/, w => w === "I" ? w : w.toLowerCase()); }   // Why is Jad tired?
     // ❓ "how" is an asking word: How are the people in this city? · How was Jad?
-    if (clean(word).toLowerCase() === "how") { const r = adjSentence("ZZHOW", Object.assign({}, st, { q: true, neg: false, also: [], imp: false, cmp: "base" }), Object.assign({}, o, { partners: [] }));
-      return "How " + r.replace(/\s*zzhow\b/i, "").replace(/[.?!]$/, "").replace(/^./, c => c.toLowerCase()) + "?"; }
+    const askW = clean(word).toLowerCase();
+    // who / what as the one we ask about keeps the normal order: Who is not mad in this city?
+    if (/^n[12]:(who|what)\b/i.test((st && st.p) || "") && !st.__who) { const r = adjSentence(word, Object.assign({}, st, { q: false, qw: "", __who: 1 }), o); return r.replace(/[.!?]?$/, "?"); }
+    if (askW === "how" || askW === "where") { const r = adjSentence("ZZHOW", Object.assign({}, st, { q: true, neg: false, also: [], imp: false, cmp: "base" }), Object.assign({}, o, { partners: [] }));
+      return (askW === "where" ? "Where " : "How ") + r.replace(/\s*zzhow\b/i, "").replace(/[.?!]$/, "").replace(/^./, c => c.toLowerCase()) + "?"; }
     o = o || {}; const w = clean(word).toLowerCase(), C = cmp(w), p = st.p || "she";
     const S = whoName(p, o.cast), other = (st.other || "").trim() || "the others", place = st.place || "";
     const also = (st.also || []).filter(Boolean), lst = a => a.length < 2 ? a[0] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];   // kind, honest and patient
