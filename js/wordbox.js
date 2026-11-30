@@ -183,6 +183,7 @@
     const st = Object.assign({ kind: k, k: "present", neg: false, q: false, imp: false, md: "", tag: false, when: "", dt: null, gc: "", open: "" }, k === "adj" ? { cmp: "base", p: cast[0] ? "c:" + cast[0].name : "she", other: cast[1] ? cast[1].name : "", place: "" }
       : { frame: "there", det: "", c: countable(word, v.tags), p: cast[0] ? "c:" + cast[0].name : "i", ptr: "this" }, o.state || {});
     if (!o.state || !o.state.k) st.k = (o.state && o.state.t) || "present";
+    if (!o.state && k === "noun" && o.prevVerb) { st.frame = "have"; st.nv = o.prevVerb === "have" ? "" : o.prevVerb; st.p = "i"; }
     let full = false; try { full = localStorage.getItem("tenseFull") === "1"; } catch (x) {}
     const p0 = st.p, c0 = st.c;
     st.full = full; st.d = beDepth(); st.dOpen = false; st.dk = (st.dt && st.dt.kind) || "date";
@@ -254,10 +255,12 @@
       P = {}; const items = [], plain = x => String(x).replace(/^\S+\s/, "");
       const whoItem = () => { whoRow(); items.push({ k: "who", ico: "who", name: "Who", val: whoName(st.p), on: st.p !== p0 }); };
       if (k === "noun") {
-        const dets = DETS.filter(d => d[3] === "b" || (d[3] === "c") === !!st.c), FR = [["there", "🏠 There is…"], ["have", k === "noun" && VERBS().length ? "🏃 Jad drives / buys…" : "🎒 I have…"], ["point", "👉 This is…"]];
+        const dets = DETS.filter(d => d[3] === "b" || (d[3] === "c") === !!st.c), FR = [["there", "🏠 There is…"], ["have", k === "noun" && VERBS().length ? "🏃 Doing word + it" : "🎒 I have…"], ["point", "👉 This is…"]];
         let nvItem = null;
         if (st.frame === "have") { whoItem(); const vs = ["have"].concat(VERBS());
-          if (vs.length > 1) { pick("nv", "Doing word", "", T.cards(vs.map(v2 => T.card(`data-nv="${esc(v2)}"`, (st.nv || "have") === v2, v2 === "have" ? "🎒" : fromStory(v2) ? "📖" : "🏃", v2, v2 === "have" ? "it is yours" : fromStory(v2) ? "📖 already in your story" : "goes with this word", ex({ frame: "have", nv: v2, neg: false, q: false }))).join("")));
+          if (vs.length > 1 || st.nv) { const cur = st.nv || "have", opt = v2 => `<button type="button" class="pr-o${cur === v2 ? " on" : ""}" data-nv="${esc(v2)}" data-pl="${esc(v2)}">${esc(v2)}</button>`;
+            pick("nv", "Doing word", "", `<div class="pr-list"><div class="pr-h">What do you do with the ${esc(clean(word).toLowerCase())}?</div><div class="pr-dd" style="margin:0"><input class="pr-s" data-nvsearch placeholder="Search, or type your own doing word + Enter">
+              <div class="pr-opts">${vs.filter(v2 => !fromStory(v2)).map(opt).join("")}</div>${vs.some(fromStory) ? `<div class="pr-own"><span>From your story:</span>${vs.filter(fromStory).map(opt).join("")}</div>` : ""}</div></div>`);
             nvItem = { k: "nv", ico: "say", name: "Doing word", val: st.nv || "have", on: !!st.nv && st.nv !== "have" }; } }
         const fr = (FR.find(f => f[0] === st.frame) || FR[0])[1];
         pick("fr", "Say it with", fr, T.cards(FR.map(f => T.card(`data-fr="${f[0]}"`, st.frame === f[0], f[1].split(" ")[0], f[1].replace(/^\S+ /, ""), { there: "it is there", have: VERBS().length ? "someone does something with it" : "someone owns it", point: "showing it" }[f[0]], ex({ frame: f[0], neg: false, q: false }))).join("")), `<span class="lab">Can you count it?</span>${pill("data-cnt", "1", st.c, st.c ? "🧮 can count" : "🫗 can't count", "Tap to change")}`);
@@ -278,7 +281,7 @@
       P.say = sayRow(); items.push({ k: "say", ico: "say", name: "Say it", val: (st.imp ? "telling to" : st.q ? "asking" : "telling") + (st.neg ? " · not" : ""), on: st.imp || st.q || st.neg });
       if (!st.imp) { moreRow(); const m = (T.MODALS || []).find(x => x.k === st.md), mv = [m ? m.name : "", st.tag && canTag() ? "…, isn't it?" : ""].filter(Boolean).join(" · ");
         items.push({ k: "more", ico: "more", name: "More", val: mv || "more", on: !!mv }); }
-      const pg = PG(); if (pg.length) { P.pairs = T.pairPanel(pg, pp, "data-wpp"); const on = pp.filter(x => pg.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase())));
+      const pg = PG(); if (pg.length) { P.pairs = T.pairPanel(pg, pp, "data-wpp", null, { open: st.prow, word: clean(word).toLowerCase(), title: k === "adj" ? `How ${clean(word).toLowerCase()}?` : `Describe the ${clean(word).toLowerCase()}`, own: o.storyAdjs || [] }); const on = pp.filter(x => pg.some(g => g.items.some(i => i.phrase.toLowerCase() === x.toLowerCase())));
       }
       if (st.open && !P[st.open]) st.open = "";
       const rows = (T.icoRow ? T.icoRow(items, st.open) : "") + (st.open ? `<div class="wb-opts">${P[st.open]}${T.acBox ? T.acBox() : ""}</div>` : "");
@@ -297,8 +300,10 @@
     el.onclick = e => {
       const g = a => e.target.closest(`[${a}]`);
       let x;
+      if ((x = g("data-prow"))) { st.prow = st.prow === x.dataset.prow ? "" : x.dataset.prow; draw(false); setTimeout(() => { const s2 = el.querySelector("[data-psearch]"); if (s2) s2.focus(); }); return; }
+      if ((x = g("data-pown"))) { addOwn(x.dataset.pown, x.dataset.pk); return; }
       if ((x = g("data-nv"))) { st.nv = x.dataset.nv === "have" ? "" : x.dataset.nv; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
-      if ((x = g("data-wpp"))) { pp = T.pairToggle(pp, x.dataset.wpp, x.dataset.pk, PG()); if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
+      if ((x = g("data-wpp"))) { st.prow = ""; pp = T.pairToggle(pp, x.dataset.wpp, x.dataset.pk, PG()); if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
       if ((x = g("data-open"))) { const kk = x.dataset.open; st.open = st.open === kk ? "" : kk; return draw(false); }
       if (T.dateClick && T.dateClick(e, st)) return draw(false);
       if ((x = g("data-bk"))) { setK(x.dataset.bk); return draw(true); }
@@ -323,6 +328,18 @@
       if (g("data-wb-hear")) { try { const u = new SpeechSynthesisUtterance(ph()); u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (er) {} return; }
       if (g("data-wb-use") && o.onPick) { const s = { ...st }; ["gc", "open", "tm", "full", "d", "dOpen", "dw", "dk"].forEach(z => delete s[z]); s.t = TI(st.k).z === "now" ? "present" : TI(st.k).z; o.onPick({ phrase: ph(), state: s, partners: ordered().slice(), grammar: chipsNow().map(c => c.k) }); }
     };
+    // a describing word typed by the child (or taken from the story) joins the right group
+    const addOwn = (w, kind) => { w = String(w || "").trim(); if (!w) return; const lw = /^[A-Z][a-z]+$/.test(w) && /(an|ese|ish|ian|ch)$/.test(w) ? w : w.toLowerCase();
+      const ph = `${lw} ${clean(word).toLowerCase()}`, cat = String(kind).split(":")[1] || "";
+      o.pairs = (o.pairs || []).concat([{ kind: String(kind).split(":")[0], phrase: ph, tags: cat && cat !== "other" ? ["🎨 " + cat] : [], own: 1 }]); if (cat && cat !== "other") cats[ph.toLowerCase()] = cat;
+      pp = T.pairToggle(pp.filter(x2 => x2.toLowerCase() !== ph.toLowerCase()), ph, kind, PG()); st.prow = ""; if (T.autoClose ? T.autoClose() : true) st.open = ""; draw(true); };
+    el.addEventListener("input", e => { if (!e.target.matches("[data-psearch],[data-nvsearch]")) return; const q = e.target.value.trim().toLowerCase();
+      e.target.closest(".pr-dd").querySelectorAll("[data-pl]").forEach(b2 => { b2.hidden = !!q && !b2.dataset.pl.includes(q); }); });
+    el.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target.matches("[data-psearch],[data-nvsearch]")) return; e.preventDefault();
+      const vis = [...e.target.closest(".pr-dd").querySelectorAll("[data-pl]")].filter(b2 => !b2.hidden);
+      if (vis.length === 1 && e.target.value.trim()) return vis[0].click();
+      if (e.target.matches("[data-nvsearch]")) { const v2 = e.target.value.trim().toLowerCase(); if (v2) { st.nv = v2 === "have" ? "" : v2; st.open = ""; draw(true); } return; }
+      addOwn(e.target.value, e.target.dataset.psearch); });
     el.onchange = e => { if (e.target.matches("[data-neg]")) { st.neg = e.target.checked; draw(true); return; } if (T.dateChange && T.dateChange(e, st)) setTimeout(() => draw(false)); };
     el.oninput = e => { if (e.target.matches("[data-othx]")) { st.other = e.target.value; clearTimeout(st.tm); st.tm = setTimeout(() => { draw(false); const i2 = el.querySelector("[data-othx]"); if (i2) { i2.focus(); const L2 = i2.value.length; i2.setSelectionRange(L2, L2); } }, 450); } };
     el.onkeydown = e => { if (e.target.matches && e.target.matches("input")) return; if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; const LL = L(), i = LL.findIndex(y => y.k === st.k) + (e.key === "ArrowLeft" ? -1 : 1); if (LL[i]) { e.preventDefault(); setK(LL[i].k); draw(true); } };

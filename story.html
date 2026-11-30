@@ -176,7 +176,7 @@
 .tchip{display:inline-block;margin-left:6px;font:800 .78rem var(--f-body);color:#4338ca;background:#e0e7ff;border-radius:999px;padding:1px 8px;vertical-align:middle}
 .wxdif{border-left:4px solid #f97316;padding:4px 0 4px 10px;margin:8px 0}.wxdif p{margin:2px 0 6px}.wxw.on{border-color:#fdba74;background:#fff7ed}
 </style>
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261130d"></script><script src="js/wordbox.js?v=20261130d"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261129p"></script><link rel="stylesheet" href="css/vendor/air-datepicker.css"><link rel="stylesheet" href="css/vendor/nouislider.min.css"><script src="js/vendor/air-datepicker.js"></script><script src="js/vendor/nouislider.min.js"></script><script src="js/storyclock.js?v=20261129z"></script><script src="js/partnerfill.js?v=20261130d"></script><script src="js/talk.js?v=20261128e"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261128e"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261128k"></script><script src="js/weather.js?v=20261128w"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261130e"></script><script src="js/wordbox.js?v=20261130e"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261129p"></script><link rel="stylesheet" href="css/vendor/air-datepicker.css"><link rel="stylesheet" href="css/vendor/nouislider.min.css"><script src="js/vendor/air-datepicker.js"></script><script src="js/vendor/nouislider.min.js"></script><script src="js/storyclock.js?v=20261129z"></script><script src="js/partnerfill.js?v=20261130d"></script><script src="js/talk.js?v=20261128e"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
 </head><body>
 <div class="wrap" style="max-width:1280px">
   <div class="head2">
@@ -336,12 +336,14 @@ const blank=()=>({id:null,owner_id:ME.id,title:"",blocks:[],characters:[],status
 
 // ---------- library ----------
 function drawLib(){const q=$("q").value.trim().toLowerCase();const used=new Map();(CUR?.blocks||[]).forEach(b=>{if(b.k==="d"){Talk.words(b).forEach(w=>used.set(w,(used.get(w)||0)+1));return;}if(b.k==="j"){Joiners.words(b).forEach(w=>used.set(w,(used.get(w)||0)+1));return;}const t=b.k==="w"||b.k==="q"||b.k==="c"?b.w:b.k==="t"?clean(b.t||""):"";if(t)used.set(t,(used.get(t)||0)+1);});
-  const hit=v=>v.w.toLowerCase().includes(q)||String(v.d).toLowerCase().includes(q);
+  const qre=q?new RegExp(`\\b${q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}`,"i"):null;
+  const hit=v=>v.w.toLowerCase().includes(q)||qre.test(String(v.d||""));
   const card=i=>{const v=D[i],u=used.get(v.w)||used.get(clean(v.w)),sc=Sets.scaleOfWord(v);
     return `<div class="lw${u?" used":""}${v.boxKind==="link"?" link":""}" draggable="true" data-i="${i}">${u?`<span class="n">✓ ${u}</span>`:""}${sc?`<button class="mt" type="button" data-meter="${i}" title="See it on the ${esc(sc.g)} meter">🎚️</button>`:""}${Sets.media(v,{cls:"lm",alt:""})}<b>${esc(clean(v.w))}</b><small>${esc(v.d||"")}</small>${q&&v.box!==BOX?`<span class="from">in ${esc(boxOf(v.box).title)}</span>`:""}<button class="add" type="button" data-add="${i}">+ Add</button></div>`;};
   const grid=M=>`<div class="lgrid">${M.map(card).join("")}</div>`;
   let secs;
-  if(q){secs=BOXES.map(b=>({title:b.title,icon:b.icon,items:b.idx.filter(i=>hit(D[i]))})).filter(x=>x.items.length);}
+  if(q){const best=[];D.forEach((v,i)=>{const w=clean(v.w).toLowerCase();if(w===q||(w.startsWith(q)&&w.length<=q.length+3)||w.split(/\s+/).includes(q))best.push(i);});best.sort((a,b)=>clean(D[a].w).length-clean(D[b].w).length);
+    secs=(best.length?[{title:"Best matches",icon:"🎯",items:best.slice(0,12)}]:[]).concat(BOXES.map(b=>({title:b.title,icon:b.icon,items:b.idx.filter(i=>hit(D[i])&&!best.includes(i))})).filter(x=>x.items.length));}
   else{secs=GP.sections(libBase());}
   const vo=q?{mode:"both",follow:false}:GP.view();
   $("lib").innerHTML=secs.some(x=>(x.items||[]).length||x.scale||x.sides)?Sets.sectionsHTML(secs,grid,vo):`<p class="muted">No words match.</p>`;
@@ -663,6 +665,10 @@ const sameName=(i,j)=>nmw(i).toLowerCase()===nmw(j).toLowerCase();
 function uniqIdx(list,not){const seen=new Set([String(nmw(not)).toLowerCase()]);return list.filter(j=>{const k=nmw(j).toLowerCase();if(!k||seen.has(k))return false;seen.add(k);return true;});}
 // ✨ the word's partners from the dictionary (its own and the ones that use it), for the sentence boxes
 // the doing words already used in this story (buy, see…), so a naming word can join one of them
+// the doing word just before this block in the same scene ("buy" then "car" → I buy a car)
+function prevVerb(k){for(let j=k-1;j>=0;j--){const b=CUR.blocks[j];if(!b||b.k==="s")return "";if(b.k!=="w")continue;const v=D[wi(b.w)];if(v&&Tense.isVerb(v)){const f=Tense.forms(b.vb||b.w)||{};return String(f.base||b.w).toLowerCase();}return "";}return "";}
+// describing words already used in this story, to describe a naming word with
+function storyAdjs(){const out=[];(CUR?CUR.blocks:[]).forEach(b=>{if(b.k!=="w")return;const v=D[wi(b.w)];if(v&&WordBox.kind(v)==="adj"){const w=clean(b.w).toLowerCase();if(!out.includes(w))out.push(w);}});return out.slice(0,10);}
 function storyVerbs(){const out=[];(CUR?CUR.blocks:[]).forEach(b=>{if(b.k!=="w")return;const v=D[wi(b.w)];if(!v||!Tense.isVerb(v))return;const f=Tense.forms(b.vb||b.w)||{},w=String(f.base||b.w).toLowerCase();if(w&&!out.includes(w))out.push(w);});return out.slice(0,8);}
 function pairsOf(v){const P=(window.PARTNERS_MAP&&v&&v.wid&&window.PARTNERS_MAP.get(v.wid))||{own:[],also:[]};return [...P.own,...P.also];}
 function wxGroups(i){const v=D[i],T=v.tags||[],all=D.map((_,j)=>j);
@@ -742,7 +748,7 @@ function drawWX(){const b=CUR.blocks[WX.k],i=wi(b.w),v=D[i]||{},G=WX.G=wxGroups(
       ${b.from?`<p class="wxfrom">↺ You first chose <b>${esc(clean(b.from))}</b>. <button type="button" class="btn small" data-back="1">Go back to ${esc(clean(b.from))}</button></p>`:""}
       ${subs?`<div class="wxsubs">With: ${subs}</div>`:""}${b.tw?`<p class="wxfrom">🧱 In your story: <b>${esc(b.ph||b.tw)}</b> <button type="button" class="btn small" data-untense="1">✕ Back to "${esc(clean(b.w))}"</button></p>`:""}</div></div>
     <div class="wxtabs" role="tablist">${tabs.map(x=>`<button type="button" role="tab" class="wxt" data-wxt="${x.id}" aria-selected="${x.id===WX.tab}">${esc(x.label)}</button>`).join("")}</div>${body}`;
-  if(t&&t.id==="time"&&$("wxTime")&&window.WordBox&&!Tense.isVerb(v)&&WordBox.kind(v)&&!WX.verbMode){const R=WX.rev;WordBox.mount($("wxTime"),{word:b.w,v,kind:WordBox.kind(v),state:b.wb,cast:cast(),partners:b.p||[],pairs:pairsOf(v),storyVerbs:storyVerbs(),verb:R?R.base:"",onVerb:()=>{WX.verbMode=true;drawWX();},
+  if(t&&t.id==="time"&&$("wxTime")&&window.WordBox&&!Tense.isVerb(v)&&WordBox.kind(v)&&!WX.verbMode){const R=WX.rev;WordBox.mount($("wxTime"),{word:b.w,v,kind:WordBox.kind(v),state:b.wb,cast:cast(),partners:b.p||[],pairs:pairsOf(v),storyVerbs:storyVerbs(),prevVerb:prevVerb(WX.k),storyAdjs:storyAdjs(),verb:R?R.base:"",onVerb:()=>{WX.verbMode=true;drawWX();},
     onPick:r=>{["tense","per","who","when","dt","shape","vb","neg","q","md","imp","tag","tpr","pas"].forEach(x=>delete b[x]);b.wb=r.state;if(r.partners)b.p=r.partners.length?r.partners:undefined;b.tw=r.phrase;b.ph=r.phrase;b.gr=r.grammar.length?r.grammar:undefined;changed();drawBoard();drawWX();App.status(`Now it says "${r.phrase}"`,true);}});}
   else if(t&&t.id==="time"&&$("wxTime")){const R=WX.rev;delete b.wb;Tense.mount($("wxTime"),{word:R?R.base:b.w,tense:b.tense,person:b.per,when:b.when,dt:b.dt||null,neg:b.neg,q:b.q,modal:b.md,imp:b.imp,tag:b.tag,pas:b.pas,shape:b.shape||(R?{k:R.kind,w:R.form,c:R.c,own:"the",many:false}:null),partners:R?[]:b.p||[],pairs:R?[]:pairsOf(v),cast:cast(),
     addChar:()=>pickChar(),

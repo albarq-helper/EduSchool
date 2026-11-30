@@ -375,6 +375,17 @@
 .wb-card:hover{border-color:#a5b4fc!important;transform:translateY(-1px)}
 .wb-card .i{font-size:1.9rem;line-height:1.1;margin-bottom:2px}.wb-card b{font:800 .92rem var(--f-body,system-ui)}
 .wb-card small{font:600 .74rem var(--f-body,system-ui);color:#64748b;line-height:1.25}.wb-card i{font:italic 600 .76rem var(--f-body,system-ui);color:#4338ca;line-height:1.25;margin-top:3px}
+.pr-list{display:grid;gap:6px;width:100%}.pr-h{font:800 .8rem var(--f-body,system-ui);color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.pr-row{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:center}.pr-l{font:800 .85rem var(--f-body,system-ui);color:#334155}
+.pr-v{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1.5px solid #e2e8f0!important;background:#fff!important;border-radius:10px!important;padding:6px 10px!important;font:700 .88rem var(--f-body,system-ui)!important;color:#94a3b8!important;cursor:pointer;text-align:left}
+.pr-v.set{color:#047857!important;border-color:#a7f3d0!important;background:#f0fdf4!important}.pr-row.open .pr-v{border-color:#6366f1!important}
+.pr-x{border:0!important;background:none!important;color:#94a3b8!important;cursor:pointer;font-weight:800;padding:0 4px!important}
+.pr-dd{margin:0 0 4px 118px;border:1.5px solid #e0e7ff;border-radius:12px;background:#fff;padding:8px;display:grid;gap:6px}
+.pr-s{font:600 .85rem var(--f-body,system-ui);border:1.5px solid #e2e8f0;border-radius:8px;padding:6px 9px}
+.pr-opts,.pr-own{display:flex;flex-wrap:wrap;gap:5px}.pr-own span{font:700 .72rem var(--f-body,system-ui);color:#64748b;align-self:center}
+.pr-o{border:1.5px solid #e2e8f0!important;background:#f8fafc!important;border-radius:999px!important;padding:3px 11px!important;font:700 .82rem var(--f-body,system-ui)!important;color:#1e1b4b!important;cursor:pointer}
+.pr-o:hover{border-color:#a5b4fc!important}.pr-o.on{background:#047857!important;border-color:#047857!important;color:#fff!important}
+@media (max-width:560px){.pr-row{grid-template-columns:1fr auto}.pr-l{grid-column:1 / -1}.pr-dd{margin-left:0}}
 .wb-pobj{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font:700 .82rem var(--f-body,system-ui);color:#3730a3;margin:4px 0}.wb-pobj input{flex:1;min-width:10em;font:600 .85rem var(--f-body,system-ui);border:1.5px solid #c7d2fe;border-radius:8px;padding:5px 8px}
 .wb-card .u{font:600 .74rem var(--f-body,system-ui);color:#0f766e;line-height:1.25;margin-top:2px}.wb-card .f{font:700 .72rem ui-monospace,Menlo,monospace;color:#334155;background:#f1f5f9;border-radius:6px;padding:2px 6px;margin-top:3px}
 .wb-card[aria-pressed="true"]{border-color:#4338ca!important;background:#eef2ff!important;box-shadow:0 0 0 3px #e0e7ff}
@@ -422,15 +433,26 @@
     const re = new RegExp(`\\b(${[...new Set(ws)].map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "i"), seen = new Set();
     return kinds.map(([k, title]) => ({ k, title, items: (pairs || []).filter(x => x && x.kind === k && x.phrase && re.test(x.phrase) && !seen.has(x.phrase.toLowerCase()) && seen.add(x.phrase.toLowerCase())) })).filter(g => g.items.length);
   }
-  function pairPanel(groups, chosen, attr, objs) {
-    const lc = (chosen || []).map(x => x.toLowerCase());
-    return groups.map(g => { const rk = x => { const tg = (x.tags || []).find(s => /^📶\s/.test(s)); return tg ? +String(tg).split(":").pop() : null; };
-      const items = [...g.items].sort((a, b) => (rk(a) ?? 0) - (rk(b) ?? 0)), rs = items.map(rk).filter(r => r != null), lo = Math.min(...rs), hi = Math.max(...rs);
-      return `<div class="wb-ctl">${g.ico || PK[g.k] || "✨"} ${esc(g.title)}</div><div class="wb-cards">${items.map(x => { const r = rk(x), lvl = r == null || hi === lo ? "" : "▮".repeat(1 + Math.round(3 * (r - lo) / (hi - lo))) + "▯".repeat(3 - Math.round(3 * (r - lo) / (hi - lo)));
-        return card(`${attr}="${esc(x.phrase)}" data-pk="${g.k}"`, lc.includes(x.phrase.toLowerCase()), g.ico || PK[g.k] || "✨", x.phrase, lvl ? `strength ${lvl}` : (x.partner ? `with “${x.partner}”` : ""), ""); }).join("")}</div>`
-        + (() => { const on = g.k === "preposition" && objs && items.find(x => lc.includes(x.phrase.toLowerCase())); return on ? `<label class="wb-pobj">✏️ Finish it: <b>${esc(on.phrase)}</b> <input data-pobj="${esc(on.phrase)}" value="${esc(objs[on.phrase] || "")}" placeholder="what? e.g. going home" maxlength="40"></label>` : ""; })(); }).join("")
-      + `<p class="wb-ctl" style="font-weight:600">From the dictionary: words that really go with this word. Tap again to take it away.</p>`;
+  // a plain list: one row per kind ("Size: big ▾"); tapping a row opens its words with a search box,
+  // and typing a word of your own + Enter adds it. ui: { open: row key, word, title, own: [words from the story] }
+  function pairPanel(groups, chosen, attr, objs, ui) {
+    ui = ui || {}; const lc = (chosen || []).map(x => x.toLowerCase());
+    const rk = x => { const tg = (x.tags || []).find(s => /^📶\s/.test(s)); return tg ? +String(tg).split(":").pop() : null; };
+    const rows = groups.map(g => {
+      const items = [...g.items].sort((a, b) => (rk(a) ?? 0) - (rk(b) ?? 0)), on = items.filter(x => lc.includes(x.phrase.toLowerCase()));
+      const lab = x => pairExtras(x.phrase, ui.word || "") || x.phrase, open = ui.open === g.k;
+      const own = (ui.own || []).filter(w => !items.some(x => lab(x).toLowerCase() === w.toLowerCase()));
+      return `<div class="pr-row${open ? " open" : ""}"><span class="pr-l">${esc(g.title.replace(/\s*\(.*\)$/, ""))}</span>
+        <button type="button" class="pr-v${on.length ? " set" : ""}" data-prow="${g.k}" aria-expanded="${open}">${on.length ? esc(on.map(lab).join(", ")) : "—"} <span aria-hidden="true">▾</span></button>
+        ${on.length ? `<button type="button" class="pr-x" ${attr}="${esc(on[0].phrase)}" data-pk="${g.k}" aria-label="Take it away">✕</button>` : ""}</div>
+        ${open ? `<div class="pr-dd"><input class="pr-s" data-psearch="${g.k}" placeholder="Search, or type your own word + Enter" aria-label="Search or type a word">
+          <div class="pr-opts">${items.map(x => `<button type="button" class="pr-o${lc.includes(x.phrase.toLowerCase()) ? " on" : ""}" ${attr}="${esc(x.phrase)}" data-pk="${g.k}" data-pl="${esc(lab(x).toLowerCase())}">${esc(lab(x))}</button>`).join("")}</div>
+          ${own.length ? `<div class="pr-own"><span>From your story:</span>${own.map(w => `<button type="button" class="pr-o" data-pown="${esc(w)}" data-pk="${g.k}" data-pl="${esc(w.toLowerCase())}">${esc(w)}</button>`).join("")}</div>` : ""}</div>` : ""}
+        ${(() => { const o1 = g.k === "preposition" && objs && on[0]; return o1 ? `<label class="wb-pobj">✏️ Finish it: <b>${esc(o1.phrase)}</b> <input data-pobj="${esc(o1.phrase)}" value="${esc(objs[o1.phrase] || "")}" placeholder="what? e.g. going home" maxlength="40"></label>` : ""; })()}`; }).join("");
+    return `<div class="pr-list">${ui.title ? `<div class="pr-h">${esc(ui.title)}</div>` : ""}${rows}</div>`;
   }
+  // a word typed by the child becomes a partner of the right shape: big + car → "big car", insist + angrily → "insist angrily"
+  const ownPhrase = (kind, w, word, before) => before || /^adjective/.test(kind) ? `${w} ${word}` : `${word} ${w}`;
   // ✨ the partner shows inside the sentence: an empty "＋ how?" slot where it would go, or the chosen word itself (tap to change)
   const reEsc = x => String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   function pairExtras(phrase, word) { const fs = new Set((allForms(word) || [String(word)]).map(x => String(x).toLowerCase().split(" ")[0]));
@@ -633,7 +655,7 @@
           ${st.sty === "inv" ? ["never", "rarely", "seldom", "hardly ever", "little"].map(a => `<button type="button" class="md" data-inva="${a}" aria-pressed="${st.invA === a}">${a}</button>`).join("") : ""}`) : ""));
       if (st.open === "when" && st.imp) st.open = "";
       const PG = pairsFor(o.pairs, o.word, [["adverb", "How? (adverbs)"], ["noun", "What? (nouns)"], ["preposition", "Little words"]]);
-      if (PG.length) P.pairs = pairPanel(PG, st.pp, "data-tpp", st.ppo);
+      if (PG.length) P.pairs = pairPanel(PG, st.pp, "data-tpp", st.ppo, { open: st.prow, word: o.word, title: `Add to “${o.word}”` });
       const sayVal = (st.imp ? "telling to" : st.q ? "asking" : "telling") + (st.neg ? " · not" : "");
       const items = [{ k: "who", ico: "who", name: "Who", val: subj.charAt(0).toUpperCase() + subj.slice(1), on: st.p !== p0 }]
         .concat(st.imp ? [] : [{ k: "when", ico: "when", name: "When", val: st.when || t.name.replace(/ simple$/, ""), on: st.k !== "present" || !!st.when }])
@@ -658,7 +680,9 @@
       const sm = e.target.closest("[data-sm]"); if (sm) { const v = sm.dataset.sm;
         st.imp = v === "i"; st.q = v === "q"; st.open = st.open === "when" && st.imp ? "" : st.open; st.gc = ""; draw(true); return; }
       if (e.target.closest("[data-openwhen]")) { st.open = "when"; draw(false); return; }
-      const tpp = e.target.closest("[data-tpp]"); if (tpp) { st.pp = pairToggle(st.pp, tpp.dataset.tpp, tpp.dataset.pk, pairsFor(o.pairs, o.word, [[tpp.dataset.pk, ""]])); if (autoClose()) st.open = ""; draw(true); return; }
+      const prw = e.target.closest("[data-prow]"); if (prw) { st.prow = st.prow === prw.dataset.prow ? "" : prw.dataset.prow; draw(false); setTimeout(() => { const s2 = el.querySelector("[data-psearch]"); if (s2) s2.focus(); }); return; }
+      const pown = e.target.closest("[data-pown]"); if (pown) { addOwnPair(pown.dataset.pown, pown.dataset.pk); return; }
+      const tpp = e.target.closest("[data-tpp]"); if (tpp) { st.prow = ""; st.pp = pairToggle(st.pp, tpp.dataset.tpp, tpp.dataset.pk, pairsFor(o.pairs, o.word, [[tpp.dataset.pk, ""]])); if (autoClose()) st.open = ""; draw(true); return; }
       const op = e.target.closest("[data-open]"); if (op) { st.open = st.open === op.dataset.open ? "" : op.dataset.open; draw(false); return; }
       const sy = e.target.closest("[data-sty]"); if (sy) { st.sty = sy.dataset.sty; st.gc = st.sty === "inv" ? "inversion" : st.sty === "cleft" ? "cleft" : ""; draw(true); return; }
       const ia = e.target.closest("[data-inva]"); if (ia) { st.invA = ia.dataset.inva; draw(true); return; }
@@ -696,6 +720,12 @@
           phrase: ph, shape: shp, neg: thing ? false : st.neg, q: thing ? false : PO.q, modal: thing ? "" : PO.modal, imp: thing ? false : PO.imp, tag: thing ? false : PO.tag, tagPr: PO.tagPr, pas: thing ? null : PO.pas, sty: thing ? "" : PO.sty, invA: PO.invA,
           grammar: thing ? [] : chipsOf(F, T(st.k), st.p, PO).map(c => c.k) }); } };
     el.oninput = e => { if (e.target.matches && e.target.matches("[data-pobj]")) { st.pas.obj = e.target.value; clearTimeout(st.pt); st.pt = setTimeout(() => { const pos = e.target.selectionStart; draw(false); const i2 = el.querySelector("[data-pobj]"); if (i2) { i2.focus(); try { i2.setSelectionRange(pos, pos); } catch (x) {} } }, 500); } };
+    const addOwnPair = (w, kind) => { w = String(w || "").trim().toLowerCase(); if (!w) return; const ph = ownPhrase(kind, w, o.word);
+      o.pairs = (o.pairs || []).concat([{ kind: kind.split(":")[0], phrase: ph, tags: [], own: 1 }]); st.pp = pairToggle(st.pp.filter(x => x !== ph), ph, kind, pairsFor(o.pairs, o.word, [[kind, ""]])); st.prow = ""; if (autoClose()) st.open = ""; draw(true); };
+    el.addEventListener("input", e => { if (!e.target.matches("[data-psearch]")) return; const q = e.target.value.trim().toLowerCase();
+      e.target.closest(".pr-dd").querySelectorAll("[data-pl]").forEach(b2 => { b2.hidden = !!q && !b2.dataset.pl.includes(q); }); });
+    el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-psearch]")) { e.preventDefault(); const vis = [...e.target.closest(".pr-dd").querySelectorAll(".pr-opts [data-pl]")].filter(b2 => !b2.hidden);
+      if (vis.length === 1) vis[0].click(); else addOwnPair(e.target.value, e.target.dataset.psearch); } });
     el.onchange = e => { if (e.target.matches("[data-pobj]")) { const v = e.target.value.trim(); if (v) st.ppo[e.target.dataset.pobj] = v; else delete st.ppo[e.target.dataset.pobj]; setTimeout(() => draw(true)); return; } if (e.target.matches("[data-negc]")) { st.neg = e.target.checked; st.gc = ""; draw(true); return; } if (dateChange(e, st)) setTimeout(() => draw(false)); };
     el.onkeydown = e => { if (e.target.matches && e.target.matches("input")) return; if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; const L = shown(), j = L.findIndex(t => t.k === st.k) + (e.key === "ArrowLeft" ? -1 : 1); if (L[j]) { e.preventDefault(); st.k = L[j].k; draw(true); el.querySelector(".tm-stop.on")?.focus(); } };
     draw(false);
@@ -726,5 +756,5 @@
     const subj = subjOf(p), sj = PEOPLE.some(x => x[1] === subj) && subj !== "I" ? subj.toLowerCase() : subj;
     return [sj, v, (o.rest || "").trim()].filter(Boolean).join(" ");
   }
-  window.Tense = { pairSlots, pairsFor, pairPanel, pairToggle, card, cards, autoClose, acBox, icoRow, icoNav, ICO, lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
+  window.Tense = { ownPhrase, pairSlots, pairsFor, pairPanel, pairToggle, card, cards, autoClose, acBox, icoRow, icoNav, ICO, lineHtml, timeChipsHtml, dateClick, dateChange, AN, PL, one, be, was, hv, NEG, css: () => addCss(), canPas, MODALS, chipsOf, clause, PEOPLE, reverse, family, famForms, dtWhen, NEED, PRON, RELS, prOf, phrase, subjOf, forms, say, allForms, mount, auto, isVerb, TENSES, IRR, LEMMA };
 })();
