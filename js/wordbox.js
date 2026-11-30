@@ -221,8 +221,17 @@
     const pick = (key, label, cur, opts, extra) => { P[key] = (/^\s*<div/.test(opts) ? opts : `<div class="tm-sayit">${opts}</div>`) + (extra ? `<div class="tm-sayit">${extra}</div>` : ""); return ""; };
     const grp = (title, html) => `<div class="tm-sayit wb-grp"><span class="lab">${title}</span>${html}</div>`;
     const whoLabel = p => /^c:/.test(p) ? `${esc((cast.find(c => "c:" + c.name === p) || {}).emoji || "🙂")} ${esc(p.slice(2))}` : esc(p === "i" ? "I" : p);
-    const whoRow = () => pick("who", "Who?", whoLabel(st.p), (cast.length ? grp("Characters", cast.map(c => pill("data-wp", "c:" + c.name, st.p === "c:" + c.name, `${esc(c.emoji || "🙂")} ${esc(c.name)}`)).join("")) : "")
-      + grp('Pronouns · <bdi lang="ar">ضمائر</bdi>', PERSON.map(([kk, l]) => pill("data-wp", kk, st.p === kk, kk === "i" ? "I" : l)).join("")));
+    // 🎭 the same Who? panel as the doing-word box: My characters (name or he / she) · Pronouns
+    const PR = () => T.PRON || [], prC = c => (PR().find(x => x.k === (T.prOf ? T.prOf(c) : "they")) || PR().find(x => x.k === "they") || {});
+    if (!st.wt) st.wt = cast.length ? "char" : "pron"; if (!st.wc) st.wc = cast[0] ? cast[0].name : "";
+    const tabsHtml = (tabs, cur, attr) => `<div class="tm-tabs">${tabs.map(([kk, l]) => `<button type="button" ${attr}="${kk}" aria-selected="${cur === kk}">${l}</button>`).join("")}</div>`;
+    const charsHtml = (cur2, at) => `<div class="tm-chars">${cast.map(x => `<button type="button" class="tm-ch${x.name === cur2 ? " on" : ""}" ${at || "data-nwc"}="${esc(x.name)}">${esc(x.emoji || "🙂")} ${esc(x.name)}</button>`).join("")}</div>`;
+    const opt2 = (attr, val, on, big, small) => `<button type="button" class="tm-o${on ? " on" : ""}" ${attr}="${esc(val)}"><b>${big}</b><small>${small}</small></button>`;
+    const whoRow = () => { if (/^c:/.test(st.p)) st.wc = st.p.slice(2); const c = cast.find(x => x.name === st.wc), pr = c ? prC(c) : null, wt = cast.length ? st.wt : "pron";
+      const body = wt === "pron" ? `<div class="tm-pron">${PR().map(x => `<button type="button" class="tm-pc${st.p === x.k ? " on" : ""}" data-wp="${x.k}"><b>${x.k === "i" ? "I" : x.sub}</b><span class="ar" dir="rtl">${x.ar || ""}</span></button>`).join("")}</div>`
+        : charsHtml(st.wc) + (c && pr.sub ? `<div class="tm-opts">${opt2("data-wp", "c:" + c.name, st.p === "c:" + c.name, `${esc(c.emoji || "🙂")} ${esc(c.name)}`, "use the name")}${opt2("data-wp", pr.k, st.p === pr.k, pr.sub.charAt(0).toUpperCase() + pr.sub.slice(1), `when we already know who (${esc(c.name)} → ${pr.sub})`)}</div>
+          <p class="tm-tip">${esc(c.name)} → <b>${pr.sub}</b> · ${pr.obj} · ${pr.adj} · ${pr.pos} · ${pr.ref}. You can change it in 🎭 Characters.</p>` : "");
+      return pick("who", "Who?", "", `<div class="tm-whop">${cast.length ? tabsHtml([["char", "🎭 My characters"], ["pron", "🙋 Pronouns"]], wt, "data-nwt") : ""}${body}</div>`); };
     const L = () => beTimes(st.d).map(TI);
     function whenRows() {
       const t = TI(st.k);
@@ -277,14 +286,21 @@
         if (st.frame === "point") { const many = isMany(st, st.c), L2 = many ? ["these", "those"] : ["this", "that"], cur = many ? (st.ptr === "that" || st.ptr === "those" ? "those" : "these") : (st.ptr === "that" || st.ptr === "those" ? "that" : "this");
           pick("det", "Which?", "", grp("Near or far?", L2.map((x, i2) => pill("data-ptr", x, cur === x, `${esc(x)} ${i2 ? "(far)" : "(near)"}`)).join(""))); items.push({ k: "det", ico: "which", name: "Which", val: cur, on: cur !== "this" && cur !== "these" }); }
         else { const cur = detNow(st, st.c), L2 = whichList(st, st.c), ex1 = d => detLab(d) ? `${detLab(d === "a" ? T.AN(lw) : d)} …` : "";
-          // the same groups as "Who?": characters, then pronouns (here: whose), then the other small words, each kind in its own row
-          const PRW = { my: "I", your: "you", his: "he", her: "she", its: "it", our: "we", their: "they" }, GRP = [["art", "a / the"], ["point", "Pointing · near or far"], ["amt", "How many? How much?"]];
-          const gOf = d => ["", "a", "the"].includes(d) ? "art" : ["this", "that", "these", "those"].includes(d) ? "point" : PRW[d] ? "poss" : "amt";
-          const pl = ([d, l]) => pill("data-det", d, cur === d, esc(d === "a" ? T.AN(lw) : l), PRW[d] ? `${PRW[d]} → ${d}` : ex1(d));
-          pick("det", "Which?", "", `<div>${GRP.slice(0, 1).map(([g2, t2]) => grp(t2, L2.filter(x => gOf(x[0]) === g2).map(pl).join(""))).join("")}
-            ${cast.length ? grp("Characters · whose?", cast.map(c2 => pill("data-det", "c:" + c2.name, cur === "c:" + c2.name, `${esc(c2.emoji || "🙂")} ${esc(c2.name)}'s`)).join("")) : ""}
-            ${grp('Pronouns · whose? · <bdi lang="ar">ضمائر الملكية</bdi>', L2.filter(x => gOf(x[0]) === "poss").map(pl).join(""))}
-            ${GRP.slice(1).map(([g2, t2]) => { const xs = L2.filter(x => gOf(x[0]) === g2); return xs.length ? grp(t2, xs.map(pl).join("")) : ""; }).join("")}</div>`);
+          // the same panel as Who?: tabs for each kind of little word, cards with what it means
+          const POSSK = { my: "i", your: "you", his: "he", her: "she", its: "it", our: "we", their: "they" }, gOf = d => /^c:/.test(d) ? "char" : ["", "a", "the"].includes(d) ? "art" : ["this", "that", "these", "those"].includes(d) ? "point" : POSSK[d] ? "pron" : "amt";
+          const MEAN = { "": [st.c ? plural(word) : lw, "no little word: things in general"], a: [`${T.AN(lw)} ${lw}`, "any one · the first time we say it"], the: [`the ${st.c && st.num !== "1" ? plural(word) : lw}`, "the one we already know"],
+            this: ["this", "one, near me 👇"], that: ["that", "one, far away 👉"], these: ["these", "many, near me 👇"], those: ["those", "many, far away 👉"],
+            some: ["some", "not saying how many"], any: ["any", "in not and asking: Is there any…?"], many: ["many", "a big number"], afew: ["a few", "a small number"], alot: ["a lot of", "very many / very much"],
+            all: ["all the", "every one of them"], no: ["no", "not one, none"], every: ["every", "each one, all of them"], much: ["much", "a big amount (not and asking)"], alittle: ["a little", "a small amount"] };
+          const tabs = [["art", "🔤 a / the"], ["char", "🎭 My characters"], ["pron", "🙋 Pronouns"], ["point", "👉 Near / far"], ["amt", "🔢 How many?"]].filter(([g2]) => g2 === "char" ? cast.length : g2 === "pron" || L2.some(x => gOf(x[0]) === g2));
+          if (!st.dt2 || !tabs.some(t2 => t2[0] === st.dt2)) st.dt2 = gOf(cur) === "char" ? "char" : tabs.some(t2 => t2[0] === gOf(cur)) ? gOf(cur) : tabs[0][0];
+          if (/^c:/.test(cur)) st.wc2 = cur.slice(2); if (!st.wc2) st.wc2 = cast[0] ? cast[0].name : "";
+          let body = "";
+          if (st.dt2 === "char") { const c = cast.find(x => x.name === st.wc2), pr = c ? prC(c) : null;
+            body = charsHtml(st.wc2, "data-nwc2") + (c ? `<div class="tm-opts">${opt2("data-det", "c:" + c.name, cur === "c:" + c.name, `${esc(c.emoji || "🙂")} ${esc(c.name)}'s ${esc(lw)}`, "use the name")}${pr.adj ? opt2("data-det", pr.adj, cur === pr.adj, `${pr.adj} ${esc(lw)}`, `when we already know who (${esc(c.name)} → ${pr.adj})`) : ""}</div>` : ""); }
+          else if (st.dt2 === "pron") body = `<div class="tm-pron">${PR().map(x => `<button type="button" class="tm-pc${cur === x.adj ? " on" : ""}" data-det="${x.adj}"><b>${x.adj}</b><span class="ar">${x.k === "i" ? "I" : x.sub} → ${x.adj}</span></button>`).join("")}</div>`;
+          else body = `<div class="tm-opts">${L2.filter(x => gOf(x[0]) === st.dt2).map(([d]) => opt2("data-det", d, cur === d, esc((MEAN[d] || [detLab(d)])[0]), esc((MEAN[d] || ["", ""])[1]))).join("")}</div>`;
+          pick("det", "Which?", "", `<div class="tm-whop">${tabsHtml(tabs, st.dt2, "data-ndt")}${body}</div>`);
           items.push({ k: "det", ico: "which", name: "Which", val: (d => d === "a" ? T.AN(lw) : d === "" ? "—" : detLab(d))(cur), on: cur !== L2[0][0] }); }
         // 3 · doing word (or There is / This is): nothing at the start; the story board can also connect it to a doing word
         const vs = VERBS(), cur = st.frame === "have" ? st.nv || "have" : "", opt = (v2, x2) => `<button type="button" class="pr-o${cur === v2 ? " on" : ""}" data-nv="${esc(v2)}" data-pl="${esc(v2)}"${x2 || ""}>${esc(v2)}</button>`;
@@ -330,6 +346,10 @@
       let x;
       if ((x = g("data-prow"))) { st.prow = st.prow === x.dataset.prow ? "" : x.dataset.prow; draw(false); setTimeout(() => { const s2 = el.querySelector("[data-psearch]"); if (s2) s2.focus(); }); return; }
       if ((x = g("data-pown"))) { addOwn(x.dataset.pown, x.dataset.pk); return; }
+      if ((x = g("data-nwt"))) { st.wt = x.dataset.nwt; return draw(false); }
+      if ((x = g("data-ndt"))) { st.dt2 = x.dataset.ndt; return draw(false); }
+      if ((x = g("data-nwc"))) { st.wc = x.dataset.nwc; return draw(false); }
+      if ((x = g("data-nwc2"))) { st.wc2 = x.dataset.nwc2; return draw(false); }
       if ((x = g("data-num"))) { st.num = x.dataset.num; st.det = ""; st.gc = ""; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
       if ((x = g("data-nv"))) { st.frame = "have"; st.nv = x.dataset.nv === "have" ? "" : x.dataset.nv; if (!o.state || !o.state.p) st.p = st.p || "i"; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
       if ((x = g("data-wpp"))) { st.prow = ""; pp = T.pairToggle(pp, x.dataset.wpp, x.dataset.pk, PG()); if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
@@ -355,7 +375,7 @@
       if (g("data-wverb") && o.onVerb) return o.onVerb();
       if (g("data-wb-say") && window.Speak) { Speak.check(ph(), el.querySelector(".tm-spk")); return; }
       if (g("data-wb-hear")) { try { const u = new SpeechSynthesisUtterance(ph()); u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (er) {} return; }
-      if (g("data-wb-use") && o.onPick) { const s = { ...st }; ["gc", "open", "tm", "full", "d", "dOpen", "dw", "dk"].forEach(z => delete s[z]); s.t = TI(st.k).z === "now" ? "present" : TI(st.k).z; o.onPick({ phrase: ph(), state: s, partners: ordered().slice(), grammar: chipsNow().map(c => c.k) }); }
+      if (g("data-wb-use") && o.onPick) { const s = { ...st }; ["gc", "open", "tm", "full", "d", "dOpen", "dw", "dk", "wt", "wc", "wc2", "dt2", "prow"].forEach(z => delete s[z]); s.t = TI(st.k).z === "now" ? "present" : TI(st.k).z; o.onPick({ phrase: ph(), state: s, partners: ordered().slice(), grammar: chipsNow().map(c => c.k) }); }
     };
     // a describing word typed by the child (or taken from the story) joins the right group
     const addOwn = (w, kind) => { w = String(w || "").trim(); if (!w) return; const lw = /^[A-Z][a-z]+$/.test(w) && /(an|ese|ish|ian|ch)$/.test(w) ? w : w.toLowerCase();
