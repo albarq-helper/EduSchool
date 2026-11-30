@@ -412,11 +412,12 @@ let OPENG=new Set(),PICK=new Set(),LWOPEN="",SPOPEN="";
 const wv=b=>b&&b.k==="w"?D[wi(b.w)]:null;
 const isVerbB=b=>{const v=wv(b);return !!(v&&Tense.isVerb(v));};
 const isNounB=b=>{const v=wv(b);return !!(v&&!Tense.isVerb(v)&&window.WordBox&&WordBox.kind(v)==="noun"&&!(b.wb&&b.wb.frame));};
+const isPersonB=b=>{const v=wv(b);return !!(v&&(v.tags||[]).some(t=>/^Naming: people/.test(t)));};
 const isAdjB=b=>{const v=wv(b);return !!(v&&!Tense.isVerb(v)&&window.WordBox&&WordBox.kind(v)==="adj");};
 const vBase=b=>String((Tense.forms(b.vb||b.w)||{}).base||clean(b.w)).toLowerCase();
 const nPhrase=b=>WordBox.np(clean(b.w),b.wb,b.p,pairsOf(wv(b)));
 const nMany=b=>{const s=b.wb||{};if(s.c===false)return false;if(s.num)return s.num!=="1";return ["these","those","some","many","afew","alot","two","three"].includes(s.det);};
-const JN=[["and","➕","adds one more thing"],["but","↔️","something different"],["so","➡️","what happened next, because of it"],["because","💡","why"],["to","🎯","what for: to do it"],["ing","⏳","at the same time: …, looking"],["or","🔀","one or the other"],["when","⏰","at that time"],["if","🤔","maybe"],["although","🙃","even though"],["before","⏮️","earlier"],["after","⏭️","later"],["while","⏳","at the same time"],["until","🛑","up to that time"]];
+const JN=[["that","👉","which one: the wolf that you feed"],["and","➕","adds one more thing"],["but","↔️","something different"],["so","➡️","what happened next, because of it"],["because","💡","why"],["to","🎯","what for: to do it"],["ing","⏳","at the same time: …, looking"],["or","🔀","one or the other"],["when","⏰","at that time"],["if","🤔","maybe"],["although","🙃","even though"],["before","⏮️","earlier"],["after","⏭️","later"],["while","⏳","at the same time"],["until","🛑","up to that time"]];
 const JSUB=new Set(["because","when","if","although","before","after","while","until"]);
 const jLab=w=>w==="ing"?"…ing":w;
 // little words that can sit between the doing word and the thing (walk up a hill, sit by a fire)
@@ -425,7 +426,7 @@ const runAt=i=>{const B=CUR.blocks,g=B[i]&&B[i].g;if(!g)return [i,1];let s=i,e=i
 // N = naming word, V = doing word, A = describing word: The wise man + put + a stick · The first wolf + good (is good)
 const solo=b=>isVerbB(b)||/[.?!]$/.test(b.ph||"");
 const wSent=b=>{const t=b.ph||b.tw||"";return t&&b.k==="w"&&isVerbB(b)&&b.tense!=null&&!/[.?!]$/.test(t)&&/\s/.test(t)?t+".":t;};   // "He understood" → "He understood."
-const okRun=r=>(r.length===1&&solo(r[0]))||r.length>=2&&/^(N?VN?|NA)$/.test(r.map(b=>isVerbB(b)?"V":isNounB(b)?"N":isAdjB(b)?"A":"x").join(""));
+const okRun=r=>(r.length===1&&solo(r[0]))||r.length>=2&&/^(N{0,4}VN?|N{1,4}A)$/.test(r.map(b=>isVerbB(b)?"V":isNounB(b)?"N":isAdjB(b)?"A":"x").join(""));
 function fixGroups(){if(!CUR)return;const B=CUR.blocks,seen=new Set();
   // while the word boxes are still loading, a word may not be known yet: keep every sentence as it is
   if(B.some(b=>b.k==="w"&&(b.g||b.jg)&&wi(b.w)<0))return;
@@ -439,7 +440,9 @@ function fixGroups(){if(!CUR)return;const B=CUR.blocks,seen=new Set();
 // the parts of a purple sentence: who (a naming word or the doing word's Who?), the doing word, the thing after it
 function gInfo(i){const B=CUR.blocks,[s,len]=runAt(i),r=B.slice(s,s+len);
   if(r.length===1&&!isVerbB(r[0])){const b=r[0];return {r,s,len,solo:true,fixed:b.ph,vb:b,sub:null,obj:null,base:"",lw:"",objT:"",extra:[],before:[],person:(b.wb&&b.wb.p)||""};}
-  if(r.length===2&&isAdjB(r[1])){const sub=r[0];return {r,s,len,sub,adj:r[1],vb:r[1],obj:null,base:"be",lw:"",objT:"",extra:[],before:[],person:(nMany(sub)?"n2:":"n1:")+nPhrase(sub)};}
+  const lst=a=>a.length<2?a[0]:a.slice(0,-1).join(", ")+" and "+a[a.length-1],subs=[];for(const b of r){if(!isNounB(b))break;subs.push(b);}
+  const subP=subs.length?(subs.length>1||nMany(subs[0])?"n2:":"n1:")+lst(subs.map(nPhrase)):"";
+  if(isAdjB(r[r.length-1])&&subs.length===r.length-1){const sub=subs[0];return {r,s,len,sub,subs,adj:r[r.length-1],vb:r[r.length-1],obj:null,base:"be",lw:"",objT:"",extra:[],before:[],person:subP};}
   if(!r.some(isVerbB))return {r,s,len,solo:true,fixed:r.map(b=>b.ph||clean(b.w)).join(" "),vb:r[0],sub:null,obj:null,base:"",lw:"",objT:"",extra:[],before:[],person:""};   // words still loading
   const vi=r.findIndex(isVerbB),vb=r[vi],sub=vi>0?r[0]:null,obj=r[vi+1]||null,base=vBase(vb);
   const preps=pairsOf(wv(vb)).filter(x=>x.kind==="preposition").map(x=>String(x.phrase).toLowerCase()),pw=(vb.p||[]).find(x=>preps.includes(String(x).toLowerCase()));
@@ -447,8 +450,8 @@ function gInfo(i){const B=CUR.blocks,[s,len]=runAt(i),r=B.slice(s,s+len);
   const kindOf=x=>(pairsOf(wv(vb)).find(y=>String(y.phrase).toLowerCase()===String(x).toLowerCase())||{}).kind,PRE=/^(up|down|to|into|at|on|in|by|next to|for|with|about|from|over|under|inside|onto|near|behind)\b/i;
   const ex0=(vb.p||[]).filter(x=>!(obj&&x===pw)),tail=x=>String(x).replace(new RegExp("^"+base+"\\s*","i"),"").trim(),before=obj?ex0.filter(x=>!kindOf(x)&&!PRE.test(tail(x))||kindOf(x)==="noun"&&!PRE.test(tail(x))):[];
   const extra=ex0.filter(x=>!before.includes(x)),objT0=objT;
-  const person=sub?(nMany(sub)?"n2:":"n1:")+nPhrase(sub):vb.per||((c0=>c0?"c:"+castName(c0):"she")(cast().find(c=>castName(c))));
-  return {r,s,len,vb,sub,obj,base,lw,objT,extra,before,person};}
+  const person=sub?subP:vb.per||((c0=>c0?"c:"+castName(c0):"she")(cast().find(c=>castName(c))));
+  return {r,s,len,vb,sub,subs,obj,base,lw,objT,extra,before,person};}
 // ❓ which / what in front asks: Which wolf will win? (who) · Which hill did he walk up? (the thing comes first)
 const isAsk=b=>!!(b&&b.wb&&["which","what"].includes(b.wb.det));
 function gText(i){const g=gInfo(i),vb=g.vb;if(g.fixed)return g.fixed;
@@ -464,6 +467,8 @@ function gClause(i,form){const g0=gInfo(i);if(g0.fixed)return g0.fixed.replace(/
 const LOW=/^(she|he|it|we|you|they|there|this|that|these|those|a|an|the|my|your|his|her|our|their|do|does|did|is|are|am|was|were|can|could|will|would|has|have|had|should|must|might|let's|don't|doesn't|didn't|be|every|each|some|any|no)\b/i;
 function jText(i){const B=CUR.blocks,b=B[i],w=b.jc,[,l1]=runAt(i),i2=i+l1,a=gText(i),c=gText(i2),q=/\?$/.test(a)||/\?$/.test(c)?"?":".",st=x=>x.replace(/[.?!]$/,""),lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
   if(w==="to")return `${st(a)} to ${gClause(i2,"base")}${q}`;
+  if(w==="that"){const g1=gInfo(i);if(g1.sub){const np=Tense.subjOf(g1.person),rel=(isPersonB(g1.sub)?"who":"that"),at=a.toLowerCase().indexOf(np.toLowerCase());
+    if(at>=0){const e=at+np.length;return `${a.slice(0,e)} ${rel} ${lo(st(c))}${a.slice(e).replace(/[.?!]$/,"")}${q}`;}}}
   if(w==="ing")return `${st(a)}, ${gClause(i2,"ing")}${q}`;
   if(b.jf&&JSUB.has(w)){const t=`${w} ${lo(st(c))}, ${lo(st(a))}${q}`;return t.charAt(0).toUpperCase()+t.slice(1);}
   // the same who in both: say it once (The wise man smiled and put a stick on the fire)
