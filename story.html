@@ -421,7 +421,8 @@ const jLab=w=>w==="ing"?"…ing":w;
 const LWS=[["up","going higher"],["down","going lower"],["to","going towards"],["into","going inside"],["at","pointing to it"],["on","on top of it"],["in","inside it"],["by","next to it"],["next to","beside it"],["for","for it / looking for it"],["with","together with it"],["about","on the topic of it"],["from","coming from it"],["over","above it"],["under","below it"],["inside","in the inside of it"]];
 const runAt=i=>{const B=CUR.blocks,g=B[i]&&B[i].g;if(!g)return [i,1];let s=i,e=i;while(s>0&&B[s-1].g===g)s--;while(B[e+1]&&B[e+1].g===g)e++;return [s,e-s+1];};
 // N = naming word, V = doing word, A = describing word: The wise man + put + a stick · The first wolf + good (is good)
-const okRun=r=>r.length>=2&&/^(N?VN?|NA)$/.test(r.map(b=>isVerbB(b)?"V":isNounB(b)?"N":isAdjB(b)?"A":"x").join(""));
+const solo=b=>isVerbB(b)||/[.?!]$/.test(b.ph||"");
+const okRun=r=>(r.length===1&&solo(r[0]))||r.length>=2&&/^(N?VN?|NA)$/.test(r.map(b=>isVerbB(b)?"V":isNounB(b)?"N":isAdjB(b)?"A":"x").join(""));
 function fixGroups(){if(!CUR)return;const B=CUR.blocks,seen=new Set();
   for(let i=0;i<B.length;){const b=B[i];if(!b.g){i++;continue;}const [s,len]=runAt(i),r=B.slice(s,s+len);
     if(seen.has(b.g)||!okRun(r))r.forEach(x=>delete x.g);else seen.add(b.g);i=s+len;}
@@ -432,19 +433,22 @@ function fixGroups(){if(!CUR)return;const B=CUR.blocks,seen=new Set();
   PICK.forEach(g=>{const i=B.findIndex(x=>x.g===g);if(i<0||B[i].jg)PICK.delete(g);});}
 // the parts of a purple sentence: who (a naming word or the doing word's Who?), the doing word, the thing after it
 function gInfo(i){const B=CUR.blocks,[s,len]=runAt(i),r=B.slice(s,s+len);
-  if(r.length===2&&isAdjB(r[1])){const sub=r[0];return {r,s,len,sub,adj:r[1],vb:r[1],obj:null,base:"be",lw:"",objT:"",extra:[],person:(nMany(sub)?"n2:":"n1:")+nPhrase(sub)};}
+  if(r.length===1&&!isVerbB(r[0])){const b=r[0];return {r,s,len,solo:true,fixed:b.ph,vb:b,sub:null,obj:null,base:"",lw:"",objT:"",extra:[],before:[],person:(b.wb&&b.wb.p)||""};}
+  if(r.length===2&&isAdjB(r[1])){const sub=r[0];return {r,s,len,sub,adj:r[1],vb:r[1],obj:null,base:"be",lw:"",objT:"",extra:[],before:[],person:(nMany(sub)?"n2:":"n1:")+nPhrase(sub)};}
   const vi=r.findIndex(isVerbB),vb=r[vi],sub=vi>0?r[0]:null,obj=r[vi+1]||null,base=vBase(vb);
   const preps=pairsOf(wv(vb)).filter(x=>x.kind==="preposition").map(x=>String(x.phrase).toLowerCase()),pw=(vb.p||[]).find(x=>preps.includes(String(x).toLowerCase()));
   const lw=obj?(obj.lw!=null?obj.lw:pw?String(pw).slice(base.length).trim():""):"",objT=obj?[lw,nPhrase(obj)].filter(Boolean).join(" "):"";
-  const extra=(vb.p||[]).filter(x=>!(obj&&x===pw));
+  const kindOf=x=>(pairsOf(wv(vb)).find(y=>String(y.phrase).toLowerCase()===String(x).toLowerCase())||{}).kind,PRE=/^(up|down|to|into|at|on|in|by|next to|for|with|about|from|over|under|inside|onto|near|behind)\b/i;
+  const ex0=(vb.p||[]).filter(x=>!(obj&&x===pw)),tail=x=>String(x).replace(new RegExp("^"+base+"\\s*","i"),"").trim(),before=obj?ex0.filter(x=>!kindOf(x)&&!PRE.test(tail(x))||kindOf(x)==="noun"&&!PRE.test(tail(x))):[];
+  const extra=ex0.filter(x=>!before.includes(x)),objT0=objT;
   const person=sub?(nMany(sub)?"n2:":"n1:")+nPhrase(sub):vb.per||((c0=>c0?"c:"+castName(c0):"she")(cast().find(c=>castName(c))));
-  return {r,s,len,vb,sub,obj,base,lw,objT,extra,person};}
-function gText(i){const g=gInfo(i),vb=g.vb;
+  return {r,s,len,vb,sub,obj,base,lw,objT,extra,before,person};}
+function gText(i){const g=gInfo(i),vb=g.vb;if(g.fixed)return g.fixed;
   if(g.adj){const a=g.adj,r=WordBox.adjSentence(clean(a.w),Object.assign({k:"present"},a.wb||{},{p:g.person}),{partners:a.p||[],cast:cast()});return /[.?!]$/.test(r)?r:r+".";}
-  const r=Tense.phrase(g.base,{tense:vb.tense||"present",person:g.person,partners:(g.obj?[`${g.base} ${g.objT}`]:[]).concat(g.extra),neg:!!vb.neg,q:!!vb.q,modal:vb.md||"",when:vb.when||"",imp:!!vb.imp&&!g.sub,tag:!!vb.tag,tagPr:vb.tpr});
+  const r=Tense.phrase(g.base,{tense:vb.tense||"present",person:g.person,partners:(g.obj?[[g.base].concat(g.before.map(x=>String(x).replace(new RegExp("^"+g.base+"\\s*","i"),"").trim()),[g.objT]).join(" ")]:[]).concat(g.extra),neg:!!vb.neg,q:!!vb.q,modal:vb.md||"",when:vb.when||"",imp:!!vb.imp&&!g.sub,tag:!!vb.tag,tagPr:vb.tpr});
   return /[.?!]$/.test(r)?r:r+".";}
 // the doing word part on its own: "visit a wise old man" (to …) or "looking at the stars" (…ing)
-function gClause(i,form){const g0=gInfo(i);if(g0.adj)return `${form==="ing"?"being":"be"} ${[clean(g0.adj.w).toLowerCase()].concat((g0.adj.wb||{}).also||[]).join(" and ")}`;const g=g0,F=Tense.forms(g.base)||{},v=form==="ing"?(F.ing||g.base+"ing"):g.base,ex=g.extra.map(x=>String(x).replace(new RegExp("^"+g.base+"\\s*","i"),"").trim()).filter(Boolean);
+function gClause(i,form){const g0=gInfo(i);if(g0.fixed)return g0.fixed.replace(/[.?!]$/,"").replace(/^\S+\s/,"");if(g0.adj)return `${form==="ing"?"being":"be"} ${[clean(g0.adj.w).toLowerCase()].concat((g0.adj.wb||{}).also||[]).join(" and ")}`;const g=g0,F=Tense.forms(g.base)||{},v=form==="ing"?(F.ing||g.base+"ing"):g.base,ex=g.extra.map(x=>String(x).replace(new RegExp("^"+g.base+"\\s*","i"),"").trim()).filter(Boolean);
   return [v,g.objT,...ex].filter(Boolean).join(" ");}
 const LOW=/^(she|he|it|we|you|they|there|this|that|these|those|a|an|the|my|your|his|her|our|their|do|does|did|is|are|am|was|were|can|could|will|would|has|have|had|should|must|might|let's|don't|doesn't|didn't|be|every|each|some|any|no)\b/i;
 function jText(i){const B=CUR.blocks,b=B[i],w=b.jc,[,l1]=runAt(i),i2=i+l1,a=gText(i),c=gText(i2),q=/\?$/.test(a)||/\?$/.test(c)?"?":".",st=x=>x.replace(/[.?!]$/,""),lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
@@ -458,7 +462,7 @@ function jText(i){const B=CUR.blocks,b=B[i],w=b.jc,[,l1]=runAt(i),i2=i+l1,a=gTex
 // 🗣️ a sentence (purple or black) can be said by a character: “Wise man, I have a problem,” the young man said kindly.
 const SAYHOW=[["","—","just said"],["kindly","kindly","in a nice way"],["quietly","quietly","not loud"],["softly","softly","gently"],["sadly","sadly","feeling sad"],["angrily","angrily","feeling angry"],["happily","happily","feeling happy"],["loudly","loudly","with a big voice"]];
 function speech(t,f){if(!f||!f.sp)return t;const lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x,nm=f.sp.replace(/^The /,"the "),how=f.sh?" "+f.sh:"";
-  let inner=f.sv?`${f.sv}, ${lo(t)}`:t;const q=/\?$/.test(inner),ex=/!$/.test(inner);if(!q&&!ex)inner=inner.replace(/\.$/,",");
+  const voc=f.sv?f.sv.replace(/^the /i,"").replace(/^./,c=>c.toUpperCase()):"";let inner=voc?`${voc}, ${lo(t)}`:t;const q=/\?$/.test(inner),ex=/!$/.test(inner);if(!q&&!ex)inner=inner.replace(/\.$/,",");
   return `“${inner}” ${nm} ${q?"asked":"said"}${how}.`;}
 function unitText(i){const B=CUR.blocks,[s]=unitOf(i),f=B[s],t=f.k==="w"&&!f.g?(f.ph||f.tw||clean(f.w)):f.jg?jText(s):gText(s);
   let p=s-1;while(p>=0&&B[p].k==="c")p--;const [ps]=p>=0?unitOf(p):[-1],pf=B[ps];
@@ -514,7 +518,7 @@ function blockRow(b,k,n,scene,ctl,xc){
   const cls=`bk ${b.k}${k===SEL?" sel":""}${xc||""}`,grip=`<span class="grip" title="Drag to move">${icon("grip-vertical",16)}</span><span class="num">${n}</span>`;
     if(b.k==="w"){const i=wi(b.w),v=D[i];
       const say=isSay(b,v),pic=v?(v.vid?`<video class="th" src="${esc(v.vid)}" muted loop playsinline preload="none" data-auto></video>`:`<img class="th" src="${esc(v.img)}" alt="">`):"";
-      return(`<li class="${cls}${say?" say":""}" data-k="${k}" draggable="true">${grip}<span class="thc">${say?`<span class="thw${pic?"":" nopic"}">${pic}${spkDot(b,k)}</span>`:pic}<small class="thn">${esc(clean(b.w))}</small></span><span class="tx">${b.tw?`<b class="built" title="The sentence you built: tap 🔍 to change it">${esc(b.sp?unitText(k):(b.ph||b.tw))}</b>`:`<b>${esc(clean(b.w))}</b><small>${esc(v?v.d:"")}</small>${(b.p||[]).length?`<span class="subs">${b.p.map(x=>`<span>${esc(x)}</span>`).join("")}</span>`:""}`}${say?spkLine(b):""}${b.from?`<span class="was">↺ instead of ${esc(clean(b.from))}</span>`:""}</span>${/[.?!]$/.test(b.ph||"")&&!b.g&&cast().length?spBtn(k,"w:"+k):""}<button type="button" class="wxbtn" data-wx="${k}" title="Explore: stronger, softer, similar, opposite, partners" aria-label="Explore this word">🔍</button>${say?hearBtn(k):""}${ctl}</li>${/[.?!]$/.test(b.ph||"")&&!b.g?spPanel(k,"w:"+k):""}`);}
+      return(`<li class="${cls}${say?" say":""}" data-k="${k}" draggable="true">${grip}<span class="thc">${say?`<span class="thw${pic?"":" nopic"}">${pic}${spkDot(b,k)}</span>`:pic}<small class="thn">${esc(clean(b.w))}</small></span><span class="tx">${b.tw?`<b class="built" title="The sentence you built: tap 🔍 to change it">${esc(b.sp?unitText(k):(b.ph||b.tw))}</b>`:`<b>${esc(clean(b.w))}</b><small>${esc(v?v.d:"")}</small>${(b.p||[]).length?`<span class="subs">${b.p.map(x=>`<span>${esc(x)}</span>`).join("")}</span>`:""}`}${say?spkLine(b):""}${b.from?`<span class="was">↺ instead of ${esc(clean(b.from))}</span>`:""}</span>${/[.?!]$/.test(b.ph||"")&&!b.g?`<label class="gsel" title="Pick it to join with another sentence"><input type="checkbox" data-wpick="${k}" aria-label="Pick this sentence"></label>`:""}${/[.?!]$/.test(b.ph||"")&&!b.g&&cast().length?spBtn(k,"w:"+k):""}<button type="button" class="wxbtn" data-wx="${k}" title="Explore: stronger, softer, similar, opposite, partners" aria-label="Explore this word">🔍</button>${say?hearBtn(k):""}${ctl}</li>${/[.?!]$/.test(b.ph||"")&&!b.g?spPanel(k,"w:"+k):""}`);}
     else if(b.k==="c"){const v=D[wi(b.w)];return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}<span class="th qth">${b.m?"🎵":b.tr?"🎞️":"🎥"}</span><span class="tx"><b>${esc(v&&v.emoji?v.emoji+" ":"")}${esc(b.w)}</b><small>${b.m?"Music":b.tr?"Transition":"Camera"} · ${esc(v?v.d:"")}</small></span>${ctl}</li>`);}
     else if(b.k==="d")return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}${Talk.frame(b,k,ACT,cast())}${ctl}</li>`);
     else if(b.k==="j")return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}${Joiners.frame(b,k,ACT,cast().map(castName).filter(Boolean))}${ctl}</li>`);
@@ -536,10 +540,11 @@ function drawPreview(){const B=CUR?CUR.blocks:[];if(!B.some(b=>b.k!=="s")){$("pr
   const sc=[[]],skp=new Set();fixGroups();B.forEach((b,k)=>skp.has(k)?0:b.k==="s"?sc.push([]):b.jg?((l=>{for(let x=1;x<l;x++)skp.add(k+x);})(unitOf(k)[1]),sc[sc.length-1].push(`<b class="jprev">${esc(unitText(k))}</b>`)):b.g?((l=>{for(let x=1;x<l;x++)skp.add(k+x);})(runAt(k)[1]),sc[sc.length-1].push(`<b>${esc(unitText(k))}</b>`)):sc[sc.length-1].push(b.k==="w"?`${b.by?`<i>${esc(b.by)}:</i> `:""}<b>${esc(b.sp?unitText(k):(b.ph||b.tw||clean(b.w)))}</b>${(b.p||[]).length&&!b.tw?` <i class="muted">(${esc(b.p.join(", "))})</i>`:""}`:b.k==="d"?Talk.lines(b,cast()).map(l=>`<br><i>${esc(l.by||"Someone")}:</i> “${esc(l.text)}”`).join("")+"<br>":b.k==="j"?`<b class="jprev">${esc(Joiners.text(b,cast().map(castName)))}</b>`:b.k==="q"?`<i>${b.by?esc(b.by)+": ":""}“${esc(b.w)}”</i>`:b.k==="c"?`<span class="muted">[${b.m?"🎵":b.tr?"🎞️":"🎥"} ${esc(b.w)}]</span>`:esc(b.t||"")));
   const P=window.Clock?Clock.phrases(CUR):[];sc.forEach((s,i)=>{const t=(P[i+1]||{}).text;if(t&&s.length)s.unshift(`<b class="clkop">${esc(t)},</b>`);});
   // after a piece that ends with a comma (One evening, · Inside me,) the next sentence goes on in small letters: One evening, a young man…
-  const txt=h=>String(h).replace(/<[^>]*>/g,"").trim();sc.forEach(s=>{for(let i=1;i<s.length;i++)if(/,$/.test(txt(s[i-1]))&&LOW.test(txt(s[i])))s[i]=s[i].replace(/^((?:<[^>]*>|\s)*)(\S)/,(m,a2,c)=>a2+c.toLowerCase());});
+  const txt=h=>String(h).replace(/<[^>]*>/g,"").trim();sc.forEach(s=>{for(let i=1;i<s.length;i++)if(!/[.?!”"]$/.test(txt(s[i-1]))&&LOW.test(txt(s[i])))s[i]=s[i].replace(/^((?:<[^>]*>|\s)*)(\S)/,(m,a2,c)=>a2+c.toLowerCase());});
   $("preview").innerHTML=`<h3>My story so far</h3>`+sc.filter(s=>s.length).map((s,k)=>`<p><span class="muted">Scene ${k+1}:</span> ${s.join(" ")}</p>`).join("");}
 function move(k,d){const B=CUR.blocks,j=k+d;if(j<0||j>=B.length)return;[B[k],B[j]]=[B[j],B[k]];SEL=j;changed();drawBoard();}
-$("board").addEventListener("click",e=>{const cb=e.target.closest("input[data-gpick]");if(cb){const g=cb.dataset.gpick;if(cb.checked)PICK.add(g);else PICK.delete(g);return drawBoard();}
+$("board").addEventListener("click",e=>{const wp=e.target.closest("input[data-wpick]");if(wp){const b=CUR.blocks[+wp.dataset.wpick],g=gid();b.g=g;PICK.add(g);changed();return drawBoard();}
+  const cb=e.target.closest("input[data-gpick]");if(cb){const g=cb.dataset.gpick;if(cb.checked)PICK.add(g);else{PICK.delete(g);const B=CUR.blocks,i=B.findIndex(x=>x.g===g);if(i>=0&&runAt(i)[1]===1&&!isVerbB(B[i])&&!B[i].jg){delete B[i].g;changed();}}return drawBoard();}
   const b=e.target.closest("button");
   if(b?.dataset.clk!=null&&window.Clock)return openClock(+b.dataset.clk);
   if(b?.dataset.hearq!=null)return hearBlock(+b.dataset.hearq);
