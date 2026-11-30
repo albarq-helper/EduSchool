@@ -781,7 +781,7 @@
     },
     opts: (items, cur, mk) => `<div class="tm-opts">${items.map(([v, big, small]) => `<button type="button" class="tm-o${cur === v ? " on" : ""}" ${mk(v)}><b>${big}</b>${small ? `<small>${small}</small>` : ""}</button>`).join("")}</div>`,
     // ❓ question · 🚫 not · 👉 telling to: small tick boxes under the sentence, the same in every box
-    qn: (st, canImp) => `<div class="wb-qn"><label class="wb-not"><input type="checkbox" data-kq ${st.q ? "checked" : ""}${st.imp ? " disabled" : ""}> ❓ question</label><label class="wb-not"><input type="checkbox" data-kn ${st.neg ? "checked" : ""}> 🚫 not</label>${canImp ? `<label class="wb-not"><input type="checkbox" data-ki ${st.imp ? "checked" : ""}> 👉 telling to</label>` : ""}</div>`,
+    qn: (st, canImp, onlyQ) => `<div class="wb-qn"><label class="wb-not"><input type="checkbox" data-kq ${st.q ? "checked" : ""}${st.imp ? " disabled" : ""}> ❓ question</label>${onlyQ ? "" : `<label class="wb-not"><input type="checkbox" data-kn ${st.neg ? "checked" : ""}> 🚫 not</label>`}${canImp ? `<label class="wb-not"><input type="checkbox" data-ki ${st.imp ? "checked" : ""}> 👉 telling to</label>` : ""}</div>`,
     qnChange(e, st) { const t = e.target; if (!t.matches) return false;
       if (t.matches("[data-kq]")) { st.q = t.checked; if (st.q) st.imp = false; } else if (t.matches("[data-kn]")) st.neg = t.checked; else if (t.matches("[data-ki]")) { st.imp = t.checked; if (st.imp) st.q = false; } else return false;
       st.gc = ""; return true; },

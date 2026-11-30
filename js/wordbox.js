@@ -22,6 +22,7 @@
   // naming words: first HOW MANY (one · many · a number), then WHICH (a / the / my / this …) — the choices fit the number, so "an car" or "a cars" can't happen
   const NUMW = { 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten" };
   const POSS = [["my", "my"], ["your", "your"], ["his", "his"], ["her", "her"], ["its", "its"], ["our", "our"], ["their", "their"]];
+  const ASK = [["which", "which"], ["what", "what"]];
   const WH1 = [["a", "a / an"], ["the", "the"], ["first", "the first"], ["second", "the second"], ["last", "the last"]].concat(POSS, [["this", "this"], ["that", "that"], ["every", "every"]]);
   const WHM = [["", "—"], ["the", "the"]].concat(POSS, [["these", "these"], ["those", "those"], ["some", "some"], ["any", "any"], ["many", "many"], ["afew", "a few"], ["alot", "a lot of"], ["all", "all the"], ["no", "no"]]);
   const WHN = [["", "—"], ["the", "the"]].concat(POSS, [["these", "these"], ["those", "those"]]);
@@ -31,7 +32,7 @@
   const norm = st => { if (st.num != null) return st;
     const d = st.det || ""; if (d === "two" || d === "three") { st.num = d === "two" ? "2" : "3"; st.det = ""; }
     else st.num = ["these", "those", "some", "any", "many", "afew", "alot", "no"].includes(d) ? "many" : "1"; return st; };
-  const whichList = (st, c) => !c ? WHU : st.num === "1" ? WH1 : st.num === "many" ? WHM : WHN;
+  const whichList = (st, c) => (!c ? WHU : st.num === "1" ? WH1 : st.num === "many" ? WHM : WHN).concat(ASK);
   const detNow = (st, c) => { norm(st); const L = whichList(st, c), d = st.det || ""; return /^c:/.test(d) || L.some(x => x[0] === d && (d || L[0][0] === "")) ? d : L[0][0]; };
   const isMany = (st, c) => !!c && norm(st).num !== "1";
   function nounPhrase(word, st, c, neg, q) {
@@ -107,7 +108,7 @@
     const np = reArt(np0.replace(new RegExp(`${n1.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), withPartner(n1, word, o.partners, o.cats)));
     const amt = (o.partners || []).find(x => hasW(x, word) && /^(a|an)\s/i.test(x)), np2 = amt && !many && !neg && !q ? reArt(String(amt).toLowerCase()) : np;
     const extra = (o.partners || []).filter(x => x && !hasW(x, word)).join(" "), tail = extra ? " " + extra : "";
-    if (!st.frame) return np2 + tail;
+    if (!st.frame) return q ? cap(np2 + tail) + "?" : np2 + tail;   // a short question: "The second wolf?"
     if (st.frame === "point") {   // This is a car · These are my red cars (is / are follow the number)
       const far = st.ptr === "that" || st.ptr === "those", ptr = many ? (far ? "those" : "these") : (far ? "that" : "this");
       return beSentence(ptr, many ? "they" : "it", np2 + tail, { k, md, neg, q, when, tag: st.tag && md !== "might" && md !== "sure", tagPr: many ? "they" : "it" });
@@ -291,12 +292,12 @@
         // 2 · which one? (fits the number)
         { const cur = st.frame && ["this", "that", "these", "those"].includes(st.det) ? "" : detNow(st, st.c), L2 = whichList(st, st.c), ex1 = d => detLab(d) ? `${detLab(d === "a" ? T.AN(lw) : d)} …` : "";
           // the same panel as Who?: tabs for each kind of little word, cards with what it means
-          const POSSK = { my: "i", your: "you", his: "he", her: "she", its: "it", our: "we", their: "they" }, gOf = d => /^c:/.test(d) ? "char" : ["", "a", "the", "first", "second", "last"].includes(d) ? "art" : ["this", "that", "these", "those"].includes(d) ? "point" : POSSK[d] ? "pron" : "amt";
-          const MEAN = { "": [st.c ? plural(word) : lw, "no little word: things in general"], a: [`${T.AN(lw)} ${lw}`, "any one · the first time we say it"], first: [`the first ${lw}`, "number 1 in order"], second: [`the second ${lw}`, "number 2 in order"], last: [`the last ${lw}`, "the end one"], the: [`the ${st.c && st.num !== "1" ? plural(word) : lw}`, "the one we already know"],
+          const POSSK = { my: "i", your: "you", his: "he", her: "she", its: "it", our: "we", their: "they" }, gOf = d => /^c:/.test(d) ? "char" : d === "which" || d === "what" ? "ask" : ["", "a", "the", "first", "second", "last"].includes(d) ? "art" : ["this", "that", "these", "those"].includes(d) ? "point" : POSSK[d] ? "pron" : "amt";
+          const MEAN = { "": [st.c ? plural(word) : lw, "no little word: things in general"], a: [`${T.AN(lw)} ${lw}`, "any one · the first time we say it"], which: [`which ${lw}?`, "asking: this one or that one?"], what: [`what ${lw}?`, "asking: what kind?"], first: [`the first ${lw}`, "number 1 in order"], second: [`the second ${lw}`, "number 2 in order"], last: [`the last ${lw}`, "the end one"], the: [`the ${st.c && st.num !== "1" ? plural(word) : lw}`, "the one we already know"],
             this: ["this", "one, near me 👇"], that: ["that", "one, far away 👉"], these: ["these", "many, near me 👇"], those: ["those", "many, far away 👉"],
             some: ["some", "not saying how many"], any: ["any", "in not and asking: Is there any…?"], many: ["many", "a big number"], afew: ["a few", "a small number"], alot: ["a lot of", "very many / very much"],
             all: ["all the", "every one of them"], no: ["no", "not one, none"], every: ["every", "each one, all of them"], much: ["much", "a big amount (not and asking)"], alittle: ["a little", "a small amount"] };
-          const tabs = [["art", "🔤 a / the"], ["char", "🎭 My characters"], ["pron", "🙋 Pronouns"], ["point", "👉 Near / far"], ["amt", "🔢 How many?"]].filter(([g2]) => g2 === "char" ? cast.length : g2 === "pron" || L2.some(x => gOf(x[0]) === g2));
+          const tabs = [["art", "🔤 a / the"], ["char", "🎭 My characters"], ["pron", "🙋 Pronouns"], ["point", "👉 Near / far"], ["amt", "🔢 How many?"], ["ask", "❓ Asking"]].filter(([g2]) => g2 === "char" ? cast.length : g2 === "pron" || L2.some(x => gOf(x[0]) === g2));
           if (!st.dt2 || !tabs.some(t2 => t2[0] === st.dt2)) st.dt2 = gOf(cur) === "char" ? "char" : tabs.some(t2 => t2[0] === gOf(cur)) ? gOf(cur) : tabs[0][0];
           if (/^c:/.test(cur)) st.wc2 = cur.slice(2); if (!st.wc2) st.wc2 = cast[0] ? cast[0].name : "";
           let body = "";
@@ -338,7 +339,7 @@
       }
       if (st.open && !P[st.open]) st.open = "";
       if (st.open === "say") st.open = "";
-      const rows = (k === "noun" && !st.frame ? "" : T.kit.qn(st, k === "adj")) + (T.icoRow ? T.icoRow(items, st.open) : "") + (st.open ? `<div class="wb-opts">${P[st.open]}${T.acBox ? T.acBox() : ""}</div>` : "");
+      const rows = (k === "noun" && !st.frame ? T.kit.qn(st, false, true) : T.kit.qn(st, k === "adj")) + (T.icoRow ? T.icoRow(items, st.open) : "") + (st.open ? `<div class="wb-opts">${P[st.open]}${T.acBox ? T.acBox() : ""}</div>` : "");
       const chipsHtml = GC.length ? `<div class="tm-gcs">${GC.map(c => `<button type="button" class="tm-gc" data-gc="${c.k}" aria-expanded="${st.gc === c.k}">🧩 ${esc(c.name)}</button>`).join("")}</div>${gOpen ? `<div class="tm-gr">${esc(gOpen.rule)}<span class="ar" dir="rtl" lang="ar">${esc(gOpen.ar)}</span></div>` : ""}` : "";
       el.innerHTML = `<div class="tm wb" role="group" aria-label="Sentence with ${esc(word)}">
         <div class="tm-say"${anim ? "" : ' style="animation:none"'}><span class="s">${(() => { const pg = PG(); if (!pg.length || st.imp) return esc(sent);
