@@ -49,6 +49,7 @@ li.ghead.jn{background:#15131f;color:#f4f4f5;border-color:#15131f}li.ghead.inj{m
 li.ghead button,li.jbar button{border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:2px 10px;font:inherit;cursor:pointer}
 li.ghead button.done{background:#7e22ce;border-color:#7e22ce;color:#fff;margin-left:auto}li.ghead.jn button.done{background:#fff;color:#15131f;border-color:#fff}
 li.ghead button[aria-pressed=true],li.jbar button:hover{background:#fff;color:#15131f}
+li.ghead.lwp{background:#faf5ff}li.ghead.lwp .tm-opts{width:100%}.bk .gb.lwb{font:800 .8rem var(--f-body);color:#7e22ce;border:1.5px dashed #c084fc;border-radius:999px;padding:2px 8px}.bk .gb.lwb.on{background:#7e22ce;color:#fff;border-style:solid}
 li.lnk{list-style:none;display:flex;justify-content:center;margin:-3px 0}
 li.lnk button{border:1.5px dashed #a855f7;background:#faf5ff;color:#7e22ce;border-radius:999px;padding:2px 12px;font:inherit;font-size:.85em;cursor:pointer}li.lnk button:hover{background:#a855f7;color:#fff}
 li.jbar{list-style:none;background:#15131f;color:#f4f4f5;border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9em}
@@ -403,64 +404,93 @@ function applyClock(){const P=window.Clock&&CUR?Clock.phrases(CUR):[],PL=window.
     else if(isClockVerb(b)){if(Z&&pe){b.tw=b.ph=[Tense.say(b.vb||b.w,pe.tense,b.per||"she"),pe.when].filter(Boolean).join(" ");b.ckA=1;}else if(b.ckA){delete b.tw;delete b.ph;delete b.ckA;}}
     else if(b.k==="j"&&Z&&window.Joiners){const T=Joiners.TYPES[b.t],kd=T&&T.kind;if(["rel","vv","part","so"].includes(kd))b.f={past:"past",now:"present",future:"will"}[Z];else if(kd==="sub")b.f=Z==="past"?"past":"present";}});}
 // ---------- 🟣 sentences and ⚫ joined sentences on the board ----------
-// a doing word + the naming word after it can be connected: both blocks get the same g (one purple sentence)
-// two purple sentences next to each other can be joined: all four blocks get the same jg; the first one keeps the joiner (jc) and the order (jf)
-let OPENG=new Set(),PICK=new Set();
+// connected blocks share g (one purple sentence): [naming word] + doing word + [naming word] → The wise man + put + a stick
+// two purple sentences next to each other can be joined: all their blocks share jg; the first block keeps the joiner (jc) and the order (jf)
+let OPENG=new Set(),PICK=new Set(),LWOPEN="";
 const wv=b=>b&&b.k==="w"?D[wi(b.w)]:null;
 const isVerbB=b=>{const v=wv(b);return !!(v&&Tense.isVerb(v));};
 const isNounB=b=>{const v=wv(b);return !!(v&&!Tense.isVerb(v)&&window.WordBox&&WordBox.kind(v)==="noun");};
 const vBase=b=>String((Tense.forms(b.vb||b.w)||{}).base||clean(b.w)).toLowerCase();
 const nPhrase=b=>WordBox.np(clean(b.w),b.wb,b.p,pairsOf(wv(b)));
-const JN=[["and","➕","adds one more thing"],["but","↔️","something different"],["so","➡️","what happened next, because of it"],["because","💡","why"],["or","🔀","one or the other"],["when","⏰","at that time"],["if","🤔","maybe"],["although","🙃","even though"],["before","⏮️","earlier"],["after","⏭️","later"],["while","⏳","at the same time"],["until","🛑","up to that time"]];
+const nMany=b=>{const s=b.wb||{};if(s.c===false)return false;if(s.num)return s.num!=="1";return ["these","those","some","many","afew","alot","two","three"].includes(s.det);};
+const JN=[["and","➕","adds one more thing"],["but","↔️","something different"],["so","➡️","what happened next, because of it"],["because","💡","why"],["to","🎯","what for: to do it"],["ing","⏳","at the same time: …, looking"],["or","🔀","one or the other"],["when","⏰","at that time"],["if","🤔","maybe"],["although","🙃","even though"],["before","⏮️","earlier"],["after","⏭️","later"],["while","⏳","at the same time"],["until","🛑","up to that time"]];
 const JSUB=new Set(["because","when","if","although","before","after","while","until"]);
+const jLab=w=>w==="ing"?"…ing":w;
+// little words that can sit between the doing word and the thing (walk up a hill, sit by a fire)
+const LWS=[["up","going higher"],["down","going lower"],["to","going towards"],["into","going inside"],["at","pointing to it"],["on","on top of it"],["in","inside it"],["by","next to it"],["next to","beside it"],["for","for it / looking for it"],["with","together with it"],["about","on the topic of it"],["from","coming from it"],["over","above it"],["under","below it"],["inside","in the inside of it"]];
+const runAt=i=>{const B=CUR.blocks,g=B[i]&&B[i].g;if(!g)return [i,1];let s=i,e=i;while(s>0&&B[s-1].g===g)s--;while(B[e+1]&&B[e+1].g===g)e++;return [s,e-s+1];};
+const okRun=r=>r.length>=2&&/^N?VN?$/.test(r.map(b=>isVerbB(b)?"V":isNounB(b)?"N":"x").join(""));
 function fixGroups(){if(!CUR)return;const B=CUR.blocks,seen=new Set();
-  for(let i=0;i<B.length;i++){const b=B[i];if(!b.g)continue;const n=B[i+1];
-    if(!seen.has(b.g)&&n&&n.g===b.g&&isVerbB(b)&&isNounB(n)&&!(B[i+2]&&B[i+2].g===b.g)){seen.add(b.g);i++;continue;}delete b.g;}
+  for(let i=0;i<B.length;){const b=B[i];if(!b.g){i++;continue;}const [s,len]=runAt(i),r=B.slice(s,s+len);
+    if(seen.has(b.g)||!okRun(r))r.forEach(x=>delete x.g);else seen.add(b.g);i=s+len;}
   const js=new Set();
-  for(let i=0;i<B.length;i++){const b=B[i];if(!b.jg)continue;const r=B.slice(i,i+4);
-    if(!js.has(b.jg)&&b.jc&&r.length===4&&r.every(x=>x.jg===b.jg&&x.g)&&r[0].g===r[1].g&&r[2].g===r[3].g&&r[0].g!==r[2].g&&!(B[i+4]&&B[i+4].jg===b.jg)){js.add(b.jg);i+=3;continue;}
-    delete b.jg;delete b.jc;delete b.jf;}
+  for(let i=0;i<B.length;){const b=B[i];if(!b.jg){i++;continue;}let e=i;while(B[e+1]&&B[e+1].jg===b.jg)e++;const r=B.slice(i,e+1);
+    const [,l1]=r[0].g?runAt(i):[0,0],[,l2]=r[l1]&&r[l1].g?runAt(i+l1):[0,0];
+    if(js.has(b.jg)||!b.jc||!l1||!l2||l1+l2!==r.length||r[0].g===r[l1].g)r.forEach(x=>{delete x.jg;delete x.jc;delete x.jf;});else js.add(b.jg);i=e+1;}
   PICK.forEach(g=>{const i=B.findIndex(x=>x.g===g);if(i<0||B[i].jg)PICK.delete(g);});}
-function gText(i){const vb=CUR.blocks[i],nb=CUR.blocks[i+1],base=vBase(vb);
-  // a little word picked for the doing word comes before the thing: care + about + the car → cares about the car
+// the parts of a purple sentence: who (a naming word or the doing word's Who?), the doing word, the thing after it
+function gInfo(i){const B=CUR.blocks,[s,len]=runAt(i),r=B.slice(s,s+len),vi=r.findIndex(isVerbB),vb=r[vi],sub=vi>0?r[0]:null,obj=r[vi+1]||null,base=vBase(vb);
   const preps=pairsOf(wv(vb)).filter(x=>x.kind==="preposition").map(x=>String(x.phrase).toLowerCase()),pw=(vb.p||[]).find(x=>preps.includes(String(x).toLowerCase()));
-  const r=Tense.phrase(base,{tense:vb.tense||"present",person:vb.per||((c0=>c0?"c:"+castName(c0):"she")(cast().find(c=>castName(c)))),partners:[`${pw||base} ${nPhrase(nb)}`].concat((vb.p||[]).filter(x=>x!==pw)),neg:!!vb.neg,q:!!vb.q,modal:vb.md||"",when:vb.when||"",imp:!!vb.imp,tag:!!vb.tag,tagPr:vb.tpr});
+  const lw=obj?(obj.lw!=null?obj.lw:pw?String(pw).slice(base.length).trim():""):"",objT=obj?[lw,nPhrase(obj)].filter(Boolean).join(" "):"";
+  const extra=(vb.p||[]).filter(x=>!(obj&&x===pw));
+  const person=sub?(nMany(sub)?"n2:":"n1:")+nPhrase(sub):vb.per||((c0=>c0?"c:"+castName(c0):"she")(cast().find(c=>castName(c))));
+  return {r,s,len,vb,sub,obj,base,lw,objT,extra,person};}
+function gText(i){const g=gInfo(i),vb=g.vb;
+  const r=Tense.phrase(g.base,{tense:vb.tense||"present",person:g.person,partners:(g.obj?[`${g.base} ${g.objT}`]:[]).concat(g.extra),neg:!!vb.neg,q:!!vb.q,modal:vb.md||"",when:vb.when||"",imp:!!vb.imp&&!g.sub,tag:!!vb.tag,tagPr:vb.tpr});
   return /[.?!]$/.test(r)?r:r+".";}
-const LOW=/^(she|he|it|we|you|they|there|this|that|these|those|a|an|the|my|your|his|her|our|their|do|does|did|is|are|am|was|were|can|could|will|would|has|have|had|should|must|might|let's|don't|doesn't|didn't|be)\b/i;
-function jText(i){const b=CUR.blocks[i],w=b.jc,a=gText(i),c=gText(i+2),q=/\?$/.test(a)||/\?$/.test(c)?"?":".",st=x=>x.replace(/[.?!]$/,""),lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
+// the doing word part on its own: "visit a wise old man" (to …) or "looking at the stars" (…ing)
+function gClause(i,form){const g=gInfo(i),F=Tense.forms(g.base)||{},v=form==="ing"?(F.ing||g.base+"ing"):g.base,ex=g.extra.map(x=>String(x).replace(new RegExp("^"+g.base+"\\s*","i"),"").trim()).filter(Boolean);
+  return [v,g.objT,...ex].filter(Boolean).join(" ");}
+const LOW=/^(she|he|it|we|you|they|there|this|that|these|those|a|an|the|my|your|his|her|our|their|do|does|did|is|are|am|was|were|can|could|will|would|has|have|had|should|must|might|let's|don't|doesn't|didn't|be|every|each|some|any|no)\b/i;
+function jText(i){const B=CUR.blocks,b=B[i],w=b.jc,[,l1]=runAt(i),i2=i+l1,a=gText(i),c=gText(i2),q=/\?$/.test(a)||/\?$/.test(c)?"?":".",st=x=>x.replace(/[.?!]$/,""),lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
+  if(w==="to")return `${st(a)} to ${gClause(i2,"base")}${q}`;
+  if(w==="ing")return `${st(a)}, ${gClause(i2,"ing")}${q}`;
   if(b.jf&&JSUB.has(w)){const t=`${w} ${lo(st(c))}, ${lo(st(a))}${q}`;return t.charAt(0).toUpperCase()+t.slice(1);}
-  return `${st(a)}${w==="but"||w==="so"?",":""} ${w} ${lo(st(c))}${q}`;}
+  // the same who in both: say it once (The wise man smiled and put a stick on the fire)
+  let c2=lo(st(c));const p1=gInfo(i).person,p2=gInfo(i2).person;
+  if(["and","but","or"].includes(w)&&p1===p2&&q==="."){const sj=Tense.subjOf(p2);if(c2.toLowerCase().startsWith(sj.toLowerCase()+" "))c2=c2.slice(sj.length+1);}
+  return `${st(a)}${w==="but"||w==="so"?",":""} ${w} ${c2}${q}`;}
 function unitOf(i){const B=CUR.blocks,b=B[i];if(!b)return [i,1];
-  if(b.jg){let s=i;while(s>0&&B[s-1].jg===b.jg)s--;return [s,4];}if(b.g){let s=i;while(s>0&&B[s-1].g===b.g)s--;return [s,2];}return [i,1];}
+  if(b.jg){let s=i,e=i;while(s>0&&B[s-1].jg===b.jg)s--;while(B[e+1]&&B[e+1].jg===b.jg)e++;return [s,e-s+1];}if(b.g)return runAt(i);return [i,1];}
 function moveUnit(s,len,d){const B=CUR.blocks;if(d<0){if(s<=0)return;const [ps]=unitOf(s-1),seg=B.splice(s,len);B.splice(ps,0,...seg);}
   else{const e=s+len;if(e>=B.length)return;const [,nl]=unitOf(e),seg=B.splice(s,len);B.splice(s+nl,0,...seg);}changed();drawBoard();}
+// 🔗 can the unit ending at k and the one starting at k+1 become one sentence?
+function canLink(k){const B=CUR.blocks;if(!B[k]||!B[k+1]||B[k].jg||B[k+1].jg||(B[k].g&&B[k].g===B[k+1].g))return null;
+  const [s1,l1]=unitOf(k),[s2,l2]=unitOf(k+1);if(s1+l1!==k+1)return null;const r=B.slice(s1,s2+l2);return okRun(r)?{s:s1,len:r.length,r}:null;}
 const gid=()=>"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function sayIt(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+const wLab=b=>isVerbB(b)?vBase(b):clean(b.w).toLowerCase();
 function boardRows(B){fixGroups();const rows=[],skip=new Set();let scene=1,n=0;
   const ctl=k=>`<span class="ctl"><button type="button" data-up="${k}" aria-label="Move up" title="Move up">▲</button><button type="button" data-down="${k}" aria-label="Move down" title="Move down">▼</button><button type="button" data-del="${k}" aria-label="Remove" title="Remove">✕</button></span>`;
   const uctl=k=>`<span class="ctl"><button type="button" data-uup="${k}" title="Move up">▲</button><button type="button" data-udown="${k}" title="Move down">▼</button><button type="button" data-usplit="${k}" title="Take it apart again">✂️</button><button type="button" data-udel="${k}" title="Remove">✕</button></span>`;
-  const sentRow=(k,inj)=>{const b=B[k],g=b.g;n++;return `<li class="bk sent${inj?" inj":""}" data-k="${k}" data-len="2"><span class="num">${n}</span>${inj?"":`<label class="gsel" title="Pick it to join with another sentence"><input type="checkbox" data-gpick="${esc(g)}" ${PICK.has(g)?"checked":""} aria-label="Pick this sentence"></label>`}<span class="tx"><b>${esc(gText(k))}</b><small class="gw">🟣 ${esc(vBase(b))} + ${esc(clean(B[k+1].w).toLowerCase())}</small></span><button type="button" class="gb" data-gsay="${k}" title="Hear it">🔊</button><button type="button" class="gb" data-gopen="${esc(g)}" title="Fix the words">✏️</button>${inj?"":uctl(k)}</li>`;};
-  const jnRow=k=>{const b=B[k];n++;return `<li class="bk jn" data-k="${k}" data-len="4"><span class="num">${n}</span><span class="tx"><b>${esc(jText(k))}</b><small class="gw">⚫ two sentences joined with “${esc(b.jc)}”</small></span><button type="button" class="gb" data-jsay="${k}" title="Hear it">🔊</button>${JSUB.has(b.jc)?`<button type="button" class="gb" data-jflip="${k}" title="Start with “${esc(b.jc)}”, or put it in the middle">⇄</button>`:""}<button type="button" class="gb" data-gopen="${esc(b.jg)}" title="Fix it">✏️</button>${uctl(k)}</li>`;};
-  const jPills=(attr,cur,k)=>JN.map(([w,i,m])=>`<button type="button" ${attr}="${w}" data-jk="${k}" aria-pressed="${cur===w}" title="${esc(m)}">${i} ${w}</button>`).join("");
+  const lwPanel=(k,g)=>{if(LWOPEN!==g.r[0].g||!g.obj)return "";const vl=pairsOf(wv(g.vb)).filter(x=>x.kind==="preposition").map(x=>String(x.phrase).toLowerCase().slice(g.base.length).trim()).filter(Boolean);
+    const list=[["","—","no little word"]].concat(vl.map(x=>[x,x,`${g.base} ${x} …`]),LWS.filter(([x])=>!vl.includes(x)).map(([x,m])=>[x,x,m]));
+    return `<li class="ghead lwp">🔗 Little word before <b>${esc(clean(g.obj.w).toLowerCase())}</b>: ${Tense.kit.opts(list.map(([v,b2,m])=>[v,esc(b2),esc(m)]),g.lw,v=>`data-lw="${k}|${esc(v)}"`)}</li>`;};
+  const sentRow=(k,inj)=>{const b=B[k],g=b.g,G=gInfo(k);n++;return `<li class="bk sent${inj?" inj":""}" data-k="${k}" data-len="${G.len}"><span class="num">${n}</span>${inj?"":`<label class="gsel" title="Pick it to join with another sentence"><input type="checkbox" data-gpick="${esc(g)}" ${PICK.has(g)?"checked":""} aria-label="Pick this sentence"></label>`}<span class="tx"><b>${esc(gText(k))}</b><small class="gw">🟣 ${G.r.map(x=>esc(wLab(x))).join(" + ")}</small></span>${G.obj?`<button type="button" class="gb lwb${LWOPEN===g?" on":""}" data-lwopen="${esc(g)}" title="A little word before the thing (up, by, on, at…)">🔗 ${esc(G.lw||"little word")} ▾</button>`:""}<button type="button" class="gb" data-gsay="${k}" title="Hear it">🔊</button><button type="button" class="gb" data-gopen="${esc(g)}" title="Fix the words">✏️</button>${inj?"":uctl(k)}</li>${lwPanel(k,G)}`;};
+  const jnRow=(k,len)=>{const b=B[k];n++;return `<li class="bk jn" data-k="${k}" data-len="${len}"><span class="num">${n}</span><span class="tx"><b>${esc(jText(k))}</b><small class="gw">⚫ two sentences joined with “${esc(jLab(b.jc))}”</small></span><button type="button" class="gb" data-jsay="${k}" title="Hear it">🔊</button>${JSUB.has(b.jc)?`<button type="button" class="gb" data-jflip="${k}" title="Start with “${esc(b.jc)}”, or put it in the middle">⇄</button>`:""}<button type="button" class="gb" data-gopen="${esc(b.jg)}" title="Fix it">✏️</button>${uctl(k)}</li>`;};
+  const jPills=(attr,cur,k)=>JN.map(([w,i,m])=>`<button type="button" ${attr}="${w}" data-jk="${k}" aria-pressed="${cur===w}" title="${esc(m)}">${i} ${jLab(w)}</button>`).join("");
   rows.push(`<li class="scene" data-scene="1">Scene 1${clkChip(1)}${shotChip(1)}</li>`);
   B.forEach((b,k)=>{if(skip.has(k))return;
     if(b.k==="s"){scene++;rows.push(`<li class="scene bk-s" data-k="${k}" draggable="true">Scene ${scene}${clkChip(scene)}${shotChip(scene)}${ctl(k)}</li>`);return;}
     if(b.k==="c"&&DIRCATS().length)return;
     const jFirst=b.jg&&!(B[k-1]&&B[k-1].jg===b.jg),gFirst=b.g&&!(B[k-1]&&B[k-1].g===b.g),jOpen=b.jg&&OPENG.has(b.jg);
-    if(jFirst&&!jOpen){[1,2,3].forEach(x=>skip.add(k+x));rows.push(jnRow(k));return;}
+    if(jFirst&&!jOpen){const [,len]=unitOf(k);for(let x=1;x<len;x++)skip.add(k+x);rows.push(jnRow(k,len));return;}
     if(jFirst)rows.push(`<li class="ghead jn">✏️ Fixing: <b>${esc(jText(k))}</b><span style="width:100%"></span>${jPills("data-jset",b.jc,k)}${JSUB.has(b.jc)?`<button type="button" data-jflip="${k}" aria-pressed="${!!b.jf}">⇄ ${esc(b.jc)} first</button>`:""}<button type="button" class="done" data-gclose="${esc(b.jg)}">✓ Done</button></li>`);
-    if(gFirst&&!OPENG.has(b.g)){skip.add(k+1);rows.push(sentRow(k,jOpen));return;}
+    if(gFirst&&!OPENG.has(b.g)){const [,len]=runAt(k);for(let x=1;x<len;x++)skip.add(k+x);rows.push(sentRow(k,jOpen));return;}
     if(gFirst)rows.push(`<li class="ghead${jOpen?" inj":""}">✏️ Fixing: <b>${esc(gText(k))}</b><button type="button" class="done" data-gclose="${esc(b.g)}">✓ Done</button></li>`);
     n++;rows.push(blockRow(b,k,n,scene,ctl(k),(b.g?" ing":"")+(jOpen?" inj":"")));
-    // 🔗 a doing word right before a naming word can be connected into one sentence
-    const nx=B[k+1];if(!b.g&&nx&&!nx.g&&isVerbB(b)&&isNounB(nx))rows.push(`<li class="lnk"><button type="button" data-link="${k}" title="Make one sentence from these two words">🔗 Connect <b>${esc(vBase(b))}</b> + <b>${esc(clean(nx.w).toLowerCase())}</b></button></li>`);
   });
-  return rows;}
+  // 🔗 Connect buttons between pieces that can become one sentence (naming word → doing word → naming word)
+  const out=[];rows.forEach(r=>{out.push(r);const m=r.match(/^<li class="bk (?:sent|w)[^"]*" data-k="(\d+)"(?: data-len="(\d+)")?/);if(!m)return;
+    const k=+m[1]+(+m[2]||1)-1,L=canLink(k);if(!L||(B[k].g&&OPENG.has(B[k].g)))return;
+    out.push(`<li class="lnk"><button type="button" data-link="${k}" title="Make one sentence from these words">🔗 Connect ${L.r.map(x=>`<b>${esc(wLab(x))}</b>`).join(" + ")}</button></li>`);});
+  return out;}
 function joinBar(rows,B){if(!PICK.size)return rows;const st=[...PICK].map(g=>B.findIndex(x=>x.g===g)).sort((a,c)=>a-c);
   const at=rows.findIndex(r=>r.includes(`data-gpick="${esc(B[st[st.length-1]].g)}"`));if(at<0)return rows;
-  const bar=PICK.size===1?`<li class="jbar hint">⚫ Pick one more sentence to join it with.</li>`:PICK.size>2?`<li class="jbar hint">⚫ Pick only two sentences.</li>`:st[1]!==st[0]+2?`<li class="jbar hint">⚫ The two sentences must be next to each other. Move one with ▲ ▼.</li>`
-    :`<li class="jbar"><span class="h">⚫ Join the two sentences with…</span>${JN.map(([w,i,m])=>`<button type="button" data-join="${w}" title="${esc(m)}">${i} ${w}</button>`).join("")}</li>`;
-  rows.splice(at+1,0,bar);return rows;}
+  const bar=PICK.size===1?`<li class="jbar hint">⚫ Pick one more sentence to join it with.</li>`:PICK.size>2?`<li class="jbar hint">⚫ Pick only two sentences.</li>`:st[1]!==st[0]+runAt(st[0])[1]?`<li class="jbar hint">⚫ The two sentences must be next to each other. Move one with ▲ ▼.</li>`
+    :`<li class="jbar"><span class="h">⚫ Join the two sentences with…</span>${JN.map(([w,i,m])=>`<button type="button" data-join="${w}" title="${esc(m)}">${i} ${jLab(w)}</button>`).join("")}</li>`;
+  let end=at;while(rows[end+1]&&/^<li class="ghead lwp/.test(rows[end+1]))end++;
+  rows.splice(end+1,0,bar);return rows;}
 function blockRow(b,k,n,scene,ctl,xc){
   const cls=`bk ${b.k}${k===SEL?" sel":""}${xc||""}`,grip=`<span class="grip" title="Drag to move">${icon("grip-vertical",16)}</span><span class="num">${n}</span>`;
     if(b.k==="w"){const i=wi(b.w),v=D[i];
@@ -484,7 +514,7 @@ function drawPreview(){const B=CUR?CUR.blocks:[];if(!B.some(b=>b.k!=="s")){$("pr
   const S_=CUR.sentences||{},L=LV();
   if(L.mode!=="none"&&Object.values(S_).some(v=>(v||"").trim())){const its=items();
     $("preview").innerHTML=`<h3>My story so far</h3>`+scenesOf().map(x=>`<p><span class="muted">Scene ${x.n}:</span> ${its.filter(it=>it.scene===x.n).map(it=>esc((S_[it.key]||"").trim())).filter(Boolean).join(" ")||'<span class="muted">…</span>'}</p>`).join("");return;}
-  const sc=[[]],skp=new Set();fixGroups();B.forEach((b,k)=>skp.has(k)?0:b.k==="s"?sc.push([]):b.jg?([1,2,3].forEach(x=>skp.add(k+x)),sc[sc.length-1].push(`<b class="jprev">${esc(jText(k))}</b>`)):b.g?(skp.add(k+1),sc[sc.length-1].push(`<b>${esc(gText(k))}</b>`)):sc[sc.length-1].push(b.k==="w"?`${b.by?`<i>${esc(b.by)}:</i> `:""}<b>${esc(b.ph||b.tw||clean(b.w))}</b>${(b.p||[]).length&&!b.tw?` <i class="muted">(${esc(b.p.join(", "))})</i>`:""}`:b.k==="d"?Talk.lines(b,cast()).map(l=>`<br><i>${esc(l.by||"Someone")}:</i> “${esc(l.text)}”`).join("")+"<br>":b.k==="j"?`<b class="jprev">${esc(Joiners.text(b,cast().map(castName)))}</b>`:b.k==="q"?`<i>${b.by?esc(b.by)+": ":""}“${esc(b.w)}”</i>`:b.k==="c"?`<span class="muted">[${b.m?"🎵":b.tr?"🎞️":"🎥"} ${esc(b.w)}]</span>`:esc(b.t||"")));
+  const sc=[[]],skp=new Set();fixGroups();B.forEach((b,k)=>skp.has(k)?0:b.k==="s"?sc.push([]):b.jg?((l=>{for(let x=1;x<l;x++)skp.add(k+x);})(unitOf(k)[1]),sc[sc.length-1].push(`<b class="jprev">${esc(jText(k))}</b>`)):b.g?((l=>{for(let x=1;x<l;x++)skp.add(k+x);})(runAt(k)[1]),sc[sc.length-1].push(`<b>${esc(gText(k))}</b>`)):sc[sc.length-1].push(b.k==="w"?`${b.by?`<i>${esc(b.by)}:</i> `:""}<b>${esc(b.ph||b.tw||clean(b.w))}</b>${(b.p||[]).length&&!b.tw?` <i class="muted">(${esc(b.p.join(", "))})</i>`:""}`:b.k==="d"?Talk.lines(b,cast()).map(l=>`<br><i>${esc(l.by||"Someone")}:</i> “${esc(l.text)}”`).join("")+"<br>":b.k==="j"?`<b class="jprev">${esc(Joiners.text(b,cast().map(castName)))}</b>`:b.k==="q"?`<i>${b.by?esc(b.by)+": ":""}“${esc(b.w)}”</i>`:b.k==="c"?`<span class="muted">[${b.m?"🎵":b.tr?"🎞️":"🎥"} ${esc(b.w)}]</span>`:esc(b.t||"")));
   const P=window.Clock?Clock.phrases(CUR):[];sc.forEach((s,i)=>{const t=(P[i+1]||{}).text;if(t&&s.length)s.unshift(`<b class="clkop">${esc(t)},</b>`);});
   $("preview").innerHTML=`<h3>My story so far</h3>`+sc.filter(s=>s.length).map((s,k)=>`<p><span class="muted">Scene ${k+1}:</span> ${s.join(" ")}</p>`).join("");}
 function move(k,d){const B=CUR.blocks,j=k+d;if(j<0||j>=B.length)return;[B[k],B[j]]=[B[j],B[k]];SEL=j;changed();drawBoard();}
@@ -494,9 +524,11 @@ $("board").addEventListener("click",e=>{const cb=e.target.closest("input[data-gp
   if(b?.dataset.hearq!=null)return hearBlock(+b.dataset.hearq);
   if(b?.dataset.wx!=null)return openWX(+b.dataset.wx);
   const B_=CUR?CUR.blocks:[],ds=b?b.dataset:{};
-  if(ds.link!=null){const k=+ds.link,g=gid();B_[k].g=g;B_[k+1].g=g;changed();drawBoard();return App.status(`🟣 One sentence now: "${gText(k)}"`,true);}
-  if(ds.join!=null){const st=[...PICK].map(g=>B_.findIndex(x=>x.g===g)).sort((a,c)=>a-c),jg=gid();if(st.length!==2||st[1]!==st[0]+2)return;
-    for(let x=st[0];x<st[0]+4;x++)B_[x].jg=jg;B_[st[0]].jc=ds.join;PICK.clear();changed();drawBoard();return App.status(`⚫ Joined: "${jText(st[0])}"`,true);}
+  if(ds.link!=null){const L=canLink(+ds.link);if(!L)return;const g=L.r.find(x=>x.g)?.g||gid();L.r.forEach(x=>x.g=g);changed();drawBoard();return App.status(`🟣 One sentence now: "${gText(L.s)}"`,true);}
+  if(ds.lwopen!=null){LWOPEN=LWOPEN===ds.lwopen?"":ds.lwopen;return drawBoard();}
+  if(ds.lw!=null){const [k,...v]=ds.lw.split("|"),G=gInfo(+k);if(G.obj)G.obj.lw=v.join("|");if(!Tense.autoClose||Tense.autoClose())LWOPEN="";changed();return drawBoard();}
+  if(ds.join!=null){const st=[...PICK].map(g=>B_.findIndex(x=>x.g===g)).sort((a,c)=>a-c),jg=gid();if(st.length!==2||st[1]!==st[0]+runAt(st[0])[1])return;
+    for(let x=st[0];x<st[1]+runAt(st[1])[1];x++)B_[x].jg=jg;B_[st[0]].jc=ds.join;PICK.clear();changed();drawBoard();return App.status(`⚫ Joined: "${jText(st[0])}"`,true);}
   if(ds.jset!=null){B_[+ds.jk].jc=ds.jset;if(!JSUB.has(ds.jset))delete B_[+ds.jk].jf;changed();return drawBoard();}
   if(ds.jflip!=null){const x=B_[+ds.jflip];x.jf=!x.jf;changed();return drawBoard();}
   if(ds.gopen!=null){OPENG.add(ds.gopen);return drawBoard();}
@@ -504,7 +536,7 @@ $("board").addEventListener("click",e=>{const cb=e.target.closest("input[data-gp
   if(ds.gsay!=null)return sayIt(gText(+ds.gsay));
   if(ds.jsay!=null)return sayIt(jText(+ds.jsay));
   if(ds.uup!=null||ds.udown!=null){const [st,len]=unitOf(+(ds.uup??ds.udown));return moveUnit(st,len,ds.uup!=null?-1:1);}
-  if(ds.usplit!=null){const [st,len]=unitOf(+ds.usplit);for(let x=st;x<st+len;x++){const y=B_[x];if(len===4){delete y.jg;delete y.jc;delete y.jf;}else{PICK.delete(y.g);delete y.g;}}changed();return drawBoard();}
+  if(ds.usplit!=null){const [st,len]=unitOf(+ds.usplit);const isJ=!!B_[st].jg;for(let x=st;x<st+len;x++){const y=B_[x];if(isJ){delete y.jg;delete y.jc;delete y.jf;}else{PICK.delete(y.g);delete y.g;}}changed();return drawBoard();}
   if(ds.udel!=null){const [st,len]=unitOf(+ds.udel);B_.splice(st,len);SEL=-1;changed();return drawBoard();}
   if(b?.dataset.up!=null)return move(+b.dataset.up,-1);if(b?.dataset.down!=null)return move(+b.dataset.down,1);
   if(b?.dataset.del!=null){CUR.blocks.splice(+b.dataset.del,1);SEL=Math.min(SEL,CUR.blocks.length-1);changed();return drawBoard();}
