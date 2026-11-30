@@ -305,7 +305,7 @@ function fillSlot(i){if(!ACT||!CUR)return false;const b=CUR.blocks[ACT[0]];if(!b
   else{b.s[ACT[1]]={w:v.w};}
   const nx=cond?(x.v?Joiners.nextEmpty(b,ACT[1]):ACT[1]):Joiners.nextEmpty(b,ACT[1]);ACT=nx>=0?[ACT[0],nx]:null;
   if(!ACT&&Joiners.complete(b))App.status(`🔗 "${Joiners.text(b,cast().map(castName))}"`,true);changed();drawBoard();return true;}
-function addIdx(i,at){const v=D[i];if(!v)return;if(window.Weather)Weather.play(v.w);if(at==null&&fillSlot(i))return;addBlock(v.boxKind==="link"?{k:"t",t:clean(v.w)}:(v.boxKind==="sayings"||v.author)?{k:"q",w:v.w,a:v.author||"",by:defaultSpeaker()}:(v.boxKind==="director"||v.film)?{k:"c",w:v.w,f:v.film||"",m:(v.tags||[]).includes("Music")||undefined,tr:(v.tags||[]).includes("🎬 Transitions")||undefined}:{k:"w",w:v.w},at);}
+function addIdx(i,at){const v=D[i];if(!v)return;if(window.Weather)Weather.play(v.w);if(at==null&&fillSlot(i))return;addBlock(v.boxKind==="link"?{k:"t",t:clean(v.w)}:(v.boxKind==="sayings"||v.author)?{k:"q",w:v.w,a:v.author||"",by:defaultSpeaker()}:(v.boxKind==="director"||v.film)?{k:"c",w:v.w,f:v.film||"",m:(v.tags||[]).includes("Music")||undefined,tr:(v.tags||[]).includes("🎬 Transitions")||undefined}:{k:"w",w:v.w,wid:v.wid||undefined},at);}
 // who can say a famous saying: a voice-over, or the people and animals already in the story
 function speakers(){const s=new Set(["Voice-over","Narrator","A wise old man","A wise old woman","A wise owl","Grandma","Grandpa","The teacher"]);(CUR?.blocks||[]).forEach(b=>{if(b.k==="q"&&(b.by||"").trim())s.add(b.by.trim());if(b.k!=="w")return;const v=D[wi(b.w)];if(v&&(v.tags||[]).some(t=>t==="Naming: people"||t==="Animals"))s.add(clean(b.w));});return [...s];}
 const QUICK=["One day,","Then","Suddenly,","After that,","Because","But","In the end,"];
@@ -390,7 +390,7 @@ function addBlock(b,at){if(!CUR)CUR=blank();if(CUR.blocks.length>=200){App.statu
 const clkChip=n=>window.Clock&&CUR?Clock.chip(CUR,n):"";
 function sceneOfBlock(k){let n=1;(CUR?CUR.blocks:[]).slice(0,k).forEach(b=>{if(b.k==="s")n++;});return n;}
 function sceneZone(n){const P=window.Clock&&CUR?Clock.phrases(CUR):[];return (P[n]||{}).zone||null;}
-function firstVerb(n){let s=1;for(const b of CUR.blocks){if(b.k==="s"){s++;continue;}if(s===n&&b.k==="w"&&Tense.isVerb(D[wi(b.w)]))return {w:b.vb||b.w,p:b.per||"she"};}return null;}
+function firstVerb(n){let s=1;for(const b of CUR.blocks){if(b.k==="s"){s++;continue;}if(s===n&&b.k==="w"&&Tense.isVerb(wv(b)))return {w:b.vb||b.w,p:b.per||"she"};}return null;}
 // her own typed words don't change by themselves: say so when they disagree with the scene's time
 function ownClockHint(t,n){if(!window.Clock||!CUR)return "";const p=(Clock.phrases(CUR)[n])||{};if(!p.zone)return "";const s=" "+t.toLowerCase()+" ",out=[];
   if(p.text&&/\b(one day|once upon a time|yesterday|tomorrow|today|tonight|last (week|month|year|night)|next (week|month|year)|ago|later|soon|long ago)\b/.test(s))out.push(`⏰ The story clock already starts this scene with “${esc(p.text)}”. Take the time words out of your own words, or choose 🚫 Don't say it.`);
@@ -399,7 +399,7 @@ function ownClockHint(t,n){if(!window.Clock||!CUR)return "";const p=(Clock.phras
   else if(p.zone==="now"&&/\b(was|were|will)\b/.test(s))out.push("🔄 This scene is happening now: try is / are.");
   if(out.length)out.push("✋ Your own words don't change by themselves.");return out.join(" ");}
 function openClock(n){Clock.open(CUR,n,{onChange:()=>{changed();drawBoard();},verb:firstVerb});}
-function isClockVerb(b){return b&&b.k==="w"&&!b.wb&&!b.shape&&window.Tense&&Tense.isVerb(D[wi(b.w)])&&!isSay(b,D[wi(b.w)]);}
+function isClockVerb(b){return b&&b.k==="w"&&!b.wb&&!b.shape&&window.Tense&&Tense.isVerb(wv(b))&&!isSay(b,wv(b));}
 if(window.Clock)Object.assign(Clock.cfg,{isVerb:isClockVerb,label:b=>b.vb||b.w,form:(b,k)=>k?Tense.say(b.vb||b.w,k,b.per||"she"):""});
 function applyClock(){const P=window.Clock&&CUR?Clock.phrases(CUR):[],PL=window.Clock&&CUR?Clock.plan(CUR):new Map();let s=1;
   (CUR?CUR.blocks:[]).forEach((b,k)=>{if(b.k==="s"){s++;return;}const Z=(P[s]||{}).zone||null,pe=PL.get(k);
@@ -411,7 +411,12 @@ function applyClock(){const P=window.Clock&&CUR?Clock.phrases(CUR):[],PL=window.
 // connected blocks share g (one purple sentence): [naming word] + doing word + [naming word] → The wise man + put + a stick
 // two purple sentences next to each other can be joined: all their blocks share jg; the first block keeps the joiner (jc) and the order (jf)
 let OPENG=new Set(),PICK=new Set(),LWOPEN="",SPOPEN="",JBOPEN=-1;
-const wv=b=>b&&b.k==="w"?D[wi(b.w)]:null;
+// one word can be two kinds (a stick / to stick, a cry / to cry): the block's own word id first, then what the block is used as
+let WIX=null,WIXN=-1;const wIdx=w=>{if(WIXN!==D.length){WIX=new Map();D.forEach((v,i)=>{const a=WIX.get(v.w);if(a)a.push(i);else WIX.set(v.w,[i]);});WIXN=D.length;}return WIX.get(w)||[];};
+const wv=b=>{if(!b||b.k!=="w")return null;const L=wIdx(b.w);if(L.length<2)return L.length?D[L[0]]:null;
+  if(b.wid){const h=L.find(i=>D[i].wid===b.wid);if(h!=null)return D[h];}
+  const asV=b.tense!=null||!!b.per||!!b.imp||!!b.md,asK=b.wb&&b.wb.kind;
+  const h=L.find(i=>asV?Tense.isVerb(D[i]):asK?!Tense.isVerb(D[i])&&window.WordBox&&WordBox.kind(D[i])===asK:false);return D[h!=null?h:L[0]];};
 const isVerbB=b=>{const v=wv(b);return !!(v&&Tense.isVerb(v));};
 const isNounB=b=>{const v=wv(b);return !!(v&&!Tense.isVerb(v)&&window.WordBox&&WordBox.kind(v)==="noun"&&!(b.wb&&b.wb.frame));};
 const isPersonB=b=>{const v=wv(b);return !!(v&&(v.tags||[]).some(t=>/^Naming: people/.test(t)));};
@@ -946,7 +951,7 @@ function wxTabsFor(j){const tabs=wxTabs(wxGroups(j));WX.rev=null;WX.verbMode=fal
   else if(window.WordBox&&WordBox.kind(D[j])){tabs.unshift(SENT_TAB);if(Tense.reverse)Tense.reverse(D[j].w).then(r=>{if(r&&WX.i===j){WX.rev=r;if($("wxDlg").open)drawWX();}});}
   else if(Tense.reverse)Tense.reverse(D[j].w).then(r=>{if(!r||WX.i!==j||WX.tabs.some(t=>t.id==="time"))return;WX.rev=r;WX.tabs.unshift(SENT_TAB);if($("wxDlg").open)drawWX();});
   return tabs;}
-function openWX(k){const b=CUR&&CUR.blocks[k];if(!b||b.k!=="w")return;const i=wi(b.w);if(i<0)return;
+function openWX(k){const b=CUR&&CUR.blocks[k];if(!b||b.k!=="w")return;const v0=wv(b),i=v0?D.indexOf(v0):-1;if(i<0)return;
   WX={k,i};const G=wxGroups(i),tabs=wxTabsFor(i);
   WX={k,i,G,tabs,rev:WX.rev,tab:(b.tense||!tabs.some(x=>x.id==="desc")?(tabs[0]||{}).id:"desc"),kind:"adjective",lv:{}};drawWX();$("wxDlg").showModal();
   // this word has never been checked for partners: ask once now (parent account), then show them
