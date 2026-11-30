@@ -471,7 +471,7 @@ function gText(i,pOver){const g=gInfo(i),vb=g.vb;if(g.fixed)return g.fixed;if(pO
 // the doing word part on its own: "visit a wise old man" (to …) or "looking at the stars" (…ing)
 function gClause(i,form){const g0=gInfo(i);if(g0.fixed)return g0.fixed.replace(/[.?!]$/,"").replace(/^\S+\s/,"");if(g0.adj)return `${form==="ing"?"being":"be"} ${[clean(g0.adj.w).toLowerCase()].concat((g0.adj.wb||{}).also||[]).join(" and ")}`;const g=g0,F=Tense.forms(g.base)||{},v=form==="ing"?(F.ing||g.base+"ing"):g.base,ex=g.extra.map(x=>String(x).replace(new RegExp("^"+g.base+"\\s*","i"),"").trim()).filter(Boolean);
   return [v,g.objT,...ex].filter(Boolean).join(" ");}
-const LOW=/^(she|he|it|we|you|they|there|this|that|these|those|a|an|the|my|your|his|her|our|their|do|does|did|is|are|am|was|were|can|could|will|would|has|have|had|should|must|might|let's|don't|doesn't|didn't|be|every|each|some|any|no)\b/i;
+const LOW=/^(she|he|it|we|you|they|there|this|that|these|those|a|an|the|my|your|his|her|our|their|do|does|did|is|are|am|was|were|can|could|will|would|has|have|had|should|must|might|let's|don't|doesn't|didn't|be|every|each|some|any|no|another|which|what|how|one|two|three|many|all)\b/i;
 // one joining step: what is built so far (a) + the next purple sentence (i2) with the joiner w
 function joinStep(a,i1,i2,w,jf,prevW){const c=gText(i2,gInfo(i1).person),q=/\?$/.test(a)||/\?$/.test(c)?"?":".",st=x=>x.replace(/[.?!]$/,""),lo=x=>LOW.test(x)?x.charAt(0).toLowerCase()+x.slice(1):x;
   // after "to …" or "…ing", and / or go on the same way: to help people and to tell the truth
