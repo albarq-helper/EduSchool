@@ -22,11 +22,11 @@
   // naming words: first HOW MANY (one · many · a number), then WHICH (a / the / my / this …) — the choices fit the number, so "an car" or "a cars" can't happen
   const NUMW = { 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten" };
   const POSS = [["my", "my"], ["your", "your"], ["his", "his"], ["her", "her"], ["its", "its"], ["our", "our"], ["their", "their"]];
-  const WH1 = [["a", "a / an"], ["the", "the"]].concat(POSS, [["this", "this"], ["that", "that"], ["every", "every"]]);
+  const WH1 = [["a", "a / an"], ["the", "the"], ["first", "the first"], ["second", "the second"], ["last", "the last"]].concat(POSS, [["this", "this"], ["that", "that"], ["every", "every"]]);
   const WHM = [["", "—"], ["the", "the"]].concat(POSS, [["these", "these"], ["those", "those"], ["some", "some"], ["any", "any"], ["many", "many"], ["afew", "a few"], ["alot", "a lot of"], ["all", "all the"], ["no", "no"]]);
   const WHN = [["", "—"], ["the", "the"]].concat(POSS, [["these", "these"], ["those", "those"]]);
   const WHU = [["some", "some"], ["the", "the"]].concat(POSS, [["this", "this"], ["that", "that"], ["any", "any"], ["much", "much"], ["alittle", "a little"], ["alot", "a lot of"], ["no", "no"]]);
-  const detLab = d => /^c:/.test(d || "") ? d.slice(2) + "'s" : ({ afew: "a few", alittle: "a little", alot: "a lot of", all: "all the" })[d] ?? d;
+  const detLab = d => /^c:/.test(d || "") ? d.slice(2) + "'s" : ({ afew: "a few", alittle: "a little", alot: "a lot of", all: "all the", first: "the first", second: "the second", last: "the last" })[d] ?? d;
   // older saved boxes kept the number inside det ("two", "these"…)
   const norm = st => { if (st.num != null) return st;
     const d = st.det || ""; if (d === "two" || d === "three") { st.num = d === "two" ? "2" : "3"; st.det = ""; }
@@ -43,8 +43,8 @@
     return j(detLab(d), NUMW[st.num] || "", plural(word));
   }
   const PERSON = [["i", "I"], ["you", "you"], ["he", "he"], ["she", "she"], ["it", "it"], ["we", "we"], ["they", "they"]];
-  const whoName = (p, cast) => /^c:/.test(p) ? p.slice(2) : (PERSON.find(x => x[0] === p) || PERSON[3])[1];
-  const who3 = p => /^c:/.test(p) || p === "he" || p === "she" || p === "it";
+  const whoName = (p, cast) => /^(c|n1|n2):/.test(p) ? p.replace(/^(c|n1|n2):/, "") : (PERSON.find(x => x[0] === p) || PERSON[3])[1];
+  const who3 = p => /^(c|n1):/.test(p) || p === "he" || p === "she" || p === "it";
 
   // ---------- the "be" sentence engine: the same times, not / asking, can / must / should / might, tags and telling-to as the doing-word box ----------
   const BE_K = ["pastperf", "usedto", "past", "presperf", "present", "goingto", "future", "futureperf"];
@@ -157,7 +157,8 @@
   function adjSentence(word, st, o) {
     o = o || {}; const w = clean(word).toLowerCase(), C = cmp(w), p = st.p || "she";
     const S = whoName(p, o.cast), other = (st.other || "").trim() || "the others", place = st.place || "";
-    const pw = (o.partners || []).find(x => hasW(x, w)), X = { base: pw ? String(pw).toLowerCase() : w, very: "very " + w, er: `${C.er} than ${other}`, est: `the ${C.est}${place ? " " + place : ""}`, asas: `as ${w} as ${other}`, too: "too " + w, enough: w + " enough" }[st.cmp || "base"];
+    const also = (st.also || []).filter(Boolean), lst = a => a.length < 2 ? a[0] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];   // kind, honest and patient
+    const pw = (o.partners || []).find(x => hasW(x, w)), X = { base: lst([pw ? String(pw).toLowerCase() : w].concat(also)), very: "very " + w, er: `${C.er} than ${other}`, est: `the ${C.est}${place ? " " + place : ""}`, asas: `as ${w} as ${other}`, too: "too " + w, enough: w + " enough" }[st.cmp || "base"];
     return beSentence(S, p, X, { k: KT(st), md: st.md || "", neg: !!st.neg, q: !!st.q && !st.imp, imp: !!st.imp, when: st.imp ? "" : st.when || "", tag: !!st.tag && st.md !== "might" && st.md !== "sure", tagPr: tagOf(p, o.cast) });
   }
   function adjChips(word, st) {
@@ -290,8 +291,8 @@
         // 2 · which one? (fits the number)
         { const cur = st.frame && ["this", "that", "these", "those"].includes(st.det) ? "" : detNow(st, st.c), L2 = whichList(st, st.c), ex1 = d => detLab(d) ? `${detLab(d === "a" ? T.AN(lw) : d)} …` : "";
           // the same panel as Who?: tabs for each kind of little word, cards with what it means
-          const POSSK = { my: "i", your: "you", his: "he", her: "she", its: "it", our: "we", their: "they" }, gOf = d => /^c:/.test(d) ? "char" : ["", "a", "the"].includes(d) ? "art" : ["this", "that", "these", "those"].includes(d) ? "point" : POSSK[d] ? "pron" : "amt";
-          const MEAN = { "": [st.c ? plural(word) : lw, "no little word: things in general"], a: [`${T.AN(lw)} ${lw}`, "any one · the first time we say it"], the: [`the ${st.c && st.num !== "1" ? plural(word) : lw}`, "the one we already know"],
+          const POSSK = { my: "i", your: "you", his: "he", her: "she", its: "it", our: "we", their: "they" }, gOf = d => /^c:/.test(d) ? "char" : ["", "a", "the", "first", "second", "last"].includes(d) ? "art" : ["this", "that", "these", "those"].includes(d) ? "point" : POSSK[d] ? "pron" : "amt";
+          const MEAN = { "": [st.c ? plural(word) : lw, "no little word: things in general"], a: [`${T.AN(lw)} ${lw}`, "any one · the first time we say it"], first: [`the first ${lw}`, "number 1 in order"], second: [`the second ${lw}`, "number 2 in order"], last: [`the last ${lw}`, "the end one"], the: [`the ${st.c && st.num !== "1" ? plural(word) : lw}`, "the one we already know"],
             this: ["this", "one, near me 👇"], that: ["that", "one, far away 👉"], these: ["these", "many, near me 👇"], those: ["those", "many, far away 👉"],
             some: ["some", "not saying how many"], any: ["any", "in not and asking: Is there any…?"], many: ["many", "a big number"], afew: ["a few", "a small number"], alot: ["a lot of", "very many / very much"],
             all: ["all the", "every one of them"], no: ["no", "not one, none"], every: ["every", "each one, all of them"], much: ["much", "a big amount (not and asking)"], alittle: ["a little", "a small amount"] };
@@ -320,6 +321,12 @@
         if (st.cmp === "er" || st.cmp === "asas") cp += `<div class="tm-whop"><b class="tm-tip" style="margin:0">${st.cmp === "er" ? "… than who?" : "… as who?"}</b><div class="tm-chars">${cast.filter(c => "c:" + c.name !== st.p).map(c => `<button type="button" class="tm-ch${st.other === c.name ? " on" : ""}" data-oth="${esc(c.name)}">${esc(c.emoji || "🙂")} ${esc(c.name)}</button>`).join("")}</div>
           <input type="text" maxlength="30" data-othx value="${esc(cast.some(c => c.name === st.other) ? "" : st.other)}" placeholder="someone or something" style="border:1.5px solid #c7d2fe;border-radius:999px;padding:3px 10px;font:inherit;min-width:10em"></div>`;
         if (st.cmp === "est") cp += `<div class="tm-whop"><b class="tm-tip" style="margin:0">… of what?</b>${T.kit.opts([["", "—", "just the best"], ["in the class", "in the class", ""], ["in the world", "in the world", ""], ["in the family", "in the family", ""], ["of all", "of all", ""]], st.place, v2 => `data-plc="${esc(v2)}"`)}</div>`;
+        // ➕ And…: more describing words in the same sentence (He is kind, honest and patient)
+        { const also = st.also || [], lw2 = clean(word).toLowerCase(), story = (o.storyAdjs || []).filter(x => x && x !== lw2), all = (o.allAdjs || []).filter(x => x !== lw2 && !story.includes(x));
+          const ob = (x, xa) => `<button type="button" class="pr-o${also.includes(x) ? " on" : ""}" data-also="${esc(x)}" data-pl="${esc(x)}"${xa || ""}>${esc(x)}</button>`;
+          P.also = `<div class="pr-list"><div class="pr-h">${esc(lw2)} and …?</div><div class="pr-dd" style="margin:0"><input class="pr-s" data-alsosearch placeholder="Find a describing word, or type your own + Enter">
+            <div class="pr-opts">${also.filter(x => !story.includes(x)).map(x => ob(x)).join("")}${all.filter(x => !also.includes(x)).map(x => ob(x, " data-all hidden")).join("")}</div>${story.length ? `<div class="pr-own"><span>From your story:</span>${story.map(x => ob(x)).join("")}</div>` : ""}</div></div>`;
+          if (st.cmp === "base" || !st.cmp) items.push({ k: "also", ico: "add", name: "And…", val: also.join(" · ") || "and…", on: !!also.length }); }
         P.cmp = T.cards(CMPS.map(([kk, l]) => T.card(`data-cmp="${kk}"`, st.cmp === kk, CMI[kk][0], l, CMI[kk][1], ex({ cmp: kk }))).join("")) + cp; items.push({ k: "cmp", ico: "cmp", name: "Compare", val: (CMPS.find(c => c[0] === st.cmp) || CMPS[0])[1], on: st.cmp !== "base" });
         kindItem(items);
       }
@@ -352,6 +359,7 @@
       if (T.kit.click(e, key => key === "who" ? whoUi : null)) return draw(false);
       if ((x = g("data-ndt"))) { st.dt2 = x.dataset.ndt; return draw(false); }
       if ((x = g("data-nwc"))) { st.wc = x.dataset.nwc; return draw(false); }
+      if ((x = g("data-also"))) { const a2 = x.dataset.also; st.also = (st.also || []).includes(a2) ? st.also.filter(y => y !== a2) : (st.also || []).concat([a2]); return draw(true); }
       if ((x = g("data-nwc2"))) { st.wc2 = x.dataset.nwc2; return draw(false); }
       if ((x = g("data-num"))) { st.num = x.dataset.num; st.det = ""; st.gc = ""; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
       if ((x = g("data-nv"))) { st.frame = "have"; st.nv = x.dataset.nv === "have" ? "" : x.dataset.nv; if (!o.state || !o.state.p) st.p = st.p || "i"; if (T.autoClose ? T.autoClose() : true) st.open = ""; return draw(true); }
@@ -387,13 +395,14 @@
       const ph = `${lw} ${clean(word).toLowerCase()}`, cat = String(kind).split(":")[1] || "";
       o.pairs = (o.pairs || []).concat([{ kind: String(kind).split(":")[0], phrase: ph, tags: cat && cat !== "other" ? ["🎨 " + cat] : [], own: 1 }]); if (cat && cat !== "other") cats[ph.toLowerCase()] = cat;
       pp = T.pairToggle(pp.filter(x2 => x2.toLowerCase() !== ph.toLowerCase()), ph, kind, PG()); st.prow = ""; if (T.autoClose ? T.autoClose() : true) st.open = ""; draw(true); };
-    el.addEventListener("input", e => { if (!e.target.matches("[data-psearch],[data-nvsearch]")) return; const q = e.target.value.trim().toLowerCase();
+    el.addEventListener("input", e => { if (!e.target.matches("[data-psearch],[data-nvsearch],[data-alsosearch]")) return; const q = e.target.value.trim().toLowerCase();
       let n2 = 0; e.target.closest(".pr-dd").querySelectorAll("[data-pl]").forEach(b2 => { const hit = !q || b2.dataset.pl.includes(q);
         if (b2.hasAttribute("data-all")) { b2.hidden = !q || !hit || n2 >= 12; if (!b2.hidden) n2++; } else b2.hidden = !hit; });
       e.target.closest(".pr-dd").querySelectorAll(".pr-own").forEach(r => { r.hidden = ![...r.querySelectorAll("[data-pl]")].some(b2 => !b2.hidden); }); });
-    el.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target.matches("[data-psearch],[data-nvsearch]")) return; e.preventDefault();
+    el.addEventListener("keydown", e => { if (e.key !== "Enter" || !e.target.matches("[data-psearch],[data-nvsearch],[data-alsosearch]")) return; e.preventDefault();
       const vis = [...e.target.closest(".pr-dd").querySelectorAll("[data-pl]")].filter(b2 => !b2.hidden);
       if (vis.length === 1 && e.target.value.trim()) return vis[0].click();
+      if (e.target.matches("[data-alsosearch]")) { const a2 = e.target.value.trim().toLowerCase(); if (a2 && !(st.also || []).includes(a2)) st.also = (st.also || []).concat([a2]); draw(true); return; }
       if (e.target.matches("[data-nvsearch]")) { const v2 = e.target.value.trim().toLowerCase(); if (v2) { st.frame = "have"; st.nv = v2 === "have" ? "" : v2; st.open = ""; draw(true); } return; }
       addOwn(e.target.value, e.target.dataset.psearch); });
     el.onchange = e => { if (e.target.matches("[data-neg]")) { st.neg = e.target.checked; draw(true); return; } if (T.kit.qnChange(e, st)) { if (st.imp) st.gc = "imp"; draw(true); return; } if (T.dateChange && T.dateChange(e, st)) setTimeout(() => draw(false)); };
