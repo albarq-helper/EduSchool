@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="css/app.css"></head><body style="padding:20px;max-width:720px">
 <div id="n"></div><div id="v" style="margin-top:20px"></div><div id="a" style="margin-top:20px"></div>
-<script src="js/tense.js?v=20261130q"></script><script src="js/wordbox.js?v=x"></script>
+<script src="js/tense.js?v=20261130s"></script><script src="js/wordbox.js?v=x"></script>
 <script>
 const pairs=[["big car","size"],["small car","size"],["red car","colour"],["silver car","colour"],["sports car","type"],["new car","age"],["luxurious car","opinion"]].map(([p,c])=>({kind:"adjective",phrase:p,tags:["🎨 "+c]})).concat([{kind:"verb",phrase:"drive a car"},{kind:"verb",phrase:"buy a car"},{kind:"verb",phrase:"park the car"}]);
 WordBox.mount(document.getElementById("n"),{word:"Car",v:{w:"Car",tags:["Naming: things"]},kind:"noun",cast:[{name:"Jad",emoji:"👦"},{name:"Aunt Mona",emoji:"👩"}],pairs,storyVerbs:["see","care"],allVerbs:["buy","care","carry","drive","race","wash","sell","see"],storyAdjs:["shiny"],onPick:r=>console.log("PICK",r.phrase)});

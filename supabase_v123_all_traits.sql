@@ -1,5 +1,6 @@
 -- Helper Academy — v123: 🌟 Personal traits — the other 68 words from the TeacherVision list and printable (slang, looks and grown-up words too). Nothing is left out; age rules will decide later who sees which word. Slang gets a 💬 Slang tag. Safe to re-run.
-create temporary table t123 (hw text, cap text, m text, ex text, ar text, em text, tags text[], u int, pos int) on commit drop;
+drop table if exists t123;
+create temporary table t123 (hw text, cap text, m text, ex text, ar text, em text, tags text[], u int, pos int);
 insert into t123 values
   ('zealous','Zealous','Very, very eager about something you believe in.','A zealous fan cheered all game.','متحمّس جدًا / متعصّب','🔥',array['Describing','Character']::text[],1,90000),
   ('able','Able','Having the skill or power to do something.','She is able to swim.','قادر','💪',array['Describing','How people look','👍 Positive trait']::text[],4,90001),
@@ -95,4 +96,5 @@ join lateral (select w.id from public.words w where w.lang = 'en' and lower(w.he
 where x.u in (1, 2, 3)
 on conflict (word_id, lower(phrase)) do nothing;
 
+drop table if exists t123;
 select (select count(*) from public.set_entries where set_id = '00000000-0000-4000-8000-0000000072e3') as words_in_box, (select count(*) from public.words where '💬 Slang' = any(tags)) as slang_words;
