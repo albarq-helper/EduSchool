@@ -41,7 +41,8 @@ details.im-fmt{background:var(--sheet);border:1.5px solid var(--rule);border-rad
     <details class="im-fmt"><summary><b>Which files can be imported?</b></summary>
       <p><b>1 · Book items (schema v2)</b> — one item per file, like <i>001-lens-what-is-inside-shapes-what-you-see.json</i>. Needed: <code>schema_version</code>, <code>id</code>, <code>book_id</code>, <code>kind</code> (principle, story, fallacy, trait, quote…), <code>title</code> {en, ar}, and <code>points</code> or <code>english</code>/<code>arabic</code>. Tags, tag labels, related topics and review flags are kept. A file may also hold a list of items.</p>
       <p><b>2 · Thinking traps</b> — <code>{"type":"fallacies","items":[…]}</code> or a list where each item has <code>key</code> and <code>name</code>, plus any of <code>kid_explain</code>, <code>example</code>, <code>say_it</code>, <code>aka</code>, <code>icon</code>, <code>min_age</code>, and <code>ar</code>/other language objects with the same fields. Each becomes a thinking-trap card and its own topic.</p>
-      <p><b>3 · Topics</b> — <code>{"type":"topics","items":[{"key":"anger.losing-temper","name":"Losing your temper","parent":"anger","kid_line":"…","tags":["anger"]}]}</code>.</p>
+      <p><b>Shared ideas.</b> A book item can list the ideas it says: <code>"ideas": ["idea.be-patient", "idea.mistakes-are-allowed"]</code>. Each becomes a draft "says it" link, so the same idea from different books, posts and people is bound together instead of copied. The source can say what it is: <code>"source": {"kind": "post", "author": "…", "url": "…"}</code> (book, post, article, video, talk, collection).</p>
+      <p><b>3 · Topics and ideas</b> — <code>{"type":"topics","items":[{"key":"anger.losing-temper","name":"Losing your temper","parent":"anger","kid_line":"…","tags":["anger"]}, {"key":"idea.be-patient","kind":"idea","name":"Be patient","parent":"self-control"}]}</code>. A key starting with <code>idea.</code> is a shared idea.</p>
       <p>Any other shape is listed under "Not recognised" with its fields, so it can be added.</p>
     </details>
   </div>
@@ -83,7 +84,9 @@ details.im-fmt{background:var(--sheet);border:1.5px solid var(--rule);border-rad
       needs_review: rv.needs_review !== false, flags, content_status: txt(o.content_status), content_policy: txt(o.content_policy),
       schema_version: Number(o.schema_version) || 2, generated_by: o.generated_by && typeof o.generated_by === "object" ? o.generated_by : {},
       min_age: Number.isInteger(o.min_age) ? o.min_age : 0 },
-      book: { id: o.book_id, title: txt(src.book_title) || txt(o.book_title) || "Untitled book", title_en: txt(src.book_title_en) || txt(o.book_title_en), author: txt(src.author) || txt(o.author), raw: { video: src.video_relative_path || "", transcript: src.transcript_relative_path || "" } },
+      book: { id: o.book_id, kind: ["book", "post", "article", "video", "talk", "collection"].includes(src.kind) ? src.kind : "book", source_url: txt(src.url),
+        title: txt(src.book_title) || txt(o.book_title) || "Untitled book", title_en: txt(src.book_title_en) || txt(o.book_title_en), author: txt(src.author) || txt(o.author), raw: { video: src.video_relative_path || "", transcript: src.transcript_relative_path || "" } },
+      ideas: (o.ideas || []).map(k => String(k).toLowerCase().trim()).filter(k => /^[a-z0-9][a-z0-9.\-]{1,80}$/.test(k)),
       labels };
   }
   function fallacy(o, file) {
@@ -105,7 +108,7 @@ details.im-fmt{background:var(--sheet);border:1.5px solid var(--rule);border-rad
     const err = []; const key = String(o.key || "").toLowerCase().trim();
     if (!/^[a-z0-9][a-z0-9.\-]{1,80}$/.test(key)) err.push("key must be like anger.losing-temper");
     if (!o.name) err.push("name is empty");
-    return { err, file, row: { key, name: typeof o.name === "string" ? o.name : o.name.en || "", parent: o.parent || null, kid_line: txt(o.kid_line), icon: txt(o.icon), min_age: Number.isInteger(o.min_age) ? o.min_age : 0 }, tags: (o.tags || []).map(String) };
+    return { err, file, row: { key, kind: o.kind === "idea" || key.startsWith("idea.") ? "idea" : "theme", name: typeof o.name === "string" ? o.name : o.name.en || "", parent: o.parent || null, kid_line: txt(o.kid_line), icon: txt(o.icon), min_age: Number.isInteger(o.min_age) ? o.min_age : 0 }, tags: (o.tags || []).map(String) };
   }
 
   async function read(files) {
@@ -160,8 +163,9 @@ details.im-fmt{background:var(--sheet);border:1.5px solid var(--rule);border-rad
     const topics = R.topics.map(t => t.row), ftopics = R.fallacies.map(f => ({ key: "fallacy." + f.row.key, parent: "fallacies", name: f.row.name, kid_line: f.row.kid_explain, icon: f.row.icon }));
     const flinks = R.fallacies.flatMap(f => [{ topic: "fallacy." + f.row.key, item_type: "fallacy", item_ref: f.row.key, role: "fallacy", weight: 10, source: "import", status: "reviewed" },
       ...f.links.filter(l => /^[a-z0-9]+:o\d$/.test(l)).map(l => ({ topic: "fallacy." + f.row.key, item_type: "social_option", item_ref: l, role: "wrong_choice", weight: 3, source: "import", status: "draft" }))]);
+    const says = R.items.flatMap(x => x.ideas.map(k => ({ topic: k, item_type: "book_item", item_ref: x.row.id, role: "says_it", weight: 5, source: "import", status: "draft" })));
     const ftrs = R.fallacies.flatMap(f => f.trs), ttags = R.topics.flatMap(t => t.tags.map(g => ({ tag: g, topic: t.row.key })));
-    const total = books.length + labels.length + bare.length + R.items.length + topics.length + R.fallacies.length + ftopics.length + flinks.length + ftrs.length + ttags.length;
+    const total = books.length + labels.length + bare.length + R.items.length + topics.length + R.fallacies.length + ftopics.length + flinks.length + ftrs.length + ttags.length + says.length;
     let done = 0; const step = n => { done += n; bar.style.width = Math.round(done / total * 100) + "%"; msg.textContent = `Saved ${done} of ${total}…`; };
     try {
       await up("books", books, "id", 200, step);
@@ -174,7 +178,11 @@ details.im-fmt{background:var(--sheet);border:1.5px solid var(--rule);border-rad
       if (flinks.length) { const { error } = await C.from("topic_links").upsert(flinks, { onConflict: "topic,item_type,item_ref,role", ignoreDuplicates: true }); if (error) throw new Error("topic_links: " + error.message); step(flinks.length); }
       if (ftrs.length) await up("content_translations", ftrs, "kind,ref,field,lang", 300, step);
       if (ttags.length) { await up("topic_tags", ttags, "tag", 500, step); }
-      msg.textContent = `✓ Done — ${R.items.length} book items, ${R.fallacies.length} thinking traps, ${R.topics.length} topics saved as drafts.`;
+      if (says.length) { const known = new Set(((await C.from("topics").select("key").in("key", [...new Set(says.map(x => x.topic))])).data || []).map(t => t.key));
+        const ok = says.filter(x => known.has(x.topic)); R.missingIdeas = [...new Set(says.filter(x => !known.has(x.topic)).map(x => x.topic))];
+        if (ok.length) { const { error } = await C.from("topic_links").upsert(ok, { onConflict: "topic,item_type,item_ref,role", ignoreDuplicates: true }); if (error) throw new Error("idea links: " + error.message); }
+        step(says.length); }
+      msg.textContent = `✓ Done — ${R.items.length} book items, ${R.fallacies.length} thinking traps, ${R.topics.length} topics saved as drafts.${R.missingIdeas && R.missingIdeas.length ? ` Ideas not found (add them as topics, then import again): ${R.missingIdeas.join(", ")}` : ""}`;
       document.getElementById("after").hidden = false;
     } catch (e) { msg.textContent = "⚠️ Stopped: " + e.message + " — what was saved stays saved; fix it and import again (it won't copy anything twice)."; btn.disabled = false; }
   };

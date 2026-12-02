@@ -7,11 +7,12 @@
   const C = () => window.App && App.client;
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const ROLES = [
-    ["fallacy", "🪤 Thinking traps"], ["idiom", "🗣️ Say it like this"], ["word", "📖 Words"], ["quote", "💬 Wise words"], ["advice", "🧭 Advice"],
+    ["says_it", "🗣️ Who says this"], ["fallacy", "🪤 Thinking traps"], ["idiom", "🗣️ Say it like this"], ["word", "📖 Words"], ["quote", "💬 Wise words"], ["advice", "🧭 Advice"],
     ["practice", "🤝 Practise it"], ["right_choice", "⭐ The smart move"], ["wrong_choice", "💥 What not to do"],
     ["example_wise", "🎭 Characters who got it right"], ["example_bad", "🎭 Characters who got it wrong"], ["story", "📖 Stories"],
     ["video", "🎬 Watch"], ["read_more", "📚 From books"], ["related", "🔗 Related"]];
   const ROLE_NAME = Object.fromEntries(ROLES);
+  const SRC_ICON = { book: "📘", post: "📝", article: "📰", video: "🎬", talk: "🎤", collection: "🗂️" };
   let CUR = null, FALL = null, TRC = null;
 
   async function curator() { if (CUR == null) { const { data } = await C().rpc("can_curate"); CUR = !!data; } return CUR; }
@@ -60,15 +61,16 @@
   // fetch what each linked item is, by type
   async function resolve(rows) {
     const by = t => [...new Set(rows.filter(r => r.item_type === t).map(r => r.item_ref))];
-    const W = by("word"), B = by("book_item"), MD = by("media");
-    const [w, b, md, F] = await Promise.all([
+    const W = by("word"), B = by("book_item"), MD = by("media"), TP = by("topic");
+    const [w, b, md, F, tp] = await Promise.all([
       W.length ? C().from("words").select("id,headword,sense,meaning,example,emoji,tags").in("id", W) : { data: [] },
-      B.length ? C().from("book_items").select("id,kind,title,book_id").in("id", B) : { data: [] },
+      B.length ? C().from("book_items").select("id,kind,title,book_id,books(title,title_en,author,kind)").in("id", B) : { data: [] },
       MD.length ? C().from("media").select("*").in("id", MD) : { data: [] },
-      fallacies()]);
-    const words = new Map((w.data || []).map(x => [x.id, x])), books = new Map((b.data || []).map(x => [x.id, x])), media = new Map((md.data || []).map(x => [x.id, x]));
+      fallacies(),
+      TP.length ? C().from("topics").select("key,name,icon,kind,kid_line").in("key", TP) : { data: [] }]);
+    const words = new Map((w.data || []).map(x => [x.id, x])), books = new Map((b.data || []).map(x => [x.id, x])), media = new Map((md.data || []).map(x => [x.id, x])), topics = new Map((tp.data || []).map(x => [x.key, x]));
     if (window.Lang && words.size) await Lang.attach([...words.values()]).catch(() => {});
-    return { words, books, media, F };
+    return { words, books, media, F, topics };
   }
   const SOC = ref => { const [m, o] = String(ref).split(":"), mv = (window.SOCIAL || []).find(x => x.id === m); return { mv, opt: mv && o ? mv.o[+o.slice(1)] : null }; };
   function itemHTML(r, D, T) {
@@ -84,13 +86,15 @@
       const { mv, opt } = SOC(r.item_ref); if (!mv) return `<li><a href="social.html">${esc(r.item_ref)}</a>${st}</li>`;
       return `<li><a href="social.html?m=${esc(mv.id)}"><b>${esc(mv.e)} ${esc(mv.t)}</b></a>${st}${opt ? `<small>${esc(opt.t)}</small>` : `<small>${esc(mv.sit)}</small>`}</li>`;
     }
-    if (r.item_type === "book_item") { const b = D.books.get(r.item_ref); if (!b) return ""; const t = b.title || {};
-      return `<li><a href="books.html?item=${esc(b.id)}"><b>📘 ${esc(t.en || t.ar || "Untitled")}</b></a>${st}${t.en && t.ar ? `<small lang="ar" dir="rtl">${langs().some(l => l.code === "ar" && l.show) ? esc(t.ar) : ""}</small>` : ""}</li>`; }
+    if (r.item_type === "book_item") { const b = D.books.get(r.item_ref); if (!b) return ""; const t = b.title || {}, bk = b.books || {};
+      const src = [bk.title_en || bk.title, bk.author].filter(Boolean).join(" — ");
+      return `<li><a href="books.html?item=${esc(b.id)}"><b>${SRC_ICON[bk.kind] || "📘"} ${esc(t.en || t.ar || "Untitled")}</b></a>${st}${t.en && t.ar && langs().some(l => l.code === "ar" && l.show) ? `<small lang="ar" dir="rtl">🇸🇦 ${esc(t.ar)}</small>` : ""}${src ? `<small>from ${esc(src)}</small>` : ""}</li>`; }
     if (r.item_type === "media") { const m = D.media.get(r.item_ref); if (!m) return "";
       const lock = !m.public ? ` <span class="tp-draft">🔒 private — waiting for permission</span>` : "";
       const play = m.url && m.kind === "video" ? `<video src="${esc(m.url)}" controls preload="none" playsinline></video>` : m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">Open</a>` : "";
       return `<li><b>🎬 ${esc(m.title)}</b>${lock}${st}<small>${m.credit ? "Credit: " + esc(m.credit) : ""}${m.source_url ? ` · <a href="${esc(m.source_url)}" target="_blank" rel="noopener">original</a>` : ""}</small>${play}</li>`; }
-    if (r.item_type === "topic") return `<li><a href="topics.html?k=${esc(r.item_ref)}"><b>🧩 ${esc(r.item_ref)}</b></a>${st}</li>`;
+    if (r.item_type === "topic") { const t = D.topics && D.topics.get(r.item_ref);
+      return `<li><a href="topics.html?k=${esc(r.item_ref)}"><b>${esc(t ? t.icon || (t.kind === "idea" ? "💡" : "🧩") : "🧩")} ${esc(t ? t.name : r.item_ref)}</b></a>${st}${t && t.kid_line ? `<small>${esc(t.kid_line)}</small>` : ""}${trLines(T, "topic", r.item_ref, "name")}</li>`; }
     return `<li><b>${esc(r.item_type)}</b> ${esc(r.item_ref)}${st}</li>`;
   }
   function list(rows, D, T, max) {
@@ -134,5 +138,5 @@
     .tp-more{font:800 .85rem var(--f-body);color:var(--accent,#2347C5)}
     .tp-chip{font:800 .76rem var(--f-body);justify-self:start;border-radius:999px;padding:1px 8px;background:#FFE3D3;color:#8A3B12}`;
   document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
-  window.Topics = { curator, fallacies, traps, trapCard, trapChip, bundle, resolve, panel, list, itemHTML, trs, trLines, ROLES, ROLE_NAME, speak, esc };
+  window.Topics = { SRC_ICON, curator, fallacies, traps, trapCard, trapChip, bundle, resolve, panel, list, itemHTML, trs, trLines, ROLES, ROLE_NAME, speak, esc };
 })();

@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261202c"></script>
-<script src="js/lang.js?v=20261202a"></script><script src="js/socialdata.js?v=20261202b"></script><script src="js/topics.js?v=20261202d"></script>
+<script src="js/lang.js?v=20261202a"></script><script src="js/socialdata.js?v=20261202b"></script><script src="js/topics.js?v=20261202e"></script>
 <style>
 .tc-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:10px}.tc-head h1{margin:0}.tc-head p{margin:4px 0 0;color:var(--muted);max-width:68ch}
 .tc-tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
@@ -54,11 +54,11 @@ table.tc select{font:600 .85rem var(--f-body);padding:4px;border-radius:8px;bord
   // ---- the index ----------------------------------------------------------------------------------------------------
   async function index() {
     document.getElementById("hd").innerHTML = `<span class="eyebrow">Everything, connected</span><h1>🧩 Topics</h1>
-      <p>One topic gathers its idioms, wise words, Social Skills moments, story characters, videos, books and thinking traps.</p>`;
+      <p>One topic gathers its idioms, wise words, Social Skills moments, story characters, videos, books and thinking traps. 💡 Shared ideas are said once, in plain words, and every book, post or quote that says the same thing is bound to it.</p>`;
     const Tr = await T();
     const roots = TOP.filter(t => !t.parent || !TOP.some(x => x.key === t.parent));
     const tree = roots.filter(r => r.key !== "fallacies").map(r => `<div class="tc-root"><a href="?k=${esc(r.key)}">${esc(r.icon)} ${esc(r.name)}</a>${Topics.trLines(Tr, "topic", r.key, "name")}
-      <ul>${kids(r.key).map(c => `<li><a href="?k=${esc(c.key)}"><span>${esc(c.icon)} ${esc(c.name)}</span>${cnt(c.key)}</a>${kids(c.key).map(g => `<a href="?k=${esc(g.key)}" style="margin-left:14px"><span>${esc(g.icon)} ${esc(g.name)}</span>${cnt(g.key)}</a>`).join("")}</li>`).join("")}</ul></div>`).join("");
+      <ul>${kids(r.key).map(c => `<li><a href="?k=${esc(c.key)}"><span>${esc(c.icon || (c.kind === "idea" ? "💡" : ""))} ${esc(c.name)}</span>${cnt(c.key)}</a>${kids(c.key).map(g => `<a href="?k=${esc(g.key)}" style="margin-left:14px"><span>${esc(g.icon)} ${esc(g.name)}</span>${cnt(g.key)}</a>`).join("")}</li>`).join("")}</ul></div>`).join("");
     const F = [...(await Topics.fallacies()).values()];
     let h = `${CUR ? `<div class="tc-tools"><a class="btn" href="import.html">📥 Import files</a><a class="btn" href="books.html">📚 Books</a><a class="btn" href="#tags">🏷️ Tag map</a><button class="btn" type="button" id="newT">＋ New topic</button></div><div id="newBox"></div>` : `<div class="tc-tools"><a class="btn" href="books.html">📚 Books</a></div>`}
       <div class="tc-tree">${tree}</div>
@@ -86,10 +86,10 @@ table.tc select{font:600 .85rem var(--f-body);padding:4px;border-radius:8px;bord
       await C.from("topic_tags").update({ topic: key }).eq("tag", b.dataset.mk); await loadTopics(); tags(); };
   }
   function newTopic(box, parent) {
-    box.innerHTML = `<div class="tc-form"><input id="nk" placeholder="key, e.g. anger.calming-down" size="26"><input id="nn" placeholder="Name"><input id="ni" placeholder="Icon" size="4">
-      <select id="np">${opts(parent, "— no parent —")}</select><input id="nl" placeholder="One line a kid understands" size="36"><button class="btn primary small" type="button" id="ns">Save</button></div>`;
+    box.innerHTML = `<div class="tc-form"><input id="nk" placeholder="key, e.g. anger.calming-down or idea.be-patient" size="30"><input id="nn" placeholder="Name"><input id="ni" placeholder="Icon" size="4">
+      <select id="nkind"><option value="theme">🧩 Theme</option><option value="idea">💡 Shared idea</option></select><select id="np">${opts(parent, "— no parent —")}</select><input id="nl" placeholder="One line a kid understands" size="36"><button class="btn primary small" type="button" id="ns">Save</button></div>`;
     box.querySelector("#ns").onclick = async () => {
-      const row = { key: box.querySelector("#nk").value.trim().toLowerCase(), name: box.querySelector("#nn").value.trim(), icon: box.querySelector("#ni").value.trim(), parent: box.querySelector("#np").value || null, kid_line: box.querySelector("#nl").value.trim() };
+      const row = { key: box.querySelector("#nk").value.trim().toLowerCase(), name: box.querySelector("#nn").value.trim(), icon: box.querySelector("#ni").value.trim(), kind: box.querySelector("#nkind").value, parent: box.querySelector("#np").value || null, kid_line: box.querySelector("#nl").value.trim() };
       const { error } = await C.from("topics").insert(row); if (error) { App.status(error.message); return; }
       location.href = "?k=" + encodeURIComponent(row.key);
     };
@@ -101,7 +101,9 @@ table.tc select{font:600 .85rem var(--f-body);padding:4px;border-radius:8px;bord
     if (!t) { document.getElementById("main").innerHTML = `<div class="card"><h2>Topic not found</h2><p><a href="topics.html">All topics</a></p></div>`; return; }
     const Tr = await T(), par = TOP.find(x => x.key === t.parent);
     document.getElementById("hd").innerHTML = `<div class="tc-crumb"><a href="topics.html">🧩 Topics</a>${par ? ` › <a href="?k=${esc(par.key)}">${esc(par.name)}</a>` : ""}</div>
+      ${t.kind === "idea" ? `<span class="eyebrow">💡 Shared idea · <span id="saidBy"></span></span>` : ""}
       <div class="tc-big"><span>${esc(t.icon || "🧩")}</span><div><h1>${esc(t.name)}</h1>${Topics.trLines(Tr, "topic", t.key, "name")}</div></div>${t.kid_line ? `<p class="tc-kid">${esc(t.kid_line)}</p>` : ""}`;
+    if (t.kind === "idea") C.rpc("idea_sources", { p_topic: key }).then(({ data }) => { const n = data && data[0] ? data[0].sources : 0, el = document.getElementById("saidBy"); if (el) el.textContent = `said by ${n} source${n == 1 ? "" : "s"}`; });
     const { data: links } = await C.from("topic_links").select("*").eq("topic", key).order("weight", { ascending: false });
     const rows = (links || []), D = await Topics.resolve(rows);
     const f = key.startsWith("fallacy.") ? (await Topics.fallacies()).get(key.slice(8)) : null;

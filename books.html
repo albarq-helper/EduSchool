@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261202c"></script>
-<script src="js/lang.js?v=20261202a"></script><script src="js/socialdata.js?v=20261202b"></script><script src="js/topics.js?v=20261202d"></script>
+<script src="js/lang.js?v=20261202a"></script><script src="js/socialdata.js?v=20261202b"></script><script src="js/topics.js?v=20261202e"></script>
 <style>
 .bk-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:10px}.bk-head h1{margin:0}.bk-head p{margin:4px 0 0;color:var(--muted);max-width:68ch}
 .bk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
@@ -45,13 +45,13 @@ table.bk th{font:800 .74rem var(--f-body);color:var(--muted);text-transform:uppe
   const RIGHTS = { unknown: "Rights not checked", permitted: "Permission given", public_domain: "Public domain", own: "Our own" };
 
   async function index() {
-    document.getElementById("hd").innerHTML = `<span class="eyebrow">Library</span><h1>📚 Books</h1><p>Big ideas from books, split into short parts, each linked to the topics it teaches.</p>`;
+    document.getElementById("hd").innerHTML = `<span class="eyebrow">Library</span><h1>📚 Books and sources</h1><p>Books, posts, talks and videos, split into short parts. Each part is bound to the shared ideas it says, so the same idea from different people is found in one place.</p>`;
     const [b, c] = await Promise.all([C.from("books").select("*").order("created_at", { ascending: false }), C.rpc("book_counts")]);
     const N = new Map((c.data || []).map(r => [r.book_id, r])), books = b.data || [];
     let h = CUR ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><a class="btn" href="import.html">📥 Import files</a><a class="btn" href="topics.html#tags">🏷️ Tag map</a></div>` : "";
     if (!books.length) h += `<div class="card"><p style="margin:0">${CUR ? "No books yet — import the JSON files to start." : "No books are open yet."}</p></div>`;
     h += `<div class="bk-list">${books.map(x => { const n = N.get(x.id) || { items: 0, reviewed: 0, flagged: 0, kinds: {} };
-      return `<div class="bk-card"><a class="t" href="?book=${esc(x.id)}" dir="auto">📘 ${esc(x.title)}</a>${x.title_en ? `<span>${esc(x.title_en)}</span>` : ""}${x.author ? `<span class="bk-meta">${esc(x.author)}</span>` : ""}
+      return `<div class="bk-card"><a class="t" href="?book=${esc(x.id)}" dir="auto">${Topics.SRC_ICON[x.kind] || "📘"} ${esc(x.title)}</a>${x.title_en ? `<span>${esc(x.title_en)}</span>` : ""}${x.author ? `<span class="bk-meta">${esc(x.author)}</span>` : ""}
         <div class="bk-meta"><span>${n.items} parts</span>${CUR ? `<span>· ${n.reviewed} reviewed</span><span>· ${n.flagged} with flags</span>` : ""}</div>
         <div>${Object.entries(n.kinds || {}).map(([k, v]) => `<span class="chip">${esc(k)} ${v}</span>`).join("")}</div>
         ${CUR ? `${x.public ? `<span class="bk-pub">🌍 Open to students</span>` : `<span class="bk-lock">🔒 Only you see this</span>`}
@@ -67,7 +67,7 @@ table.bk th{font:800 .74rem var(--f-body);color:var(--muted);text-transform:uppe
   async function book(id) {
     const [{ data: b }, { data: items }] = await Promise.all([C.from("books").select("*").eq("id", id).maybeSingle(), C.from("book_items").select("id,kind,item_number,title,tags,flags,status").eq("book_id", id).order("item_number")]);
     if (!b) { document.getElementById("main").innerHTML = `<div class="card"><p>Book not found. <a href="books.html">All books</a></p></div>`; return; }
-    document.getElementById("hd").innerHTML = `<div class="bk-crumb"><a href="books.html">📚 Books</a></div><h1 dir="auto">📘 ${esc(b.title)}</h1>${CUR && !b.public ? `<span class="bk-lock">🔒 Only you see this book</span>` : ""}`;
+    document.getElementById("hd").innerHTML = `<div class="bk-crumb"><a href="books.html">📚 Books</a></div><h1 dir="auto">${Topics.SRC_ICON[b.kind] || "📘"} ${esc(b.title)}</h1>${b.title_en ? `<p style="margin:2px 0 0;font-weight:700">${esc(b.title_en)}</p>` : ""}${b.author ? `<p style="margin:2px 0 0;color:var(--muted)">${esc(b.author)}</p>` : ""}${CUR && !b.public ? `<span class="bk-lock">🔒 Only you see this book</span>` : ""}`;
     const list = items || [];
     document.getElementById("main").innerHTML = list.length ? `<table class="bk"><tr><th>#</th><th>Part</th><th>Kind</th><th>Tags</th>${CUR ? "<th>Flags</th><th>Status</th>" : ""}</tr>${list.map(x => `<tr>
       <td>${x.item_number ?? ""}</td><td><a href="?item=${esc(x.id)}">${esc(en(x.title))}</a>${tr(x.title, "bk-meta")}</td><td><span class="chip">${esc(x.kind)}</span></td><td>${x.tags.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</td>
