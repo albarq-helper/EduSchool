@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261202c"></script>
-<script src="js/lang.js?v=20261202a"></script><script src="js/socialdata.js?v=20261202b"></script><script src="js/topics.js?v=20261202b"></script>
+<script src="js/lang.js?v=20261202a"></script><script src="js/socialdata.js?v=20261202b"></script><script src="js/topics.js?v=20261202c"></script>
 <style>
 .tc-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:10px}.tc-head h1{margin:0}.tc-head p{margin:4px 0 0;color:var(--muted);max-width:68ch}
 .tc-tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
@@ -104,7 +104,7 @@ table.tc select{font:600 .85rem var(--f-body);padding:4px;border-radius:8px;bord
       <div class="tc-big"><span>${esc(t.icon || "🧩")}</span><div><h1>${esc(t.name)}</h1>${Topics.trLines(Tr, "topic", t.key, "name")}</div></div>${t.kid_line ? `<p class="tc-kid">${esc(t.kid_line)}</p>` : ""}`;
     const { data: links } = await C.from("topic_links").select("*").eq("topic", key).order("weight", { ascending: false });
     const rows = (links || []), D = await Topics.resolve(rows);
-    const f = key.startsWith("fallacy.") ? (await Topics.fallacies()).get(key.slice(9)) : null;
+    const f = key.startsWith("fallacy.") ? (await Topics.fallacies()).get(key.slice(8)) : null;
     const subs = kids(key);
     let h = "";
     if (f) h += await Topics.trapCard(f);

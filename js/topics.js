@@ -38,7 +38,7 @@
   async function traps(type, refs) {
     const out = {}; if (!refs.length) return out;
     const [F, { data }] = await Promise.all([fallacies(), C().from("topic_links").select("topic,item_ref").eq("item_type", type).in("item_ref", refs).like("topic", "fallacy.%")]);
-    (data || []).forEach(r => { const f = F.get(r.topic.slice(9)); if (f) (out[r.item_ref] = out[r.item_ref] || []).push(f); });
+    (data || []).forEach(r => { const f = F.get(r.topic.slice(8)); if (f) (out[r.item_ref] = out[r.item_ref] || []).push(f); });
     return out;
   }
   function trapChip(f) { return `<span class="tp-chip" title="${esc(f.kid_explain)}">🪤 ${esc(f.name)}</span>`; }
