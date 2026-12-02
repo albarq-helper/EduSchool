@@ -124,6 +124,11 @@ alter table public.content_translations add constraint content_translations_kind
   check (kind in ('difference','difference_part','condition','grammar_point','trait','sign','character','topic','fallacy'));
 
 -- 8) who can read and write -------------------------------------------------------------------------------------------
+-- curators: the site admin, or the site owner's account (Ab) — they import books, map tags and review links
+create or replace function public.can_curate() returns boolean language sql stable security definer set search_path = public as $$
+  select public.is_admin() or exists (select 1 from auth.users u where u.id = auth.uid() and lower(u.email) = 'albarq2000@hotmail.com');
+$$;
+grant execute on function public.can_curate() to authenticated;
 alter table public.topics enable row level security;
 alter table public.topic_links enable row level security;
 alter table public.topic_tags enable row level security;
@@ -133,25 +138,26 @@ alter table public.book_items enable row level security;
 alter table public.media enable row level security;
 
 drop policy if exists "read topics" on public.topics;
-create policy "read topics" on public.topics for select to authenticated using (min_age <= public.viewer_age() or public.is_admin());
+create policy "read topics" on public.topics for select to authenticated using (min_age <= public.viewer_age() or public.can_curate());
 drop policy if exists "read reviewed links" on public.topic_links;
-create policy "read reviewed links" on public.topic_links for select to authenticated using (status = 'reviewed' or public.is_admin());
+create policy "read reviewed links" on public.topic_links for select to authenticated using (status = 'reviewed' or public.can_curate());
 drop policy if exists "read tag map" on public.topic_tags;
 create policy "read tag map" on public.topic_tags for select to authenticated using (true);
 drop policy if exists "read fallacies" on public.fallacies;
-create policy "read fallacies" on public.fallacies for select to authenticated using (min_age <= public.viewer_age() or public.is_admin());
+create policy "read fallacies" on public.fallacies for select to authenticated using (min_age <= public.viewer_age() or public.can_curate());
 drop policy if exists "read public books" on public.books;
-create policy "read public books" on public.books for select to authenticated using (public or public.is_admin());
+create policy "read public books" on public.books for select to authenticated using (public or public.can_curate());
 drop policy if exists "read reviewed book items" on public.book_items;
-create policy "read reviewed book items" on public.book_items for select to authenticated using (public.is_admin() or
+create policy "read reviewed book items" on public.book_items for select to authenticated using (public.can_curate() or
   (status = 'reviewed' and min_age <= public.viewer_age() and exists (select 1 from public.books b where b.id = book_id and b.public)));
 drop policy if exists "read public media" on public.media;
-create policy "read public media" on public.media for select to authenticated using (public.is_admin() or (public and min_age <= public.viewer_age()));
+create policy "read public media" on public.media for select to authenticated using (public.can_curate() or (public and min_age <= public.viewer_age()));
 
 do $$ declare t text; begin
   foreach t in array array['topics','topic_links','topic_tags','fallacies','books','book_items','media'] loop
     execute format('drop policy if exists "admin manages %1$s" on public.%1$I', t);
-    execute format('create policy "admin manages %1$s" on public.%1$I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t);
+    execute format('drop policy if exists "curator manages %1$s" on public.%1$I', t);
+    execute format('create policy "curator manages %1$s" on public.%1$I for all to authenticated using (public.can_curate()) with check (public.can_curate())', t);
     execute format('grant select, insert, update, delete on public.%I to authenticated', t);
   end loop;
 end $$;
@@ -185,7 +191,7 @@ create or replace function public.topic_match_tags()
 returns int language plpgsql security definer set search_path = public as $$
 declare n int;
 begin
-  if not public.is_admin() then raise exception 'admins only'; end if;
+  if not public.can_curate() then raise exception 'curators only'; end if;
   insert into public.topic_links (topic, item_type, item_ref, role, weight, source, status)
   select distinct tt.topic, 'book_item', bi.id::text, 'read_more', 1, 'rule', 'draft'
   from public.book_items bi cross join lateral unnest(bi.tags) g(tag)
