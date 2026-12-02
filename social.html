@@ -3,8 +3,8 @@
 <title>Social Skills · Helper Academy</title><link rel="icon" href="assets/icons/brilliant.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/app.css">
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261202b"></script>
-<script src="js/lang.js?v=20261202a"></script><script src="js/socialdata.js?v=20261202b"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261202c"></script>
+<script src="js/lang.js?v=20261202a"></script><script src="js/socialdata.js?v=20261202b"></script><script src="js/topics.js?v=20261202a"></script>
 <style>
 .sk-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
 .sk-head h1{margin:0}.sk-head p{margin:4px 0 0;color:var(--muted);max-width:66ch}
@@ -106,13 +106,15 @@ dialog.sk-dlg::backdrop{background:rgba(20,24,40,.55)}
   function open(id) {
     const m = M.find(x => x.id === id); if (!m) return;
     const others = shuffle(M.filter(x => x.id !== id).map(x => x.pr)).slice(0, 2);
-    S = { m, order: shuffle(m.o.map((_, i) => i)), pick: null, prOpts: shuffle([m.pr, ...others]), prPick: null, step: 1, t0: Date.now(), saved: false };
+    S = { m, order: shuffle(m.o.map((_, i) => i)), pick: null, prOpts: shuffle([m.pr, ...others]), prPick: null, step: 1, t0: Date.now(), saved: false, traps: {} };
     draw(); if (!dlg.open) dlg.showModal();
+    // 🪤 thinking traps behind the wrong choices (from the Topics layer)
+    if (window.Topics) { const me = S; Topics.traps("social_option", m.o.map((_, i) => `${m.id}:o${i}`)).then(t => { me.traps = t; if (S === me && S.step > 1) draw(); }).catch(() => {}); }
   }
   function draw() {
     const m = S.m, chosen = S.pick != null ? m.o[S.pick] : null, top = Math.max(...m.o.map(o => o.p));
     let body = `<div class="sk-step"><h3>1 · What would you do?</h3>${S.order.map(i => { const o = m.o[i], done = S.step > 1;
-      return `<button type="button" class="sk-o ${done ? "p" + o.p : ""} ${done && S.pick === i ? "mine" : ""}" data-pick="${i}" ${done ? 'aria-disabled="true"' : ""}>${esc(o.t)}${done ? `<span class="pts">${o.p === top ? "⭐ smartest" : o.p === 2 ? "👍 fine" : o.p === 1 ? "😬 awkward" : "💥 hurts"}</span><small>${esc(o.why)}</small>` : ""}</button>`; }).join("")}</div>`;
+      return `<button type="button" class="sk-o ${done ? "p" + o.p : ""} ${done && S.pick === i ? "mine" : ""}" data-pick="${i}" ${done ? 'aria-disabled="true"' : ""}>${esc(o.t)}${done ? `<span class="pts">${o.p === top ? "⭐ smartest" : o.p === 2 ? "👍 fine" : o.p === 1 ? "😬 awkward" : "💥 hurts"}</span><small>${esc(o.why)}</small>${o.p < 2 ? (S.traps[`${m.id}:o${i}`] || []).map(f => Topics.trapChip(f)).join("") : ""}` : ""}</button>`; }).join("")}</div>`;
     if (S.step >= 2) body += `<div class="sk-step"><h3>2 · 💡 Why does the smartest move work?</h3>${S.prOpts.map((p, i) => { const st = S.step > 2 ? (p === m.pr ? "p3" : S.prPick === i ? "p0" : "") : "";
       return `<button type="button" class="sk-o ${st}" data-pr="${i}" ${S.step > 2 ? 'aria-disabled="true"' : ""}>${esc(p)}</button>`; }).join("")}</div>`;
     if (S.step >= 3) body += result();
@@ -126,8 +128,17 @@ dialog.sk-dlg::backdrop{background:rgba(20,24,40,.55)}
     const others = tot ? `<h3>👥 What others chose first</h3><div class="sk-others">${m.o.map(o => { const n = st[o.t] || 0, q = Math.round(n / tot * 100); return `<div><span>${esc(o.t)}</span><i><b style="width:${q}%"></b></i><span>${q}%</span></div>`; }).join("")}</div>` : "";
     return `<div class="sk-step" id="res"><h3>3 · 🏁 Your score</h3><div class="sk-big">${p} / 5</div>
       <div class="sk-pts"><div><span>🤝 Your move</span><b>${m.o[S.pick].p}/3</b></div><div><span>💡 Knew why it works</span><b>${S.prOk ? 2 : 0}/2</b></div></div>
-      <p class="sk-rule">✨ Remember: ${esc(m.pr)}</p>${others}<p class="sk-hint">${S.saved ? "✓ Saved" : "Saving…"}</p>
+      <p class="sk-rule">✨ Remember: ${esc(m.pr)}</p><div id="tpTrap">${S.trapHTML || ""}</div>${others}<div id="tpConn">${S.connHTML || ""}</div><p class="sk-hint">${S.saved ? "✓ Saved" : "Saving…"}</p>
       <div class="tg-row" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-again>↺ Try again</button>${nx ? `<button type="button" class="btn primary" data-open="${nx.id}">Next: ${nx.e} ${esc(nx.t)} →</button>` : ""}</div></div>`;
+  }
+  // after the score: the trap behind a wrong pick + everything connected to this moment (idioms, quotes, videos, books)
+  async function extras() {
+    if (!window.Topics) return; const me = S, m = me.m, ref = `${m.id}:o${me.pick}`;
+    if (!Object.keys(me.traps).length) me.traps = await Topics.traps("social_option", m.o.map((_, i) => `${m.id}:o${i}`)).catch(() => ({}));
+    const f = m.o[me.pick].p < 2 ? (me.traps[ref] || [])[0] : null;
+    if (f) me.trapHTML = await Topics.trapCard(f);
+    const d = document.createElement("div"); await Topics.panel(d, [["social_move", m.id], ["social_option", ref]], { skipRoles: f ? ["fallacy"] : [] }); me.connHTML = d.innerHTML;
+    if (S === me && S.step === 3) { const a = IN.querySelector("#tpTrap"), b = IN.querySelector("#tpConn"); if (a) a.innerHTML = me.trapHTML || ""; if (b) b.innerHTML = me.connHTML || ""; }
   }
   async function save() {
     const m = S.m, row = { move: m.id, grp: m.g, choice: m.o[S.pick].t, choice_pts: m.o[S.pick].p, principle_ok: S.prOk, points: points(), seconds: Math.round((Date.now() - S.t0) / 1000) };
@@ -144,7 +155,7 @@ dialog.sk-dlg::backdrop{background:rgba(20,24,40,.55)}
     if (t.closest("[data-again]")) { open(S.m.id); return; }
     const sy = t.closest("[data-say]"); if (sy) { const [c, f] = sy.dataset.say.split("|"), L = Lang.mine().find(l => l.code === c), u = new SpeechSynthesisUtterance(tr(c, S.m.id, f)); u.lang = (L && L.tts_lang) || c; speechSynthesis.cancel(); speechSynthesis.speak(u); return; }
     const pk = t.closest("[data-pick]"); if (pk && S.step === 1) { S.pick = +pk.dataset.pick; S.step = 2; draw(); return; }
-    const pr = t.closest("[data-pr]"); if (pr && S.step === 2) { S.prPick = +pr.dataset.pr; S.prOk = S.prOpts[S.prPick] === S.m.pr; S.step = 3; draw(); save(); return; }
+    const pr = t.closest("[data-pr]"); if (pr && S.step === 2) { S.prPick = +pr.dataset.pr; S.prOk = S.prOpts[S.prPick] === S.m.pr; S.step = 3; draw(); save(); extras(); return; }
   });
   dlg.addEventListener("close", () => { S = null; });
   document.getElementById("groups").onclick = e => { const c = e.target.closest("[data-open]"); if (c) open(c.dataset.open); };

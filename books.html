@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Books · Helper Academy</title><link rel="icon" href="assets/icons/brilliant.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261202c"></script>
+<script src="js/lang.js?v=20261202a"></script><script src="js/socialdata.js?v=20261202b"></script><script src="js/topics.js?v=20261202a"></script>
+<style>
+.bk-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:10px}.bk-head h1{margin:0}.bk-head p{margin:4px 0 0;color:var(--muted);max-width:68ch}
+.bk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.bk-card{background:var(--sheet);border:1.5px solid var(--rule);border-radius:16px;padding:12px;display:grid;gap:6px}
+.bk-card a.t{font:800 1.08rem var(--f-display);color:var(--ink);text-decoration:none}.bk-card a.t:hover{text-decoration:underline}
+.bk-meta{display:flex;gap:6px;flex-wrap:wrap;font:700 .8rem var(--f-body);color:var(--muted)}
+.chip{display:inline-block;font:700 .76rem var(--f-body);padding:1px 8px;border-radius:999px;background:var(--paper);border:1px solid var(--rule);margin:1px;color:var(--ink);text-decoration:none}
+a.chip:hover{border-color:var(--accent)}
+.bk-lock{font:800 .78rem var(--f-body);padding:2px 9px;border-radius:999px;background:#FFF1C2;color:#7A5A00;justify-self:start}
+.bk-pub{font:800 .78rem var(--f-body);padding:2px 9px;border-radius:999px;background:var(--good-soft,#DDF3E6);color:var(--good,#1E7F4F);justify-self:start}
+table.bk{width:100%;border-collapse:collapse;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+table.bk th,table.bk td{padding:7px 9px;border-bottom:1px solid var(--rule);text-align:left;font-size:.92rem;vertical-align:top}
+table.bk th{font:800 .74rem var(--f-body);color:var(--muted);text-transform:uppercase;background:var(--paper)}table.bk a{color:var(--ink);font-weight:800}
+.bk-crumb{font:700 .9rem var(--f-body);color:var(--muted)}.bk-crumb a{color:var(--accent)}
+.bk-read{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}@media (max-width:900px){.bk-read{grid-template-columns:1fr}}
+.bk-pt{background:var(--sheet);border:1.5px solid var(--rule);border-radius:14px;padding:12px;display:grid;gap:6px;margin-bottom:10px}
+.bk-pt p{margin:0;font:400 1.06rem/1.65 var(--f-body)}.bk-pt .tm{font:800 .75rem var(--f-body);color:var(--muted)}
+.bk-tr{font:500 1.05rem/1.8 var(--f-ar,system-ui);background:var(--paper);border-radius:10px;padding:8px 10px;margin:0}
+.bk-cur{background:#FFFBEA;border:1.5px solid #E0B84A;border-radius:14px;padding:12px;display:grid;gap:8px;margin-bottom:12px}
+.bk-cur select,.bk-cur input{font:600 .88rem var(--f-body);padding:5px 7px;border:1.5px solid var(--rule);border-radius:8px;max-width:100%}
+.bk-flag{font-size:.88rem;background:#fff;border-radius:8px;padding:6px 8px}
+.bk-nav{display:flex;gap:8px;justify-content:space-between;margin:10px 0}
+</style>
+</head><body>
+<div class="wrap" style="max-width:1150px">
+  <div class="bk-head"><div id="hd"></div><div id="langMount" style="flex:1 1 100%"></div></div>
+  <div id="main"></div>
+</div>
+<script>
+(async () => {
+  const P = await App.requireUser(), C = App.client, esc = App.esc;
+  const q = new URLSearchParams(location.search), BOOK = q.get("book"), ITEM = q.get("item");
+  const CUR = await Topics.curator();
+  const shows = () => (window.Lang ? Lang.mine() : []).filter(l => l.show || l.hear);
+  const en = o => (o && (o.en || o.ar)) || "";
+  const tr = (o, cls) => shows().filter(l => l.code !== "en" && o && o[l.code]).map(l => `<p class="${cls}" lang="${l.code}" dir="${l.dir}">${l.show ? `${l.flag} ${esc(o[l.code])}` : l.flag}${l.hear ? ` <button type="button" class="tp-say" data-say="${esc(o[l.code])}" data-lang="${esc(l.tts_lang || l.code)}" aria-label="Hear it">🔊</button>` : ""}</p>`).join("");
+  const mmss = ms => ms == null ? "" : `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
+  const RIGHTS = { unknown: "Rights not checked", permitted: "Permission given", public_domain: "Public domain", own: "Our own" };
+
+  async function index() {
+    document.getElementById("hd").innerHTML = `<span class="eyebrow">Library</span><h1>📚 Books</h1><p>Big ideas from books, split into short parts, each linked to the topics it teaches.</p>`;
+    const [b, c] = await Promise.all([C.from("books").select("*").order("created_at", { ascending: false }), C.rpc("book_counts")]);
+    const N = new Map((c.data || []).map(r => [r.book_id, r])), books = b.data || [];
+    let h = CUR ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><a class="btn" href="import.html">📥 Import files</a><a class="btn" href="topics.html#tags">🏷️ Tag map</a></div>` : "";
+    if (!books.length) h += `<div class="card"><p style="margin:0">${CUR ? "No books yet — import the JSON files to start." : "No books are open yet."}</p></div>`;
+    h += `<div class="bk-list">${books.map(x => { const n = N.get(x.id) || { items: 0, reviewed: 0, flagged: 0, kinds: {} };
+      return `<div class="bk-card"><a class="t" href="?book=${esc(x.id)}" dir="auto">📘 ${esc(x.title)}</a>${x.title_en ? `<span>${esc(x.title_en)}</span>` : ""}${x.author ? `<span class="bk-meta">${esc(x.author)}</span>` : ""}
+        <div class="bk-meta"><span>${n.items} parts</span>${CUR ? `<span>· ${n.reviewed} reviewed</span><span>· ${n.flagged} with flags</span>` : ""}</div>
+        <div>${Object.entries(n.kinds || {}).map(([k, v]) => `<span class="chip">${esc(k)} ${v}</span>`).join("")}</div>
+        ${CUR ? `${x.public ? `<span class="bk-pub">🌍 Open to students</span>` : `<span class="bk-lock">🔒 Only you see this</span>`}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select data-rights="${esc(x.id)}">${Object.entries(RIGHTS).map(([k, v]) => `<option value="${k}" ${x.rights === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+          <button class="btn small" type="button" data-pub="${esc(x.id)}" data-v="${x.public ? 0 : 1}">${x.public ? "Make private" : "Open to students"}</button></div>` : ""}</div>`; }).join("")}</div>`;
+    const M = document.getElementById("main"); M.innerHTML = h;
+    M.onchange = async e => { const s = e.target.closest("[data-rights]"); if (!s) return; const { error } = await C.from("books").update({ rights: s.value }).eq("id", s.dataset.rights); App.status(error ? error.message : "✓ Saved", !error); };
+    M.onclick = async e => { const b = e.target.closest("[data-pub]"); if (!b) return; const row = books.find(x => x.id === b.dataset.pub);
+      if (b.dataset.v === "1" && row.rights === "unknown" && !confirm("The rights for this book are not checked yet. Open it to students anyway?")) return;
+      const { error } = await C.from("books").update({ public: b.dataset.v === "1" }).eq("id", b.dataset.pub); if (error) App.status(error.message); else index(); };
+  }
+
+  async function book(id) {
+    const [{ data: b }, { data: items }] = await Promise.all([C.from("books").select("*").eq("id", id).maybeSingle(), C.from("book_items").select("id,kind,item_number,title,tags,flags,status").eq("book_id", id).order("item_number")]);
+    if (!b) { document.getElementById("main").innerHTML = `<div class="card"><p>Book not found. <a href="books.html">All books</a></p></div>`; return; }
+    document.getElementById("hd").innerHTML = `<div class="bk-crumb"><a href="books.html">📚 Books</a></div><h1 dir="auto">📘 ${esc(b.title)}</h1>${CUR && !b.public ? `<span class="bk-lock">🔒 Only you see this book</span>` : ""}`;
+    const list = items || [];
+    document.getElementById("main").innerHTML = list.length ? `<table class="bk"><tr><th>#</th><th>Part</th><th>Kind</th><th>Tags</th>${CUR ? "<th>Flags</th><th>Status</th>" : ""}</tr>${list.map(x => `<tr>
+      <td>${x.item_number ?? ""}</td><td><a href="?item=${esc(x.id)}">${esc(en(x.title))}</a>${tr(x.title, "bk-meta")}</td><td><span class="chip">${esc(x.kind)}</span></td><td>${x.tags.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</td>
+      ${CUR ? `<td>${x.flags.length || ""}</td><td>${esc(x.status)}</td>` : ""}</tr>`).join("")}</table>` : `<div class="card"><p>No parts are open yet.</p></div>`;
+  }
+
+  async function item(id) {
+    const { data: x } = await C.from("book_items").select("*").eq("id", id).maybeSingle();
+    if (!x) { document.getElementById("main").innerHTML = `<div class="card"><p>Not found, or not open yet. <a href="books.html">All books</a></p></div>`; return; }
+    const [{ data: b }, { data: sib }, { data: tt }, { data: tops }] = await Promise.all([
+      C.from("books").select("id,title,public").eq("id", x.book_id).maybeSingle(),
+      C.from("book_items").select("id,item_number").eq("book_id", x.book_id).order("item_number"),
+      x.tags.length ? C.from("topic_tags").select("tag,en,topic").in("tag", x.tags) : { data: [] },
+      CUR ? C.from("topics").select("key,name").order("key") : { data: [] }]);
+    const i = (sib || []).findIndex(s => s.id === id), prev = sib && sib[i - 1], next = sib && sib[i + 1];
+    document.getElementById("hd").innerHTML = `<div class="bk-crumb"><a href="books.html">📚 Books</a> › <a href="?book=${esc(x.book_id)}" dir="auto">${esc(b ? b.title : "Book")}</a></div>
+      <h1>${esc(en(x.title))}</h1>${tr(x.title, "bk-tr")}<div style="margin-top:6px"><span class="chip">${esc(x.kind)}</span>${(tt || []).map(t => t.topic ? `<a class="chip" href="topics.html?k=${esc(t.topic)}">🧩 ${esc(t.en || t.tag)}</a>` : `<span class="chip">${esc(t.en || t.tag)}</span>`).join("")}</div>`;
+    const pts = x.points.length ? x.points : [{ t: x.body }];
+    let left = pts.map(p => `<div class="bk-pt">${p.s != null ? `<span class="tm">⏱ ${mmss(p.s)}–${mmss(p.e)}</span>` : ""}${p.t.en ? `<p>${esc(p.t.en)} <button type="button" class="tp-say" data-say="${esc(p.t.en)}" data-lang="en-US" aria-label="Hear it">🔊</button></p>` : ""}${tr(p.t, "bk-tr")}${!p.t.en ? `<p dir="auto">${esc(en(p.t))}</p>` : ""}</div>`).join("");
+    left += `<div class="bk-nav">${prev ? `<a class="btn" href="?item=${esc(prev.id)}">← Previous part</a>` : "<span></span>"}${next ? `<a class="btn primary" href="?item=${esc(next.id)}">Next part →</a>` : ""}</div>`;
+    let right = "";
+    if (CUR) right += `<div class="bk-cur"><b>🗂️ Curator</b>
+      <div>Status: <select id="st">${["draft", "reviewed", "hidden"].map(s => `<option ${x.status === s ? "selected" : ""}>${s}</option>`).join("")}</select> ${b && !b.public ? `<span class="bk-lock">🔒 book is private</span>` : ""}</div>
+      ${x.flags.length ? `<div><b>⚠️ ${x.flags.length} review flag${x.flags.length === 1 ? "" : "s"} from the transcript</b>${x.flags.map(f => `<div class="bk-flag" dir="auto">“${esc(f.ex)}”${f.sug ? ` → ${esc(f.sug)}` : ""}${f.conf != null ? ` · ${f.conf}%` : ""}${f.s != null ? ` · ⏱ ${mmss(f.s)}` : ""}</div>`).join("")}</div>` : ""}
+      <div><b>＋ Link to a topic</b><br><select id="lt">${(tops || []).map(t => `<option value="${esc(t.key)}">${esc(t.key)} — ${esc(t.name)}</option>`).join("")}</select>
+        <select id="lr">${Topics.ROLES.map(([r, n]) => `<option value="${r}" ${r === "read_more" ? "selected" : ""}>${esc(n)}</option>`).join("")}</select> <button class="btn small primary" type="button" id="la">Link</button></div>
+      <div style="font-size:.8rem;color:var(--muted)">Item id: <code>${esc(x.id)}</code> · ${esc(x.content_status)}</div></div>`;
+    right += `<div id="conn"></div>`;
+    document.getElementById("main").innerHTML = `<div class="bk-read"><div>${left}</div><div>${right}</div></div>`;
+    Topics.panel(document.getElementById("conn"), [["book_item", id]], { max: 3, emptyHTML: CUR ? `<p style="color:var(--muted);font-weight:700">Not linked to a topic yet (or only as a draft — review it on the topic page).</p>` : "" });
+    if (CUR) {
+      document.getElementById("st").onchange = async e => { const { error } = await C.from("book_items").update({ status: e.target.value }).eq("id", id); App.status(error ? error.message : "✓ Saved", !error); };
+      document.getElementById("la").onclick = async () => { const row = { topic: document.getElementById("lt").value, item_type: "book_item", item_ref: id, role: document.getElementById("lr").value, status: "reviewed", source: "manual" };
+        const { error } = await C.from("topic_links").upsert(row, { onConflict: "topic,item_type,item_ref,role" }); App.status(error ? error.message : "✓ Linked", !error); if (!error) item(id); };
+    }
+  }
+
+  const draw = () => ITEM ? item(ITEM) : BOOK ? book(BOOK) : index();
+  if (window.Lang) { await Lang.load().catch(() => {}); Lang.picker(document.getElementById("langMount"), draw); }
+  draw();
+})();
+</script>
+</body></html>
