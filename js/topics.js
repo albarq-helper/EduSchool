@@ -125,7 +125,7 @@
     .tp-topic{font:800 .86rem var(--f-body);padding:3px 10px;border-radius:999px;background:var(--accent-soft,#E6ECFB);color:var(--accent,#2347C5);text-decoration:none}
     .tp-role h4{margin:0 0 4px;font:800 .92rem var(--f-body)}.tp-role ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
     .tp-role li{background:var(--paper,#F7F8FB);border-radius:10px;padding:7px 10px;display:grid;gap:2px}.tp-role li small{color:var(--muted,#5E6A80);font-weight:600}
-    .tp-role li a{color:inherit;text-decoration:none}.tp-role li a:hover b{text-decoration:underline}.tp-role video{width:100%;max-width:360px;border-radius:10px;margin-top:4px}
+    .tp-role li a{color:inherit;text-decoration:none}.tp-role li a:hover b{text-decoration:underline}.tp-role video{width:auto;max-width:100%;max-height:420px;border-radius:10px;margin-top:4px;background:#000}
     .tp-moreN,.tp-hint{font:700 .8rem var(--f-body);color:var(--muted,#5E6A80)}
     .tp-tr{display:block;font:600 .92rem/1.6 var(--f-ar,system-ui);color:var(--ink,#1B2333)}.tp-wtr{font-size:.9rem}
     .tp-say{all:unset;cursor:pointer;font-size:.95rem}.tp-draft{font:800 .72rem var(--f-body);padding:1px 7px;border-radius:999px;background:#FFF1C2;color:#7A5A00}
