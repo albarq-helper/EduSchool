@@ -116,8 +116,8 @@
       if (day >= 6 || fish <= 0) { const alive = fish >= 8;
         root.innerHTML = `<p class="tg-big">${alive ? "🐟🐟🐟" : "🏜️"}</p><p>You caught <b>${mine}</b> fish. The lake has <b>${Math.max(0, fish)}</b> fish left. ${alive ? "The lake will feed the village next year too!" : "The lake is almost empty — next year nobody eats."}</p><ul>${log.join("")}</ul>`;
         return done({ good: alive, data: { mine, left: Math.max(0, fish) }, note: `Caught ${mine}, lake left ${Math.max(0, fish)}` }); }
-      root.innerHTML = `<p>Day ${day + 1} of 6. The lake has <b>${fish}</b> fish 🐟. If at least half are left, they have babies overnight.</p><p>How many will you catch today?</p>${btns(["1", "2", "3", "4"])}<ul>${log.join("")}</ul>`;
-      root.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const me = +b.dataset.c + 1, others = me >= 3 ? 3 : 2, take = Math.min(fish, me + others * 3);
+      root.innerHTML = `<p>Day ${day + 1} of 6. The lake has <b>${fish}</b> fish 🐟. If at least half are left, they have babies overnight.</p><p>How many will you catch today? (The other three families watch you and do the same.)</p>${btns(["1", "2", "3", "4"])}<ul>${log.join("")}</ul>`;
+      root.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const me = +b.dataset.c + 1, others = Math.min(3, me), take = Math.min(fish, me + others * 3);   // the other families copy you
         fish -= take; mine += Math.min(me, take); if (fish >= 10) fish = Math.min(20, fish + Math.floor(fish / 2)); else if (fish > 0) fish = fish + 1;
         log.push(`<li>Day ${day + 1}: you ${me}, each other family ${others} → lake ${Math.max(0, fish)}</li>`); day++; draw(); });
     }; draw();
