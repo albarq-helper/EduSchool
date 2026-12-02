@@ -62,7 +62,7 @@ table.tc select{font:600 .85rem var(--f-body);padding:4px;border-radius:8px;bord
   const fieldOpts = sel => `<option value="">— no field (abstract) —</option>${[...FLD.values()].map(f => `<option value="${esc(f.key)}" ${f.key === sel ? "selected" : ""}>${esc(f.icon)} ${esc(f.name)}</option>`).join("")}`;
   const descendants = key => { const out = []; const walk = (k, d) => kids(k).filter(isIdea).forEach(c => { out.push({ t: c, d }); if (d < 8) walk(c.key, d + 1); }); walk(key, 1); return out; };
   async function said(key, el) { const { data } = await C.rpc("idea_sources", { p_topic: key }); const r = data && data[0]; if (!el || !r) return;
-    el.textContent = `said by ${r.sources} source${r.sources == 1 ? "" : "s"}${r.fields ? ` · in ${r.fields} field${r.fields == 1 ? "" : "s"}` : ""}${r.levels ? ` · ${r.levels} version${r.levels == 1 ? "" : "s"}` : ""}`; }
+    el.textContent = `said by ${r.sources} source${r.sources == 1 ? "" : "s"}${r.fields && r.levels ? ` · in ${r.fields} field${r.fields == 1 ? "" : "s"}` : ""}${r.levels ? ` · ${r.levels} version${r.levels == 1 ? "" : "s"}` : ""}`; }
   const kids = key => TOP.filter(t => t.parent === key);
   const T = () => Topics.trs();
   const tname = async (t) => `${esc(t.name)}${Topics.trLines(await T(), "topic", t.key, "name")}`;
