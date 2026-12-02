@@ -42,7 +42,7 @@ details.im-fmt{background:var(--sheet);border:1.5px solid var(--rule);border-rad
       <p><b>1 · Book items (schema v2)</b> — one item per file, like <i>001-lens-what-is-inside-shapes-what-you-see.json</i>. Needed: <code>schema_version</code>, <code>id</code>, <code>book_id</code>, <code>kind</code> (principle, story, fallacy, trait, quote…), <code>title</code> {en, ar}, and <code>points</code> or <code>english</code>/<code>arabic</code>. Tags, tag labels, related topics and review flags are kept. A file may also hold a list of items.</p>
       <p><b>2 · Thinking traps</b> — <code>{"type":"fallacies","items":[…]}</code> or a list where each item has <code>key</code> and <code>name</code>, plus any of <code>kid_explain</code>, <code>example</code>, <code>say_it</code>, <code>aka</code>, <code>icon</code>, <code>min_age</code>, and <code>ar</code>/other language objects with the same fields. Each becomes a thinking-trap card and its own topic.</p>
       <p><b>Shared ideas.</b> A book item can list the ideas it says: <code>"ideas": ["idea.be-patient", "idea.mistakes-are-allowed"]</code>. Each becomes a draft "says it" link, so the same idea from different books, posts and people is bound together instead of copied. The source can say what it is: <code>"source": {"kind": "post", "author": "…", "url": "…"}</code> (book, post, article, video, talk, collection).</p>
-      <p><b>3 · Topics and ideas</b> — <code>{"type":"topics","items":[{"key":"anger.losing-temper","name":"Losing your temper","parent":"anger","kid_line":"…","tags":["anger"]}, {"key":"idea.be-patient","kind":"idea","name":"Be patient","parent":"self-control"}]}</code>. A key starting with <code>idea.</code> is a shared idea.</p>
+      <p><b>3 · Topics and ideas</b> — <code>{"type":"topics","items":[{"key":"anger.losing-temper","name":"Losing your temper","parent":"anger","kid_line":"…","tags":["anger"]}, {"key":"idea.be-patient","kind":"idea","name":"Be patient","parent":"self-control"}]}</code>. A key starting with <code>idea.</code> is a shared idea. Ideas nest: give a field version its abstract idea as <code>parent</code> and a <code>field</code> (self, kids, parenting, teaching, relationships, workplace, animals, sport), e.g. <code>{"key":"idea.be-patient.workplace","parent":"idea.be-patient","field":"workplace","name":"Give new staff time to learn"}</code>.</p>
       <p>Any other shape is listed under "Not recognised" with its fields, so it can be added.</p>
     </details>
   </div>
@@ -108,7 +108,7 @@ details.im-fmt{background:var(--sheet);border:1.5px solid var(--rule);border-rad
     const err = []; const key = String(o.key || "").toLowerCase().trim();
     if (!/^[a-z0-9][a-z0-9.\-]{1,80}$/.test(key)) err.push("key must be like anger.losing-temper");
     if (!o.name) err.push("name is empty");
-    return { err, file, row: { key, kind: o.kind === "idea" || key.startsWith("idea.") ? "idea" : "theme", name: typeof o.name === "string" ? o.name : o.name.en || "", parent: o.parent || null, kid_line: txt(o.kid_line), icon: txt(o.icon), min_age: Number.isInteger(o.min_age) ? o.min_age : 0 }, tags: (o.tags || []).map(String) };
+    return { err, file, row: { key, kind: o.kind === "idea" || key.startsWith("idea.") ? "idea" : "theme", field: typeof o.field === "string" && /^[a-z][a-z\-]{1,30}$/.test(o.field) ? o.field : null, name: typeof o.name === "string" ? o.name : o.name.en || "", parent: o.parent || null, kid_line: txt(o.kid_line), icon: txt(o.icon), min_age: Number.isInteger(o.min_age) ? o.min_age : 0 }, tags: (o.tags || []).map(String) };
   }
 
   async function read(files) {
@@ -172,7 +172,8 @@ details.im-fmt{background:var(--sheet);border:1.5px solid var(--rule);border-rad
       await up("topic_tags", labels, "tag", 500, step);
       if (bare.length) { const { error } = await C.from("topic_tags").upsert(bare, { onConflict: "tag", ignoreDuplicates: true }); if (error) throw new Error("topic_tags: " + error.message); step(bare.length); }
       await up("book_items", R.items.map(x => x.row), "id", 80, step);
-      await up("topics", topics.filter(t => !t.parent), "key", 200, step); await up("topics", topics.filter(t => t.parent), "key", 200, step);
+      const depth = t => { let d = 0, p = t.parent; while (p && d < 10) { const q = topics.find(x => x.key === p); if (!q) break; d++; p = q.parent; } return d; };
+      for (let d = 0; d <= 10; d++) { const lv = topics.filter(t => depth(t) === d); if (lv.length) await up("topics", lv, "key", 200, () => {}); } step(topics.length);
       await up("fallacies", R.fallacies.map(f => f.row), "key", 200, step);
       await up("topics", ftopics, "key", 200, step);
       if (flinks.length) { const { error } = await C.from("topic_links").upsert(flinks, { onConflict: "topic,item_type,item_ref,role", ignoreDuplicates: true }); if (error) throw new Error("topic_links: " + error.message); step(flinks.length); }
