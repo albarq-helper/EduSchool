@@ -77,7 +77,7 @@
       const v = D.words.get(r.item_ref); if (!v) return "";
       const show = new Set(langs().filter(l => l.show).map(l => l.code));
       const tl = (window.Lang ? Lang.lines(v) : []).filter(x => show.has(x.code)).map(x => `<span class="tp-tr" lang="${esc(x.code)}" dir="${esc(x.dir)}">${x.flag} ${esc(x.term)}${x.meaning ? ` — ${esc(x.meaning)}` : ""}</span>`).join("");
-      return `<li data-hw="${esc(v.headword.toLowerCase())}"><b>${esc(v.emoji || "")} ${esc(v.headword)}</b> <button type="button" class="tp-say" data-say="${esc(v.headword)}" data-lang="en-US" aria-label="Hear it">🔊</button>${st}${v.meaning ? `<small>${esc(v.meaning)}</small>` : ""}${tl ? `<div class="tp-wtr">${tl}</div>` : ""}</li>`;
+      return `<li data-hw="${esc(v.headword.toLowerCase())}"><span><b>${esc(v.emoji || "")} ${esc(v.headword)}</b> <button type="button" class="tp-say" data-say="${esc(v.headword)}" data-lang="en-US" aria-label="Hear it">🔊</button>${st}</span>${v.meaning ? `<small>${esc(v.meaning)}</small>` : ""}${tl ? `<div class="tp-wtr">${tl}</div>` : ""}</li>`;
     }
     if (r.item_type === "fallacy") { const f = D.F.get(r.item_ref); return f ? `<li><a href="topics.html?k=fallacy.${esc(f.key)}"><b>${esc(f.icon)} ${esc(f.name)}</b></a>${st}<small>${esc(f.kid_explain)}</small>${trLines(T, "fallacy", f.key, "name")}</li>` : ""; }
     if (r.item_type === "social_move" || r.item_type === "social_option") {

@@ -286,7 +286,8 @@ on conflict do nothing;
 
 insert into public.topic_links (topic, item_type, item_ref, role, weight, status)
 select 'anger.losing-temper', 'word', w.id::text, 'quote',
-  case when w.headword ilike 'Beneath anger%' or w.headword ilike 'You are at your strongest%' or w.headword ilike 'When anger rises%' then 7 else 3 end, 'reviewed'
+  case when w.headword ilike 'Beneath anger%' or w.headword ilike 'You are at your strongest%' or w.headword ilike 'When anger rises%' then 7 else 3 end,
+  case when w.headword ilike 'Beneath anger%' or w.headword ilike 'You are at your strongest%' or w.headword ilike 'When anger rises%' then 'reviewed' else 'draft' end   -- the rest wait in the review queue
 from public.words w
 where 'Saying' = any (w.tags) and exists (select 1 from unnest(w.tags) g(t) where g.t like '⇄ Calm vs. angry%')
 on conflict do nothing;

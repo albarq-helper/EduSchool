@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261202c"></script>
-<script src="js/lang.js?v=20261202a"></script><script src="js/socialdata.js?v=20261202b"></script><script src="js/topics.js?v=20261202a"></script>
+<script src="js/lang.js?v=20261202a"></script><script src="js/socialdata.js?v=20261202b"></script><script src="js/topics.js?v=20261202b"></script>
 <style>
 .tc-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:10px}.tc-head h1{margin:0}.tc-head p{margin:4px 0 0;color:var(--muted);max-width:68ch}
 .tc-tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
@@ -15,7 +15,7 @@
 .tc-root li a:hover{background:var(--accent-soft)}.tc-n{font:800 .75rem var(--f-body);color:var(--muted)}.tc-d{font:800 .7rem var(--f-body);padding:0 6px;border-radius:999px;background:#FFF1C2;color:#7A5A00}
 .tc-sec{margin-top:22px}.tc-sec h2{margin:0 0 8px}
 .tc-crumb{font:700 .9rem var(--f-body);color:var(--muted)}.tc-crumb a{color:var(--accent)}
-.tc-big{display:flex;gap:12px;align-items:center}.tc-big span{font-size:2.6rem}.tc-big h1{margin:0}
+.tc-big{display:flex;gap:12px;align-items:center}.tc-big>span{font-size:2.6rem}.tc-big h1{margin:0}
 .tc-kid{font:600 1.05rem/1.5 var(--f-body);margin:6px 0}
 .tc-subs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .tc-q{background:#FFFBEA;border:1.5px solid #E0B84A;border-radius:14px;padding:12px;display:grid;gap:8px}
@@ -71,7 +71,7 @@ table.tc select{font:600 .85rem var(--f-body);padding:4px;border-radius:8px;bord
       document.getElementById("match").onclick = async () => { const m = document.getElementById("matchMsg"); m.textContent = "Matching…"; const { data, error } = await C.rpc("topic_match_tags"); m.textContent = error ? "⚠️ " + error.message : `✓ ${data} new draft links`; await loadTopics(); }; }
     if (location.hash === "#tags") setTimeout(() => document.getElementById("tags")?.scrollIntoView(), 300);
   }
-  const opts = (sel, none) => `${none ? `<option value="">${none}</option>` : ""}${TOP.map(t => `<option value="${esc(t.key)}" ${t.key === sel ? "selected" : ""}>${esc(t.key)} — ${esc(t.name)}</option>`).join("")}`;
+  const opts = (sel, none) => `${none ? `<option value="">${none}</option>` : ""}${[...TOP].sort((a, b) => a.key.localeCompare(b.key)).map(t => `<option value="${esc(t.key)}" ${t.key === sel ? "selected" : ""}>${esc(t.key)} — ${esc(t.name)}</option>`).join("")}`;
   async function tags() {
     const { data } = await C.rpc("topic_tag_counts"); const el = document.getElementById("tagT");
     if (!data || !data.length) { el.innerHTML = `<p>No tags yet — they arrive with the books.</p>`; return; }
