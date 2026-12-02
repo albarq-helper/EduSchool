@@ -1,0 +1,167 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Social Skills · Helper Academy</title><link rel="icon" href="assets/icons/brilliant.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261202b"></script>
+<script src="js/lang.js?v=20261202a"></script><script src="js/socialdata.js?v=20261202a"></script>
+<style>
+.sk-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.sk-head h1{margin:0}.sk-head p{margin:4px 0 0;color:var(--muted);max-width:66ch}
+.sk-prof{display:grid;grid-template-columns:auto 1fr;gap:14px 20px;align-items:center;background:var(--sheet);border:1.5px solid var(--rule);border-radius:18px;padding:16px;margin:12px 0 16px}
+.sk-lvl{font:800 2.6rem var(--f-display);text-align:center;line-height:1}.sk-lvl small{display:block;font:800 .85rem var(--f-body);color:var(--muted);margin-top:6px}
+.sk-bars{display:grid;gap:6px}
+.sk-bar{display:grid;grid-template-columns:190px 1fr 70px;gap:8px;align-items:center;font:700 .88rem var(--f-body)}
+.sk-bar i{display:block;height:12px;border-radius:999px;background:var(--chip,#EEF1F6);overflow:hidden}.sk-bar i b{display:block;height:100%;background:#2FA36B}
+.sk-bar span:last-child{text-align:right;color:var(--muted)}
+@media (max-width:640px){.sk-prof{grid-template-columns:1fr}.sk-bar{grid-template-columns:130px 1fr 60px}}
+.sk-g{margin:18px 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.sk-g h2{margin:0;font:800 1.2rem var(--f-display)}.sk-g span{color:var(--muted);font-weight:700;font-size:.9rem}
+.sk-gtr{font:700 .9rem var(--f-ar,system-ui);color:var(--muted)}
+.sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.sk-card{all:unset;cursor:pointer;background:var(--sheet);border:1.5px solid var(--rule);border-radius:14px;padding:11px;display:grid;gap:4px;position:relative}
+.sk-card:hover,.sk-card:focus-visible{border-color:#2FA36B;box-shadow:0 4px 14px rgba(47,163,107,.15)}
+.sk-card .em{font-size:1.8rem}.sk-card b{font:800 1rem var(--f-display)}
+.sk-card .st{position:absolute;top:9px;right:9px;font:800 .78rem var(--f-body);padding:2px 8px;border-radius:999px;background:var(--good-soft,#DDF3E6);color:var(--good,#1E7F4F)}
+.sk-card .star{position:absolute;top:9px;left:auto;right:9px}
+.sk-ctr{font:600 .85rem var(--f-ar,system-ui);color:var(--muted)}
+dialog.sk-dlg{border:0;border-radius:20px;padding:0;width:min(820px,96vw);max-height:94vh;background:var(--sheet);color:var(--ink)}
+dialog.sk-dlg::backdrop{background:rgba(20,24,40,.55)}
+.sk-in{padding:16px 18px 20px;display:grid;gap:12px;overflow:auto;max-height:94vh}
+.sk-top{display:flex;align-items:center;gap:10px}.sk-top h2{margin:0;font:800 1.3rem var(--f-display)}.sk-top .x{margin-left:auto}
+.sk-svg{width:100%;height:auto;border-radius:14px;display:block}
+.sk-sit{font:400 1.08rem/1.55 var(--f-body);margin:0}.sk-q{font:800 1.18rem var(--f-display);margin:0}
+.sk-tr{font:500 1rem/1.7 var(--f-ar,system-ui);background:var(--paper);border-radius:12px;padding:8px 12px;margin:0;display:flex;gap:8px;align-items:flex-start}.sk-tr .say{all:unset;cursor:pointer;margin-inline-start:auto}
+.sk-step{background:var(--paper);border:1.5px solid var(--rule);border-radius:14px;padding:12px;display:grid;gap:9px}.sk-step h3{margin:0;font:800 1rem var(--f-body)}
+.sk-o{all:unset;cursor:pointer;border:2px solid var(--rule);background:var(--sheet);border-radius:12px;padding:10px 12px;font:700 1rem var(--f-body);display:grid;gap:4px}
+.sk-o:hover{border-color:#2FA36B}.sk-o[aria-disabled="true"]{cursor:default}
+.sk-o.p3{border-color:var(--good);background:var(--good-soft,#DDF3E6)}.sk-o.p2{border-color:#E0B84A;background:#FFF6DA}.sk-o.p1{border-color:#E8A07A;background:#FDEBDF}.sk-o.p0{border-color:#C0392B;background:#FBE7E5}
+.sk-o.mine{outline:3px solid var(--ink);outline-offset:2px}
+.sk-o small{font:600 .88rem var(--f-body);color:var(--ink);opacity:.85}
+.sk-o .pts{font:800 .78rem var(--f-body);justify-self:start;border-radius:999px;padding:1px 8px;background:rgba(0,0,0,.07)}
+.sk-pts{display:grid;gap:6px;font:700 .95rem var(--f-body)}.sk-pts div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--rule);padding:3px 0}
+.sk-big{font:800 2rem var(--f-display);text-align:center}
+.sk-rule{background:#E9F7EF;border-radius:12px;padding:10px 12px;margin:0;font:700 1rem/1.5 var(--f-body)}
+.sk-hint{font:700 .85rem var(--f-body);color:var(--muted)}
+.sk-others{display:grid;gap:5px}.sk-others div{display:grid;grid-template-columns:1fr 110px 44px;gap:8px;align-items:center;font:700 .86rem var(--f-body)}
+.sk-others i{display:block;height:10px;border-radius:999px;background:var(--chip,#EEF1F6);overflow:hidden}.sk-others i b{display:block;height:100%;background:#2FA36B}
+.sk-bob{animation:skbob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes skbob{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.sk-svg *{animation:none!important}}
+.sk-stu table{width:100%;border-collapse:collapse;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.sk-stu th,.sk-stu td{padding:7px 9px;border-bottom:1px solid var(--rule);text-align:left;font-size:.9rem;vertical-align:top}
+.sk-stu th{font:800 .75rem var(--f-body);color:var(--muted);text-transform:uppercase;background:var(--paper)}
+</style>
+</head><body>
+<div class="wrap" style="max-width:1100px">
+  <div class="sk-head">
+    <div><span class="eyebrow">People smarts</span><h1>🤝 Social Skills</h1>
+      <p>Social intelligence is reading a situation; social skills are the smart moves you make next. Try 40 real-life moments in 8 groups. Pick what you'd do, see the smartest move and <b>why it works</b>.</p></div>
+    <div id="langMount" style="flex:1 1 100%"></div>
+  </div>
+  <div class="sk-prof" id="prof"></div>
+  <div id="groups"></div>
+  <section class="sk-stu" id="stu" hidden style="margin-top:22px"><h2 class="sec-title">📋 My students' social skills</h2><div id="stuBody"></div></section>
+</div>
+<dialog class="sk-dlg" id="dlg" aria-labelledby="dlgT"><div class="sk-in" id="dlgIn"></div></dialog>
+<script>
+(async () => {
+  const P = await App.requireUser(), C = App.client, esc = App.esc, M = window.SOCIAL, G = window.SOC_GROUPS;
+  const LV = [[0, "🐣", "Just starting"], [20, "🙂", "Friendly"], [45, "🤝", "Good friend"], [70, "🌟", "People smart"], [88, "🦉", "Social genius"]];
+  const BG = { read: ["#E8F1FF", "#F7FAFF"], talk: ["#FFF1DE", "#FFFBF4"], listen: ["#EDE7FF", "#FAF8FF"], kind: ["#FFE7EF", "#FFF8FA"], disagree: ["#E3F6F1", "#F6FDFB"], calm: ["#E6F4FF", "#F7FBFF"], team: ["#EAF7E3", "#F8FDF5"], hard: ["#F3ECE6", "#FCFAF8"] };
+  const best = {}, first = {}; let STATS = {};
+  // 🌍 the same "My languages" choice as the word lists
+  const LANGS = () => (window.Lang ? Lang.mine() : []).filter(l => (l.show || l.hear) && SOCIAL_TR[l.code]);
+  const tr = (code, id, f) => ((SOCIAL_TR[code] || {})[id] || {})[f] || "";
+  const trInline = (id, f, cls) => LANGS().filter(l => l.show).map(l => { const t = id === "_groups" ? ((SOCIAL_TR[l.code] || {})._groups || {})[f] : tr(l.code, id, f); return t ? `<span class="${cls}" lang="${l.code}" dir="${l.dir}">${l.flag} ${esc(t)}</span>` : ""; }).join(" ");
+  const trBlock = (id, f) => LANGS().map(l => { const t = tr(l.code, id, f); if (!t) return ""; return `<p class="sk-tr" lang="${l.code}" dir="${l.dir}"><span aria-hidden="true">${l.flag}</span>${l.show ? `<span>${esc(t)}</span>` : ""}${l.hear ? `<button type="button" class="say" data-say="${l.code}|${f}" aria-label="Hear it in ${esc(l.name_en)}">🔊</button>` : ""}</p>`; }).join("");
+
+  async function load() {
+    const [a, s] = await Promise.all([C.from("social_answers").select("*").eq("user_id", P.id).order("created_at", { ascending: true }), C.rpc("social_stats")]);
+    (a.data || []).forEach(r => { if (!first[r.move]) first[r.move] = r; if (!best[r.move] || r.points >= best[r.move].points) best[r.move] = r; });
+    STATS = {}; (s.data || []).forEach(r => { (STATS[r.move] = STATS[r.move] || {})[r.choice] = Number(r.people); });
+  }
+  function profile() {
+    const per = G.map(g => { const ms = M.filter(m => m.g === g.k), got = ms.reduce((t, m) => t + (best[m.id] ? best[m.id].points : 0), 0); return { g, got, max: ms.length * 5 }; });
+    const got = per.reduce((t, x) => t + x.got, 0), max = per.reduce((t, x) => t + x.max, 0), pct = Math.round(got / max * 100), done = Object.keys(best).length;
+    const lv = [...LV].reverse().find(l => pct >= l[0]);
+    document.getElementById("prof").innerHTML = `<div class="sk-lvl">${lv[1]}<small>${lv[2]}</small><small>Social IQ ${pct}% · ${done}/${M.length} moves</small></div>
+      <div class="sk-bars">${per.map(x => `<div class="sk-bar"><span>${x.g.e} ${esc(x.g.t)}</span><i><b style="width:${Math.round(x.got / x.max * 100)}%"></b></i><span>${x.got}/${x.max}</span></div>`).join("")}</div>`;
+  }
+  function groups() {
+    document.getElementById("groups").innerHTML = G.map(g => `<div class="sk-g"><h2>${g.e} ${esc(g.t)}</h2>${trInline("_groups", g.k, "sk-gtr")}<span>${esc(g.d)}</span></div>
+      <div class="sk-grid">${M.filter(m => m.g === g.k).map(m => { const b = best[m.id];
+        return `<button type="button" class="sk-card" data-open="${m.id}"><span class="em">${m.e}</span>${b ? `<span class="st">${b.points}/5</span>` : m.star ? `<span class="st" style="background:#FFF1C2;color:#7A5A00">⭐ start here</span>` : ""}<b>${esc(m.t)}</b>${trInline(m.id, "t", "sk-ctr")}</button>`; }).join("")}</div>`).join("");
+  }
+  // a simple scene: two people and the thing between them, the group's colours
+  function scene(m) {
+    const [a, b] = BG[m.g] || BG.talk, [L, R, X] = m.sc;
+    return `<svg viewBox="0 0 600 220" class="sk-svg" role="img" aria-label="Picture"><defs><linearGradient id="skg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+      <rect width="600" height="220" fill="url(#skg)"/><rect y="185" width="600" height="35" fill="${a}" opacity=".9"/>
+      <text x="170" y="130" font-size="92" text-anchor="middle" dominant-baseline="central">${L}</text>
+      <text x="430" y="130" font-size="92" text-anchor="middle" dominant-baseline="central">${R}</text>
+      <text x="300" y="150" font-size="46" text-anchor="middle" dominant-baseline="central" class="sk-bob">${X}</text>
+      <g><rect x="250" y="18" width="100" height="46" rx="16" fill="#fff" stroke="#C9D1E0"/><path d="M300 64 l-8 14 l18 -14z" fill="#fff" stroke="#C9D1E0"/><text x="300" y="42" font-size="26" text-anchor="middle" dominant-baseline="central">${m.e}</text></g></svg>`;
+  }
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const dlg = document.getElementById("dlg"), IN = document.getElementById("dlgIn"); let S = null;
+  function open(id) {
+    const m = M.find(x => x.id === id); if (!m) return;
+    const others = shuffle(M.filter(x => x.id !== id).map(x => x.pr)).slice(0, 2);
+    S = { m, order: shuffle(m.o.map((_, i) => i)), pick: null, prOpts: shuffle([m.pr, ...others]), prPick: null, step: 1, t0: Date.now(), saved: false };
+    draw(); if (!dlg.open) dlg.showModal();
+  }
+  function draw() {
+    const m = S.m, chosen = S.pick != null ? m.o[S.pick] : null, top = Math.max(...m.o.map(o => o.p));
+    let body = `<div class="sk-step"><h3>1 · What would you do?</h3>${S.order.map(i => { const o = m.o[i], done = S.step > 1;
+      return `<button type="button" class="sk-o ${done ? "p" + o.p : ""} ${done && S.pick === i ? "mine" : ""}" data-pick="${i}" ${done ? 'aria-disabled="true"' : ""}>${esc(o.t)}${done ? `<span class="pts">${o.p === top ? "⭐ smartest" : o.p === 2 ? "👍 fine" : o.p === 1 ? "😬 awkward" : "💥 hurts"}</span><small>${esc(o.why)}</small>` : ""}</button>`; }).join("")}</div>`;
+    if (S.step >= 2) body += `<div class="sk-step"><h3>2 · 💡 Why does the smartest move work?</h3>${S.prOpts.map((p, i) => { const st = S.step > 2 ? (p === m.pr ? "p3" : S.prPick === i ? "p0" : "") : "";
+      return `<button type="button" class="sk-o ${st}" data-pr="${i}" ${S.step > 2 ? 'aria-disabled="true"' : ""}>${esc(p)}</button>`; }).join("")}</div>`;
+    if (S.step >= 3) body += result();
+    IN.innerHTML = `<div class="sk-top"><span style="font-size:2rem">${m.e}</span><h2 id="dlgT">${esc(m.t)}</h2><button type="button" class="btn small x" data-close>✕ Close</button></div>
+      ${scene(m)}<p class="sk-sit">${esc(m.sit)}</p>${trBlock(m.id, "sit")}<p class="sk-q">❓ ${esc(m.q)}</p>${trBlock(m.id, "q")}${body}`;
+    if (S.step === 3) IN.querySelector("#res")?.scrollIntoView({ block: "nearest" });
+  }
+  const points = () => S.m.o[S.pick].p + (S.prOk ? 2 : 0);
+  function result() {
+    const m = S.m, st = STATS[m.id] || {}, tot = Object.values(st).reduce((a, b) => a + b, 0), p = points(), i = M.indexOf(m), nx = M[i + 1];
+    const others = tot ? `<h3>👥 What others chose first</h3><div class="sk-others">${m.o.map(o => { const n = st[o.t] || 0, q = Math.round(n / tot * 100); return `<div><span>${esc(o.t)}</span><i><b style="width:${q}%"></b></i><span>${q}%</span></div>`; }).join("")}</div>` : "";
+    return `<div class="sk-step" id="res"><h3>3 · 🏁 Your score</h3><div class="sk-big">${p} / 5</div>
+      <div class="sk-pts"><div><span>🤝 Your move</span><b>${m.o[S.pick].p}/3</b></div><div><span>💡 Knew why it works</span><b>${S.prOk ? 2 : 0}/2</b></div></div>
+      <p class="sk-rule">✨ Remember: ${esc(m.pr)}</p>${others}<p class="sk-hint">${S.saved ? "✓ Saved" : "Saving…"}</p>
+      <div class="tg-row" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-again>↺ Try again</button>${nx ? `<button type="button" class="btn primary" data-open="${nx.id}">Next: ${nx.e} ${esc(nx.t)} →</button>` : ""}</div></div>`;
+  }
+  async function save() {
+    const m = S.m, row = { move: m.id, grp: m.g, choice: m.o[S.pick].t, choice_pts: m.o[S.pick].p, principle_ok: S.prOk, points: points(), seconds: Math.round((Date.now() - S.t0) / 1000) };
+    const { data, error } = await C.from("social_answers").insert(row).select("*").single();
+    if (error) { App.status("Couldn't save: " + error.message); return; }
+    if (!first[m.id]) { first[m.id] = data; const s = STATS[m.id] = STATS[m.id] || {}; s[row.choice] = (s[row.choice] || 0) + 1; }
+    if (!best[m.id] || data.points >= best[m.id].points) best[m.id] = data;
+    S.saved = true; profile(); groups(); if (dlg.open && S.m === m) draw();
+  }
+  IN.addEventListener("click", e => {
+    const t = e.target;
+    if (t.closest("[data-close]")) { dlg.close(); return; }
+    const op = t.closest("[data-open]"); if (op) { open(op.dataset.open); return; }
+    if (t.closest("[data-again]")) { open(S.m.id); return; }
+    const sy = t.closest("[data-say]"); if (sy) { const [c, f] = sy.dataset.say.split("|"), L = Lang.mine().find(l => l.code === c), u = new SpeechSynthesisUtterance(tr(c, S.m.id, f)); u.lang = (L && L.tts_lang) || c; speechSynthesis.cancel(); speechSynthesis.speak(u); return; }
+    const pk = t.closest("[data-pick]"); if (pk && S.step === 1) { S.pick = +pk.dataset.pick; S.step = 2; draw(); return; }
+    const pr = t.closest("[data-pr]"); if (pr && S.step === 2) { S.prPick = +pr.dataset.pr; S.prOk = S.prOpts[S.prPick] === S.m.pr; S.step = 3; draw(); save(); return; }
+  });
+  dlg.addEventListener("close", () => { S = null; });
+  document.getElementById("groups").onclick = e => { const c = e.target.closest("[data-open]"); if (c) open(c.dataset.open); };
+
+  async function students() {
+    if (P.role !== "teacher") return;
+    const { data } = await C.from("social_answers").select("*").neq("user_id", P.id).order("created_at", { ascending: false }).limit(300);
+    if (!data || !data.length) return;
+    const ids = [...new Set(data.map(r => r.user_id))], { data: ps } = await C.from("profiles").select("id,full_name").in("id", ids);
+    const nm = id => (ps || []).find(p => p.id === id)?.full_name || "Student";
+    document.getElementById("stu").hidden = false;
+    document.getElementById("stuBody").innerHTML = `<table><tr><th>When</th><th>Who</th><th>Moment</th><th>Their move</th><th>💡</th><th>Points</th></tr>${data.map(r => { const m = M.find(x => x.id === r.move) || { t: r.move, e: "" };
+      return `<tr><td>${new Date(r.created_at).toLocaleString()}</td><td>${esc(nm(r.user_id))}</td><td>${m.e} ${esc(m.t)}</td><td>${esc(r.choice)} <span class="sk-hint">(${r.choice_pts}/3)</span></td><td>${r.principle_ok ? "✓" : "—"}</td><td><b>${r.points}</b>/5</td></tr>`; }).join("")}</table>`;
+  }
+  if (window.Lang) { await Lang.load().catch(() => {}); Lang.picker(document.getElementById("langMount"), () => { groups(); if (S) draw(); }); }
+  await load(); profile(); groups(); students();
+  const q = new URLSearchParams(location.search).get("m"); if (q) open(q);
+})();
+</script>
+</body></html>
