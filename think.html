@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261202a"></script>
-<script src="js/thinkdata.js?v=20261202a"></script><script src="js/thinkscenes.js?v=20261202a"></script><script src="js/thinkgames.js?v=20261202b"></script>
+<script src="js/lang.js?v=20261202a"></script><script src="js/thinkdata.js?v=20261202b"></script><script src="js/thinkscenes.js?v=20261202a"></script><script src="js/thinkgames.js?v=20261202b"></script>
 <style>
 .tl-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
 .tl-head h1{margin:0}.tl-head p{margin:4px 0 0;color:var(--muted);max-width:64ch}
@@ -22,7 +22,6 @@
 .tl-card{all:unset;cursor:pointer;background:var(--sheet);border:1.5px solid var(--rule);border-radius:16px;padding:12px;display:grid;gap:6px;position:relative}
 .tl-card:hover,.tl-card:focus-visible{border-color:var(--accent);box-shadow:0 4px 14px rgba(35,71,197,.12)}
 .tl-card .em{font-size:2.2rem}.tl-card b{font:800 1.05rem var(--f-display)}.tl-card .t{font:700 .82rem var(--f-body);color:var(--muted)}
-.tl-card .ar{font:700 .85rem system-ui;color:var(--muted);direction:rtl}
 .tl-card .st{position:absolute;top:10px;right:10px;font:800 .8rem var(--f-body);padding:2px 8px;border-radius:999px;background:var(--good-soft,#DDF3E6);color:var(--good,#1E7F4F)}
 .tl-card .n{position:absolute;top:10px;left:auto;right:10px}
 dialog.tl-dlg{border:0;border-radius:20px;padding:0;width:min(860px,96vw);max-height:94vh;background:var(--sheet);color:var(--ink)}
@@ -31,7 +30,8 @@ dialog.tl-dlg::backdrop{background:rgba(20,24,40,.55)}
 .tl-top{display:flex;align-items:center;gap:10px}.tl-top h2{margin:0;font:800 1.35rem var(--f-display)}.tl-top .x{margin-left:auto}
 .tl-svg{width:100%;height:auto;border-radius:14px;display:block}
 .tl-story{font:400 1.08rem/1.55 var(--f-body);margin:0}
-.tl-ar{direction:rtl;font:500 1.02rem/1.7 system-ui;background:var(--paper);border-radius:12px;padding:10px 12px;margin:0}
+.tl-tr{font:500 1rem/1.7 var(--f-ar,system-ui);background:var(--paper);border-radius:12px;padding:8px 12px;margin:0;display:flex;gap:8px;align-items:flex-start}.tl-tr .say{all:unset;cursor:pointer;margin-inline-start:auto}
+.tl-o .tl-otr,.tl-card .tl-ctr{display:block;font:600 .88rem var(--f-ar,system-ui);color:var(--muted);margin-top:3px}
 .tl-q{font:800 1.2rem var(--f-display);margin:4px 0 0}
 .tl-step{background:var(--paper);border:1.5px solid var(--rule);border-radius:14px;padding:12px;display:grid;gap:10px}
 .tl-step h3{margin:0;font:800 1rem var(--f-body)}
@@ -91,9 +91,10 @@ dialog.tl-dlg::backdrop{background:rgba(20,24,40,.55)}
 </head><body>
 <div class="wrap" style="max-width:1100px">
   <div class="tl-head">
-    <div><span class="eyebrow">Think about it</span><h1>🧠 Thinking Lab <span style="font:700 1.1rem system-ui;color:var(--muted)">مختبر التفكير</span></h1>
+    <div><span class="eyebrow">Think about it</span><h1>🧠 Thinking Lab</h1>
       <p>20 famous puzzles that philosophers still argue about. There is no right answer — your points come from <b>how you think</b>: good reasons, seeing the other side, spotting the big idea, and finding the hidden 🥚 in every picture.</p></div>
-    <div class="tl-sw" role="group" aria-label="Settings"><button type="button" data-ver="kid">🧒 Kid words</button><button type="button" data-ver="full">🎓 Full words</button><button type="button" data-arsw>🇸🇦 عربي</button></div>
+    <div class="tl-sw" role="group" aria-label="Settings"><button type="button" data-ver="kid">🧒 Kid words</button><button type="button" data-ver="full">🎓 Full words</button></div>
+    <div id="langMount" style="flex:1 1 100%"></div>
   </div>
   <div class="tl-prof" id="prof"></div>
   <div class="tl-grid" id="grid"></div>
@@ -104,7 +105,12 @@ dialog.tl-dlg::backdrop{background:rgba(20,24,40,.55)}
 (async () => {
   const P = await App.requireUser(), C = App.client, esc = App.esc, X = window.THINK, IDEA = window.THINK_IDEAS;
   const LV = [[0, "🌱", "Seedling thinker"], [40, "🔎", "Curious thinker"], [80, "🧩", "Puzzle solver"], [120, "⚖️", "Wise judge"], [160, "🦉", "Philosopher"]];
-  let ver = localStorage.getItem("tlVer") || (P.role === "teacher" ? "full" : "kid"), showAr = localStorage.getItem("tlAr") === "1";
+  let ver = localStorage.getItem("tlVer") || (P.role === "teacher" ? "full" : "kid");
+  // 🌍 translations: the same "My languages" choice as the word lists (Show / 🔊 Hear)
+  const LANGS = () => (window.Lang ? Lang.mine() : []).filter(l => (l.show || l.hear) && window.THINK_TR[l.code]);
+  const tr = (code, id, f, k) => { const e = (THINK_TR[code] || {})[id]; if (!e) return ""; return k ? (e[f] || {})[k] || "" : e[f] || ""; };
+  const trInline = (id, f, k, cls) => LANGS().filter(l => l.show).map(l => { const t = tr(l.code, id, f, k); return t ? `<span class="${cls}" lang="${l.code}" dir="${l.dir}">${l.flag} ${esc(t)}</span>` : ""; }).join("");
+  const trBlock = (id, f) => LANGS().map(l => { const t = tr(l.code, id, f); if (!t) return ""; return `<p class="tl-tr" lang="${l.code}" dir="${l.dir}"><span aria-hidden="true">${l.flag}</span>${l.show ? `<span>${esc(t)}</span>` : ""}${l.hear ? `<button type="button" class="say" data-say="${l.code}|${f}" aria-label="Hear it in ${esc(l.name_en)}">🔊</button>` : ""}</p>`; }).join("");
   let MINE = {}, STATS = {};
   const best = {}; // exp → best row (most points) — the profile counts each experiment once
   async function load() {
@@ -123,14 +129,13 @@ dialog.tl-dlg::backdrop{background:rgba(20,24,40,.55)}
   function grid() {
     document.getElementById("grid").innerHTML = X.map(x => { const b = best[x.id];
       return `<button type="button" class="tl-card" data-open="${x.id}"><span class="em">${x.e}</span>${b ? `<span class="st">✓ ${b.points}/10${b.egg_found ? " 🥚" : ""}</span>` : ""}
-        <b>${x.n}. ${esc(x.t)}</b><span class="ar">${esc(x.ar)}</span><span class="t">${esc(x.tests)}</span></button>`; }).join("");
+        <b>${x.n}. ${esc(x.t)}</b>${trInline(x.id, "t", null, "tl-ctr")}<span class="t">${esc(x.tests)}</span></button>`; }).join("");
   }
   function switches() {
     document.querySelectorAll("[data-ver]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ver === ver));
-    document.querySelector("[data-arsw]").setAttribute("aria-pressed", showAr);
   }
-  document.querySelector(".tl-sw").onclick = e => { const v = e.target.closest("[data-ver]"), a = e.target.closest("[data-arsw]");
-    if (v) { ver = v.dataset.ver; localStorage.setItem("tlVer", ver); } if (a) { showAr = !showAr; localStorage.setItem("tlAr", showAr ? "1" : "0"); } switches(); };
+  document.querySelector(".tl-sw").onclick = e => { const v = e.target.closest("[data-ver]");
+    if (v) { ver = v.dataset.ver; localStorage.setItem("tlVer", ver); } switches(); };
 
   // ───────── one experiment ─────────
   const dlg = document.getElementById("dlg"), IN = document.getElementById("dlgIn");
@@ -147,7 +152,7 @@ dialog.tl-dlg::backdrop{background:rgba(20,24,40,.55)}
   function draw() {
     const x = S.x, story = ver === "kid" ? x.kid : x.full;
     let body = "";
-    if (S.step >= 1) body += `<div class="tl-step"><h3>1 · Your answer</h3><div class="tl-opts">${x.opts.map(o => `<button type="button" class="tl-o" data-ch="${o.k}" aria-pressed="${S.choice === o.k}" ${S.step > 1 ? "aria-disabled=\"true\"" : ""}>${esc(o.t)}</button>`).join("")}</div></div>`;
+    if (S.step >= 1) body += `<div class="tl-step"><h3>1 · Your answer</h3><div class="tl-opts">${x.opts.map(o => `<button type="button" class="tl-o" data-ch="${o.k}" aria-pressed="${S.choice === o.k}" ${S.step > 1 ? "aria-disabled=\"true\"" : ""}>${esc(o.t)}${trInline(x.id, "opts", o.k, "tl-otr")}</button>`).join("")}</div></div>`;
     if (S.step >= 2) body += `<div class="tl-step"><h3>2 · Why? <span class="tl-hint">(pick one or more, and add your own words for a bonus)</span></h3>
       <div class="tl-opts">${x.why[S.choice].map((r, i) => `<button type="button" class="tl-o" data-rs="${i}" aria-pressed="${S.reasons.includes(r)}" ${S.step > 2 ? "aria-disabled=\"true\"" : ""}>${esc(r)}</button>`).join("")}</div>
       <input class="tl-txt" data-own maxlength="600" placeholder="✏️ In my own words…" value="${esc(S.own)}" ${S.step > 2 ? "disabled" : ""}>
@@ -158,10 +163,10 @@ dialog.tl-dlg::backdrop{background:rgba(20,24,40,.55)}
     if (S.step >= 4) body += `<div class="tl-step"><h3>4 · 💡 What is this puzzle really about?</h3>
       <div class="tl-opts">${S.ideaOpts.map((k, i) => { const st = S.step > 4 ? (k === x.idea ? "ok" : S.idea === i ? "no" : "") : ""; return `<button type="button" class="tl-o ${st}" data-id="${i}" ${S.step > 4 ? "aria-disabled=\"true\"" : ""}>${esc(IDEA[k])}</button>`; }).join("")}</div></div>`;
     if (S.step >= 5) body += result();
-    IN.innerHTML = `<div class="tl-top"><span style="font-size:2rem">${x.e}</span><h2 id="dlgT">${x.n}. ${esc(x.t)} <span style="font:700 .95rem system-ui;color:var(--muted)">${esc(x.ar)}</span></h2><button type="button" class="btn small x" data-close>✕ Close</button></div>
+    IN.innerHTML = `<div class="tl-top"><span style="font-size:2rem">${x.e}</span><h2 id="dlgT">${x.n}. ${esc(x.t)}</h2><button type="button" class="btn small x" data-close>✕ Close</button></div>
       <div id="scene">${ThinkScene(x.scene)}</div>
-      <p class="tl-story">${esc(story)}</p>${showAr ? `<p class="tl-ar">${esc(x.arT)}</p>` : ""}
-      <p class="tl-q">❓ ${esc(x.q)}</p>${showAr ? `<p class="tl-ar" style="font-weight:700">${esc(x.qAr)}</p>` : ""}
+      <p class="tl-story">${esc(story)}</p>${trBlock(x.id, "story")}
+      <p class="tl-q">❓ ${esc(x.q)}</p>${trBlock(x.id, "q")}
       <div id="gameBox"></div>${body}`;
     if (S.egg) IN.querySelector("[data-egg]")?.classList.add("found");
     if (S.step === 5) { const r = IN.querySelector("#res"); r && r.scrollIntoView({ block: "nearest" }); }
@@ -201,6 +206,7 @@ dialog.tl-dlg::backdrop{background:rgba(20,24,40,.55)}
     const op = t.closest("[data-open]"); if (op) { open(op.dataset.open); return; }
     if (t.closest("[data-again]")) { open(S.x.id); return; }
     const eg = t.closest("[data-egg]"); if (eg) { playEgg(); return; }
+    const sy = t.closest("[data-say]"); if (sy) { const [c, f] = sy.dataset.say.split("|"), L = Lang.mine().find(l => l.code === c), u = new SpeechSynthesisUtterance(tr(c, S.x.id, f)); u.lang = (L && L.tts_lang) || c; speechSynthesis.cancel(); speechSynthesis.speak(u); return; }
     const ch = t.closest("[data-ch]"); if (ch && S.step === 1) { S.choice = ch.dataset.ch; S.step = 2; draw(); return; }
     const rs = t.closest("[data-rs]"); if (rs && S.step === 2) { const r = S.x.why[S.choice][+rs.dataset.rs]; S.reasons = S.reasons.includes(r) ? S.reasons.filter(z => z !== r) : [...S.reasons, r]; S.own = IN.querySelector("[data-own]").value; draw(); return; }
     const nx = t.closest("[data-next]"); if (nx && S.step === 2) { S.own = IN.querySelector("[data-own]").value;
@@ -240,7 +246,8 @@ dialog.tl-dlg::backdrop{background:rgba(20,24,40,.55)}
   }
 
   document.getElementById("grid").onclick = e => { const c = e.target.closest("[data-open]"); if (c) open(c.dataset.open); };
-  switches(); await load(); profile(); grid(); students();
+  switches(); if (window.Lang) { await Lang.load().catch(() => {}); Lang.picker(document.getElementById("langMount"), () => { grid(); if (S) draw(); }); }
+  await load(); profile(); grid(); students();
   const q = new URLSearchParams(location.search).get("x"); if (q) open(q);
 })();
 </script>
