@@ -190,7 +190,7 @@ const H=[
  {id:"AST",name:"AST",short:"liver enzyme",unit:"U/L",what:"Another enzyme from the liver (also from muscles and the heart). Doctors compare ALT and AST to guess what is stressing the liver.",
   M:[8,33],F:[8,33],maxM:500,maxF:500,pow:2}
 ];
-const S={sex:"M",ph:"fol",v:{},inside:false,tab:"sl",case:null,ti:4,cmp:false,mode:"after",src:"sim",hl:false,g:-1,simple:true,removal:false,start:"beard",lesson:"low",outline:false,free:false,base:null,beardStyle:"short",app:{muscle:.8,fat:0,beard:1,bhair:.5}};
+const S={sex:"M",ph:"fol",v:{},inside:false,tab:"sl",case:null,ti:4,cmp:false,mode:"after",src:"sim",hl:false,g:-1,simple:true,removal:false,start:"none",lesson:"low",outline:false,free:false,base:null,beardStyle:"short",app:{muscle:.8,fat:0,beard:1,bhair:.5}};
 const rng=(h,sex=S.sex,ph=S.ph)=>{const r=sex==="M"?h.M:h.F;return Array.isArray(r)?r:r[ph]};
 const smax=h=>S.sex==="M"?h.maxM:h.maxF;
 const mid=h=>{const [a,b]=rng(h);return +((a+b)/2).toPrecision(3)};
