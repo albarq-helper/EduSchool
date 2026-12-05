@@ -37,7 +37,7 @@
       #appbar nav a{display:inline-flex;align-items:center;gap:6px;font:700 .9rem var(--f-body,system-ui);color:var(--muted,#5E6A80);text-decoration:none;padding:7px 10px;border-radius:9px}
       #appbar nav a:hover{background:var(--paper,#F7F8FB);color:var(--ink,#1B2333)}
       #appbar nav a.on{background:var(--accent-soft,#E6ECFB);color:var(--accent,#2347C5)}
-      #appbar .me{margin-left:auto;display:flex;align-items:center;gap:8px}
+      #appbar .me{margin-left:auto;display:flex;align-items:center;gap:8px}#appbar .mel{display:flex;align-items:center;gap:8px;text-decoration:none;padding:3px 8px 3px 3px;border-radius:999px}#appbar .mel:hover,#appbar .mel.on{background:var(--accent-soft,#E6ECFB)}
       #appbar .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 .8rem var(--f-display,system-ui);background:var(--accent-soft,#E6ECFB);color:var(--accent,#2347C5)}
       #appbar .nm{font-weight:700;color:var(--ink,#1B2333);max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       #appbar .role{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--ink,#1B2333);color:var(--sheet,#fff)}
@@ -46,7 +46,7 @@
     document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
     document.body.insertAdjacentHTML("afterbegin", `<div id="appbar" role="banner"><a class="brand" href="${home}" aria-label="EduNova home"><img src="assets/brand/icon.svg" alt="" width="32" height="32"><span>EduNova<small>Discover · Learn · Grow</small></span></a>
       <nav aria-label="Main">${link(home, "house", "Home")}${link("library.html", "library", "Library")}${link("characters.html", "drama", "Characters")}${link("levels.html", "chart-column", "My level")}${link("read.html", "book-open", "Read")}${link("write.html", "pencil", "Write")}${link("think.html", "lightbulb", "Think")}${link("social.html", "users", "Social")}${link("topics.html", "layout-grid", "Topics")}${profile.role === "teacher" ? link("mysets.html", "layers", "My sets") + link("quotes.html", "users", "Who said it") + link("effects.html", "sparkles", "Effects") : ""}${profile.is_admin ? link("admin.html", "shield-check", "Admin") : ""}</nav>
-      <span class="me"><span class="av" aria-hidden="true">${esc(initials)}</span><span class="nm">${esc(name)}</span>${profile.role === "teacher" ? '<span class="role">Teacher</span>' : ""}
+      <span class="me"><a class="mel${here === "profile.html" ? " on" : ""}" href="profile.html" title="My profile and password"><span class="av" aria-hidden="true">${esc(initials)}</span><span class="nm">${esc(name)}</span></a>${profile.role === "teacher" ? '<span class="role">Teacher</span>' : ""}
       <button type="button" id="signOut">${I("log-out")}<span>Sign out</span></button></span></div>`);
     document.getElementById("signOut").onclick = async () => { await client.auth.signOut(); location.href = "index.html"; };
   }

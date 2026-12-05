@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My profile · EduNova</title><link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml"><link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E3A6B">
+<meta name="description" content="EduNova — Discover. Learn. Grow. Interactive lessons, practice, games and exams for every subject and grade."><meta property="og:site_name" content="EduNova"><meta property="og:image" content="https://edunova-academy.github.io/EduSchool/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/app.css?v=20261205n">
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205p"></script>
+<style>
+.pf{max-width:760px;margin:0 auto;display:grid;gap:18px}
+.pf h2{margin:0;font:800 1.15rem var(--f-display,system-ui);display:flex;align-items:center;gap:8px}
+.pf .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.pf label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.9rem;color:var(--ink)}
+.pf label small{font-weight:400;color:var(--muted)}
+.pf input,.pf select{font:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:9px;background:var(--paper);color:var(--ink);width:100%;box-sizing:border-box}
+.pf input[readonly]{opacity:.75}
+.pf .who{display:flex;flex-direction:row;align-items:center;gap:16px}
+.pf .bigav{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:800 1.4rem var(--f-display,system-ui);background:var(--accent-soft,#E6ECFB);color:var(--accent,#2347C5)}
+.pf .acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pf .msg{font-weight:700;font-size:.9rem}
+.pf .msg.ok{color:#1E7F4F}.pf .msg.err{color:#B8322A}
+.pf .show{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:400}
+.pf .show input{width:auto}
+</style>
+</head><body>
+<div class="wrap pf">
+  <div class="who card">
+    <div class="bigav" id="av">?</div>
+    <div><span class="eyebrow" id="roleLbl">Student</span><h1 style="margin:2px 0 0" id="nameH">My profile</h1><p class="muted" style="margin:2px 0 0" id="emailP"></p></div>
+  </div>
+
+  <form class="card" id="fProfile">
+    <h2><i data-i="user"></i>Profile</h2>
+    <div class="row">
+      <label>Full name<input id="pName" type="text" autocomplete="name" required maxlength="80"></label>
+      <label>Birthday<input id="pBirth" type="date"></label>
+    </div>
+    <div class="row">
+      <label>Grade / level<select id="pLevel"></select></label>
+      <label>Curriculum<select id="pCurr"></select></label>
+    </div>
+    <label>Email (used to sign in)<input id="pEmail" type="email" readonly><small>Ask your parent or teacher if this needs to change.</small></label>
+    <div class="acts"><button class="btn primary" type="submit"><i data-i="check"></i>Save profile</button><span class="msg" id="mProfile" role="status"></span></div>
+  </form>
+
+  <form class="card" id="fPass" autocomplete="on">
+    <h2><i data-i="lock"></i>Change password</h2>
+    <input type="email" id="uName" autocomplete="username" hidden>
+    <label>Current password<input id="cur" type="password" autocomplete="current-password" required></label>
+    <div class="row">
+      <label>New password<input id="np1" type="password" autocomplete="new-password" minlength="8" required><small>At least 8 characters.</small></label>
+      <label>Type it again<input id="np2" type="password" autocomplete="new-password" minlength="8" required></label>
+    </div>
+    <label class="show"><input type="checkbox" id="showPw">Show passwords</label>
+    <div class="acts"><button class="btn primary" type="submit"><i data-i="lock"></i>Change password</button><span class="msg" id="mPass" role="status"></span></div>
+  </form>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll("[data-i]").forEach(el=>el.insertAdjacentHTML("afterbegin",icon(el.dataset.i,18)));
+const say=(el,t,ok)=>{el.textContent=t;el.className="msg "+(ok?"ok":"err");};
+const initials=n=>(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("");
+App.requireUser().then(async p=>{
+  const C=App.client, {data:{user}}=await C.auth.getUser(), LK=await App.lookups();
+  const paint=()=>{$("av").textContent=initials(p.full_name||user.email);$("nameH").textContent=p.full_name||"My profile";
+    $("emailP").textContent=user.email;$("roleLbl").textContent=p.role==="teacher"?"Teacher / parent":"Student";};
+  paint();
+  $("pName").value=p.full_name||""; $("pBirth").value=p.birth_date||""; $("pEmail").value=user.email; $("uName").value=user.email;
+  $("pLevel").innerHTML=App.levelOptions?App.levelOptions(LK.levels,p.level_code,"—"):LK.levels.map(l=>`<option value="${l.code}" ${l.code===p.level_code?"selected":""}>${l.name}</option>`).join("");
+  $("pCurr").innerHTML=`<option value="">—</option>`+LK.curricula.map(c=>`<option value="${c.id}" ${c.id===p.curriculum_id?"selected":""}>${c.name.replace(/</g,"&lt;")}</option>`).join("");
+
+  $("fProfile").onsubmit=async e=>{e.preventDefault();const m=$("mProfile");say(m,"Saving…",true);
+    const name=$("pName").value.trim(), bd=$("pBirth").value||null;
+    const row={full_name:name, birth_date:bd, birth_year:bd?Number(bd.slice(0,4)):p.birth_year??null, level_code:$("pLevel").value||null, curriculum_id:$("pCurr").value?Number($("pCurr").value):null};
+    const {error}=await C.from("profiles").update(row).eq("id",p.id);
+    if(error){say(m,"Couldn't save: "+error.message,false);return;}
+    await C.auth.updateUser({data:{full_name:name}}).catch(()=>{});
+    Object.assign(p,row); paint(); const nm=document.querySelector("#appbar .nm"); if(nm) nm.textContent=name;
+    const av=document.querySelector("#appbar .av"); if(av) av.textContent=initials(name);
+    say(m,"✓ Profile saved",true);};
+
+  $("showPw").onchange=e=>["cur","np1","np2"].forEach(id=>$(id).type=e.target.checked?"text":"password");
+  $("fPass").onsubmit=async e=>{e.preventDefault();const m=$("mPass");
+    const cur=$("cur").value, a=$("np1").value, b=$("np2").value;
+    if(a.length<8) return say(m,"The new password needs at least 8 characters.",false);
+    if(a!==b) return say(m,"The two new passwords don't match.",false);
+    if(a===cur) return say(m,"The new password is the same as the current one.",false);
+    say(m,"Checking…",true);
+    const chk=await C.auth.signInWithPassword({email:user.email,password:cur});
+    if(chk.error) return say(m,"The current password isn't right.",false);
+    const {error}=await C.auth.updateUser({password:a});
+    if(error) return say(m,"Couldn't change it: "+error.message,false);
+    $("fPass").reset(); say(m,"✓ Password changed. Use the new one next time you sign in.",true);};
+});
+</script></body></html>
