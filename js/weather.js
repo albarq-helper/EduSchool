@@ -182,7 +182,12 @@ article.d .wx-picwrap{width:min-content;max-width:100%}.wx-strip{min-width:0;max
     const ptr = { x: W() / 2, y: H() / 2, moved: 0 };
     const onMove = e => { if (e.target && e.target.closest && e.target.closest(".wx-chip")) return; if (!inBx(e)) return; const q = e.touches ? e.touches[0] : e; if (!q) return; ptr.x = q.clientX - OX(); ptr.y = q.clientY - OY(); ptr.moved = performance.now(); };
     const track = r.torch || r.laser || r.eyes || r.bino || r.mag || r.peep || r.rifle || r.track;
-    if (track) { addEventListener("pointermove", onMove, { passive: true }); addEventListener("touchmove", onMove, { passive: true }); addEventListener("pointerdown", onMove, { passive: true }); }
+    // 📱 on a touch screen (iPad), moving the finger to steer the torch must not scroll or zoom the page
+    const noScroll = e => { if (e.target && e.target.closest && e.target.closest(".wx-chip")) return; if (!inBx(e)) return; if (e.cancelable) e.preventDefault(); };
+    const oldTA = document.documentElement.style.touchAction, oldOB = document.documentElement.style.overscrollBehavior;
+    if (track) { addEventListener("pointermove", onMove, { passive: true }); addEventListener("touchmove", onMove, { passive: true }); addEventListener("pointerdown", onMove, { passive: true });
+      addEventListener("touchmove", noScroll, { passive: false }); addEventListener("gesturestart", noScroll, { passive: false });
+      if (!bx) { document.documentElement.style.touchAction = "none"; document.documentElement.style.overscrollBehavior = "none"; } else bx.style.touchAction = "none"; }
     const dark = r.torch ? layer("rgba(3,5,18,.94)", 1) : null;
     const bino = !!r.bino;
     const eye = { lid: 0, next: 1800 };
@@ -421,7 +426,7 @@ article.d .wx-picwrap{width:min-content;max-width:100%}.wx-strip{min-width:0;max
     (bx || document.body).appendChild(chip);
     place();
     addEventListener("resize", size);
-    current = { stop() { if (ended) return; ended = true; if (plug && plug.stop) { try { plug.stop(); } catch (e) {} } ["pointerdown", "mousedown", "click", "touchstart"].forEach(ev => removeEventListener(ev, pDown, { capture: true })); removeEventListener("pointermove", pMove); ["pointerup", "mouseup", "touchend"].forEach(ev => removeEventListener(ev, pUp, { capture: true })); cancelAnimationFrame(raf); sfx.stop(); moved.stop(); removeEventListener("resize", size); if (r.torch || r.laser || r.mag || r.rifle || r.nocursor) document.documentElement.style.cursor = oldCur; removeEventListener("pointermove", onMove); if (r.rifle) ["pointerdown", "click", "mousedown", "touchstart"].forEach(ev => removeEventListener(ev, fire, { capture: true })); removeEventListener("keydown", onKey); removeEventListener("wheel", onWheel); removeEventListener("touchmove", onMove); removeEventListener("pointerdown", onMove); cv.remove(); chip.remove(); layers.forEach(l => { l.style.opacity = 0; if (l === puddle) l.style.height = "0"; setTimeout(() => l.remove(), 900); }); } };
+    current = { stop() { if (ended) return; ended = true; if (plug && plug.stop) { try { plug.stop(); } catch (e) {} } ["pointerdown", "mousedown", "click", "touchstart"].forEach(ev => removeEventListener(ev, pDown, { capture: true })); removeEventListener("pointermove", pMove); ["pointerup", "mouseup", "touchend"].forEach(ev => removeEventListener(ev, pUp, { capture: true })); cancelAnimationFrame(raf); sfx.stop(); moved.stop(); removeEventListener("resize", size); if (r.torch || r.laser || r.mag || r.rifle || r.nocursor) document.documentElement.style.cursor = oldCur; removeEventListener("pointermove", onMove); if (r.rifle) ["pointerdown", "click", "mousedown", "touchstart"].forEach(ev => removeEventListener(ev, fire, { capture: true })); removeEventListener("keydown", onKey); removeEventListener("wheel", onWheel); removeEventListener("touchmove", onMove); removeEventListener("pointerdown", onMove); removeEventListener("touchmove", noScroll, { passive: false }); removeEventListener("gesturestart", noScroll, { passive: false }); if (track) { document.documentElement.style.touchAction = oldTA; document.documentElement.style.overscrollBehavior = oldOB; if (bx) bx.style.touchAction = ""; } cv.remove(); chip.remove(); layers.forEach(l => { l.style.opacity = 0; if (l === puddle) l.style.height = "0"; setTimeout(() => l.remove(), 900); }); } };
     raf = requestAnimationFrame(frame);
     return true;
   }
