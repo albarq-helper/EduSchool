@@ -35,7 +35,7 @@
   // 🏙️ digit city: every digit is a building. Each place to the left is taller (×10), each place to the right is smaller (÷10).
   function skyline(w, f, k, stage, r) { const all = (w + f).split(""), idx = w.length - 1 + k, n = all.length, bw = n > 16 ? 22 : 30, gap = 5, pt = 14, H = 210, base = 230;
     const hOf = e => Math.max(5, Math.min(H, 62 * Math.pow(1.3, e)));
-    const W_ = n * (bw + gap) + pt + 20, top = base - Math.max(...all.map((_, i) => hOf(w.length - 1 - i))) - 30; let x = 10, s = `<svg class="m-svg rm-city" viewBox="0 ${top} ${W_} ${base + 46 - top}" style="max-width:${Math.min(900, W_ * 1.4)}px" role="img" aria-label="Digit city">`;
+    const W_ = n * (bw + gap) + pt + 20, top = base - Math.max(...all.map((_, i) => hOf(w.length - 1 - i))) - 30; let x = 10, s = `<svg class="m-svg rm-city" viewBox="0 ${top} ${W_} ${base + 30 - top}" style="max-width:${Math.min(900, W_ * 1.4)}px" role="img" aria-label="Digit city">`;
     s += `<rect x="0" y="${base}" width="${W_}" height="4" fill="#3B4A63"/>`;
     all.forEach((d, i) => { if (i === w.length) { s += `<circle cx="${x + pt / 2 - 2}" cy="${base - 6}" r="5" fill="#1B2333"/>`; x += pt; }
       const e = w.length - 1 - i, h = hOf(e), c = colOf(e), cut = stage >= 4 && i > idx, tgt = stage >= 1 && i === idx, nxt = stage >= 2 && i === idx + 1, y = base - h;
@@ -45,7 +45,7 @@
       s += `<text x="${x + bw / 2}" y="${y - 5}" text-anchor="middle" font-size="${bw > 24 ? 15 : 12}" font-weight="800" fill="${c}">${d}</text></g>`;
       if (tgt || nxt) s += `<text x="${x + bw / 2}" y="${base + 22}" text-anchor="middle" font-size="16">${tgt ? "🎯" : "👀"}</text>`;
       x += bw + gap; });
-    return s + `<text x="10" y="${base + 42}" font-size="12" font-weight="700" fill="#5A6478">⬅️ each step left: 10 times bigger · each step right: 10 times smaller ➡️</text></svg>`; }
+    return s + `</svg><p class="m-hint" style="margin:2px 0 0">🏙️ Every digit is a building. ⬅️ Each step left: 10 times bigger · each step right: 10 times smaller ➡️</p>`; }
   // the rounding hill: digits 0–4 roll back (stay), 5–9 roll forward (go up)
   function hillSVG(d) { const xs = [30, 70, 110, 150, 190, 250, 290, 330, 370, 410], ys = [150, 130, 105, 80, 55, 55, 80, 105, 130, 150];
     let s = `<svg class="m-svg" viewBox="0 0 440 190" style="max-width:440px" role="img" aria-label="Rounding hill"><path d="M10 165 Q220 -40 430 165 Z" fill="#E9F7EF" stroke="#2FA36B" stroke-width="3"/><text x="220" y="185" text-anchor="middle" font-size="12" font-weight="800" fill="#5A6478">0–4 roll back (stay) · 5–9 roll forward (go up)</text>`;
