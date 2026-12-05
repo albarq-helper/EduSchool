@@ -519,7 +519,8 @@ const CONDJ=new Set(["if","unless","when"]);
 function pickedPair(){const B_=CUR?CUR.blocks:[],st=[...PICK].map(id=>unitStart(B_,id)).sort((a,c)=>a-c);return st.length===2&&st[0]>=0&&st[1]===st[0]+unitOf(st[0])[1]&&nRuns(B_,st[0])+nRuns(B_,st[1])<=4?st:null;}
 function joinPicked(w){const B_=CUR.blocks,st=pickedPair();if(!st)return false;
   const jg=B_[st[0]].jg||B_[st[1]].jg||gid(),lastRun=B_[st[0]].jg?jRuns(st[0]).pop():st[0];
-  const end=st[1]+unitOf(st[1])[1],two=nRuns(B_,st[0])===1&&nRuns(B_,st[1])===1;for(let x=st[0];x<end;x++)B_[x].jg=jg;B_[lastRun].jc=w;   // measure first: marking changes the unitif(CONDJ.has(w)&&two){B_[lastRun].jl="first";OPENG.add(jg);}PICK.clear();changed();drawBoard();App.status(`⚫ Joined: "${jText(st[0])}"`,true);return true;}
+  const end=st[1]+unitOf(st[1])[1],two=nRuns(B_,st[0])===1&&nRuns(B_,st[1])===1;for(let x=st[0];x<end;x++)B_[x].jg=jg;B_[lastRun].jc=w;   // measure first: marking changes the unit
+  if(CONDJ.has(w)&&two){B_[lastRun].jl="first";OPENG.add(jg);}PICK.clear();changed();drawBoard();App.status(`⚫ Joined: "${jText(st[0])}"`,true);return true;}
 const condLevels=w=>((window.Joiners&&Joiners.LV)||[]).filter(L=>w==="if"||["zero","first"].includes(L.k));
 function condPart(i,form,pOver,were){const g=gInfo(i),aB=g.adj||(g.solo&&g.vb&&isAdjB(g.vb)?g.vb:null);if(g.fixed&&!aB)return g.fixed.replace(/[.?!]$/,"");let p=g.person||(aB&&aB.wb&&aB.wb.p)||"";if((!p||p==="n1:(who?)")&&pOver)p=pOver;
   if(aB){const a=aB,aw=clean(a.w).toLowerCase(),rest=((a.p||[]).find(x=>String(x).toLowerCase().includes(aw))||[aw].concat((a.wb||{}).also||[]).join(" and "));
