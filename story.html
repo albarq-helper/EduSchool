@@ -647,6 +647,7 @@ $("board").addEventListener("click",e=>{const wp=e.target.closest("input[data-wp
   const li=e.target.closest("li[data-k]");
   if(li&&(li.classList.contains("q")||li.classList.contains("say"))&&!e.target.closest("input,button"))return hearBlock(+li.dataset.k);
   if(li&&li.classList.contains("w")&&!e.target.closest("input,button")){const k=+li.dataset.k,now=Date.now();if(TAP.k===k&&now-TAP.t<450){TAP={};return openWX(k);}TAP={k,t:now};}
+  if(li&&li.classList.contains("jq")&&!e.target.closest("input,button")){const k=+li.dataset.k,now=Date.now();if(TAP.k===k&&now-TAP.t<450){TAP={};Joiners.setOpen(k,"words");SEL=k;return drawBoard();}TAP={k,t:now};}
   if(li&&!e.target.closest("input")){SEL=+li.dataset.k===SEL?-1:+li.dataset.k;drawBoard();
     const v=li.querySelector("video.th");if(v&&SEL>=0){const w=CUR.blocks[SEL];Sets.playClip(v,D[wi(w.w)]);}}});
 $("board").addEventListener("focusin",e=>{const i=e.target.closest("input[data-t]");if(i){SEL=+i.dataset.t;document.querySelectorAll(".bk.sel").forEach(x=>x.classList.remove("sel"));i.closest(".bk").classList.add("sel");}});
@@ -1084,7 +1085,6 @@ $("hearDlg").addEventListener("click",e=>{
   if(c==="en")playEnglish(HD.v,HD.text,done);else if(!(window.Lang&&Lang.say(HD.v,c,{full:true,done})))done();});
 $("hearDlg").addEventListener("close",()=>{try{speechSynthesis.cancel();if(HEARNOW)HEARNOW.pause();}catch(e){}});
 document.addEventListener("click",e=>{const f=e.target.closest("[data-fithear]");if(f){const q=D[+f.dataset.fithear];openHear(q,clean(q.w),q.author||"");}});
-$("board").addEventListener("dblclick",e=>{const li=e.target.closest("li.jq[data-k]");if(!li||e.target.closest("button,input"))return;const k=+li.dataset.k;Joiners.setOpen(k,"words");SEL=k;drawBoard();});
 let TAP={};   // two quick taps on a word (a double-click) open the explorer
 let LP=null;   // long press on touch screens
 $("board").addEventListener("pointerdown",e=>{const li=e.target.closest("li.bk.w[data-k]");if(!li||e.target.closest("button,input"))return;const x=e.clientX,y=e.clientY;
