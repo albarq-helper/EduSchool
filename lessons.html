@@ -259,7 +259,8 @@ table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv 
           if (ok) { if (counts) streak++; $("lD").innerHTML = dots();
             if (streak >= target()) return setTimeout(() => passed(j), 900);
             $("lAfter").innerHTML = `<div class="m-row"><button class="btn primary" type="button" id="lN">${counts ? "Next question ▸" : "Good! Now a new one ▸"}</button></div>`; $("lN").onclick = nextQ; $("lN").focus(); }
-          else { streak = 0; $("lD").innerHTML = dots(); const demo = (qq.demo || s.demo || (() => ""))(qq, String(ans));
+          else { streak = 0; $("lD").innerHTML = dots(); const tilesCmp = qq.kind === "build" ? (() => { const g = String(ans).split(" "), r = String(qq.a).split(" "); return `<p style="margin:0"><b>Your tiles:</b> ${g.map((t, x) => `<span class="m-tl" style="cursor:default;${t === r[x] ? "" : "background:#FBE7E5;border-color:#D64545;color:#B42318"}">${esc(t)}</span>`).join(" ")}</p><p style="margin:0"><b>Right order:</b> ${r.map(t => `<span class="m-tl on" style="cursor:default">${esc(t)}</span>`).join(" ")}</p>`; })() : "";
+            const demo = tilesCmp + (qq.demo || s.demo || (() => ""))(qq, String(ans));
             $("lAfter").innerHTML = `<div class="m-demo"><h3>👀 Let's see why</h3>${demo}</div><div class="m-row"><button class="btn primary" type="button" id="lAgain">🔁 Try it again</button><button class="btn" type="button" id="lNew">A new question ▸</button><button class="btn small" type="button" id="lRe2">📖 See the lesson again</button></div>`;
             $("lAgain").onclick = () => { $("lAfter").innerHTML = ""; askIt(qq, false); }; $("lNew").onclick = nextQ; $("lRe2").onclick = () => teach(j, 0); $("lAgain").focus(); } }); };
       nextQ(); }
