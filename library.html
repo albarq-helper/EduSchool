@@ -3,7 +3,7 @@
 <title>Library · Helper Academy</title><link rel="icon" href="assets/icons/brilliant.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/app.css">
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205m"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205p"></script>
 </head><body>
 <div class="wrap" style="max-width:1120px">
   <div class="head2">
@@ -44,7 +44,7 @@ App.requireUser().then(async p=>{
   $("fSubject").innerHTML=App.subjectOptions(LK.subjects,"","All subjects");
   $("fLevel").innerHTML=App.levelOptions(LK.levels,"","All levels");
   $("fCurr").innerHTML=App.curriculumOptions(LK.curricula,"","All curricula")+`<option value="none">Not tied to a curriculum</option>`;
-  const {data}=await App.client.from("study_sets").select("id,owner_id,author_name,institution_id,subject_id,level_code,curriculum_id,title,description,visibility,term_count,question_count,cover_url,created_at").eq("visibility","public").order("created_at",{ascending:false}).limit(1000);
+  const {data}=await App.client.from("study_sets").select("id,owner_id,author_name,institution_id,subject_id,level_code,curriculum_id,title,description,visibility,term_count,question_count,lesson_count,cover_url,created_at").eq("visibility","public").order("created_at",{ascending:false}).limit(1000);
   ALL=data||[];
   const used=new Set(ALL.map(s=>s.institution_id).filter(Boolean));
   $("fInst").innerHTML=`<option value="">All schools & universities</option>`+LK.institutions.filter(i=>used.has(i.id)).map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("");

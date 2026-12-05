@@ -449,7 +449,8 @@
       C.from("set_texts").select("id").eq("set_id", id).limit(1)
     ]);
     if (error || !set) return null;
-    return { set, items: items || [], hasSongs: !!((songs || []).length || (texts || []).length) };
+    const { data: lessons } = set.lesson_count ? await C.from("set_lessons").select("*").eq("set_id", id).order("unit").order("position") : { data: [] };
+    return { set, items: items || [], lessons: lessons || [], hasSongs: !!((songs || []).length || (texts || []).length) };
   }
 
   function mapItems(set, items) {
@@ -467,12 +468,27 @@
     return { words, questions, units };
   }
 
+  // ONE list of activities for the set page (cards) and the set bar (tabs). Each shows itself when the set has what it needs:
+  // m = { words, questions, hasSongs, lessonCount, set }
+  const ACTS = [
+    { href: "set.html", icon: "layout-grid", label: "Overview", bar: true, card: false, show: () => true },
+    { href: "lessons.html", icon: "presentation", label: "Lessons", cls: "a-blue", desc: "Interactive lessons: Show me, Examples, Play, Practice, Test and Progress for every lesson.", show: m => m.lessonCount > 0 },
+    { href: "list.html", icon: "list-checks", label: "Word list", cls: "a-teal", desc: "All words together: picture, syllables, sound, meaning. Cover to practise.", show: m => m.words.length > 0 },
+    { href: "cards.html", icon: "layers", label: "Flashcards", cls: "a-sun", desc: "Look, listen, flip, or guess from the picture.", show: m => m.words.length > 0 },
+    { href: "exam.html", icon: "clipboard-check", label: "Exam", cls: "a-blue", desc: m => m.lessonCount > 0 && m.words.length < 4 ? "A whole unit (or all units) in one exam: Part A, B and C, with a score, grade and review." : "Multiple choice by unit, with a score.", show: m => m.words.length >= 4 || m.lessonCount > 0 },
+    { href: "games.html", icon: "puzzle", label: "Games", cls: "a-teal", desc: "Match pictures and meanings, unscramble, and Around the table: say words in friends' languages.", show: m => m.words.length >= 4, alsoOn: ["table.html"] },
+    { href: "home.html", icon: "house", label: "Verb home", cls: "a-sun", desc: "Every verb has a home: walk into the up, down, in and out rooms to see what it means.", show: m => m.words.filter(w => (w.tags || []).includes("Phrasal verb")).length >= 20 },
+    { href: "spelling.html", icon: "spell-check-2", label: "Spelling", cls: "a-coral", desc: "Look-cover-write, missing letters, test.", show: m => m.words.length >= 2 },
+    { href: "quiz.html", icon: "circle-help", label: "Quiz", cls: "a-blue", desc: "Multiple-choice and true/false questions.", show: m => m.questions.length > 0 },
+    { href: "songs.html", icon: "music", label: "Songs & dialogs", cls: "a-coral", desc: "Sing along, listen to dialogs, read the text, fill in the words.", show: m => !!m.hasSongs },
+    { href: "story.html", icon: "sparkles", label: "Story builder", cls: "a-sun", desc: "Put words in order, add your own, and build your own story and movie.", show: m => m.words.length >= 2 },
+    { href: "studio.html", icon: "drama", label: "Director's Studio", cls: "a-coral", desc: "Parents: turn your student's stories into a script, a storyboard and a movie.", show: () => !!(window.App && App.profile && App.profile.role === "teacher") }];
+  const actsFor = m => ACTS.filter(a => a.show(m));
   function setBar(set, words, questions) {
     const here = location.pathname.split("/").pop();
     const I = n => (window.icon ? window.icon(n, 16) : "");
-    const acts = [["set.html", "layout-grid", "Overview", true], ["list.html", "list-checks", "Word list", words.length > 0], ["cards.html", "layers", "Flashcards", words.length > 0],
-      ["exam.html", "clipboard-check", "Exam", words.length >= 4], ["games.html", "puzzle", "Games", words.length >= 4], ["body.html", "heart-pulse", "Body lab", !!(set.subjects && set.subjects.name === "Science")], ["home.html", "house", "Verb home", words.filter(w => (w.tags || []).includes("Phrasal verb")).length >= 20],
-      ["spelling.html", "spell-check-2", "Spelling", words.length >= 2], ["quiz.html", "circle-help", "Quiz", questions.length > 0], ["songs.html", "music", "Songs & dialogs", !!window.HAS_SONGS], ["story.html", "sparkles", "Story builder", words.length >= 2], ["studio.html", "drama", "Director's Studio", !!(window.App && App.profile && App.profile.role === "teacher")]];
+    const m = { words, questions, hasSongs: !!window.HAS_SONGS, lessonCount: set.lesson_count || 0, set };
+    const acts = actsFor(m).filter(a => a.bar !== false).map(a => [a.href, a.icon, a.label, true, a.alsoOn || []]);
     const css = `#setbar{background:var(--ink,#1B2333);color:#fff;padding:10px 16px;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;font:14px var(--f-body,system-ui)}
       #setbar .t{display:flex;flex-direction:column;min-width:0;flex:1 1 240px}#setbar .t b{font:800 1.02rem var(--f-display,system-ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       #setbar .t span{color:#C9D1E3;font-size:.82rem}#setbar nav{display:flex;gap:4px;flex-wrap:wrap}
@@ -480,8 +496,8 @@
       #setbar nav a:hover{background:rgba(255,255,255,.1)}#setbar nav a.on{background:var(--sun,#FFC94D);color:#1B2333;border-color:transparent}
       @media (max-width:600px){#setbar nav a span{display:none}}`;
     document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
-    const meta = [set.subjects?.name, set.levels?.name, set.curricula?.short_name, `${words.length} terms`, questions.length ? `${questions.length} questions` : ""].filter(Boolean).join(" · ");
-    const nav = acts.filter(a => a[3]).map(a => `<a href="${a[0]}?${a[0] === "set.html" ? "id" : "set"}=${set.id}" class="${here === a[0] || (a[0] === "games.html" && here === "table.html") ? "on" : ""}">${I(a[1])}<span>${a[2]}</span></a>`).join("");
+    const meta = [set.subjects?.name, set.levels?.name, set.curricula?.short_name, words.length || !set.lesson_count ? `${words.length} terms` : "", questions.length ? `${questions.length} questions` : "", set.lesson_count ? `${set.lesson_count} lesson${set.lesson_count > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ");
+    const nav = acts.map(a => `<a href="${a[0]}?${a[0] === "set.html" ? "id" : "set"}=${set.id}" class="${here === a[0] || a[4].includes(here) || (here === "body.html" && a[0] === "lessons.html") ? "on" : ""}">${I(a[1])}<span>${a[2]}</span></a>`).join("");
     const bar = `<div id="setbar"><div class="t"><b>${esc(set.title)}</b><span>${esc(meta)}</span></div><nav aria-label="Activities for this set">${nav}</nav></div>`;
     const ab = document.getElementById("appbar");
     if (ab) ab.insertAdjacentHTML("afterend", bar); else document.body.insertAdjacentHTML("afterbegin", bar);
@@ -515,7 +531,9 @@
     window.SYL_MAP = Object.fromEntries(words.map(w => [w.w, w.syl]));
     window.HAS_PICS = words.filter(w => w.real).length >= 6;
     document.documentElement.lang = set.language || "en";
-    window.HAS_SONGS = got.hasSongs;
+    window.HAS_SONGS = got.hasSongs; window.SET_LESSONS = got.lessons;
+    const here = location.pathname.split("/").pop();
+    if (here === "exam.html" && set.lesson_count && words.length < 4) { location.replace(`lessons.html?set=${set.id}&exam=1`); return; }
     setBar(set, words, questions);
     const eb = document.getElementById("setEyebrow");
     if (eb) eb.textContent = [set.subjects?.name, set.levels?.name, set.curricula?.short_name].filter(Boolean).join(" · ");
@@ -527,6 +545,7 @@
       return;
     }
     runPage();
+    if (here === "exam.html" && set.lesson_count) { const w = document.querySelector(".wrap"); if (w) w.insertAdjacentHTML("afterbegin", `<p style="margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#EAF1FD;font-weight:700">📝 This set also has lessons. <a href="lessons.html?set=${set.id}&exam=1">Take the lesson exam (Parts A, B, C)</a></p>`); }
   }
 
   // ideas shared by a word and a quote: the same ≈ group or ⇄ side scores 2; the OTHER side of the same ⇄ pair scores 1.5
@@ -549,5 +568,5 @@
       const item = { ...x, parts }; parts.forEach(y => { if (!out.has(y.wid)) out.set(y.wid, []); out.get(y.wid).push(item); }); });
     return out;
   }
-  window.Sets = { loadDiffs, isDiff, ideaScore, isSaying, boot, speak, sayWord, unitPicker, groupPicker, groupsOf, wordGroups, tagIcon, typeName, loadPartners, PARTNER_KINDS, partnerScales, mountPartnerMeter, sectionsHTML, mountMeters, loadBoxes, loadCompanions, scaleOfWord: (v, g) => { const t = (v.tags || []).find(t => isScale(t) && (!g || scaleSplit(t).g === g)); return t ? scaleSplit(t) : null; }, TAG_TYPES: TYPES, TAG_THEMES: THEME_ICONS, playClip, stopClip, media, watchClips, tile, autoSyl, blankify, load, mapItems, G5, LANGS };
+  window.Sets = { ACTS, actsFor, load, loadDiffs, isDiff, ideaScore, isSaying, boot, speak, sayWord, unitPicker, groupPicker, groupsOf, wordGroups, tagIcon, typeName, loadPartners, PARTNER_KINDS, partnerScales, mountPartnerMeter, sectionsHTML, mountMeters, loadBoxes, loadCompanions, scaleOfWord: (v, g) => { const t = (v.tags || []).find(t => isScale(t) && (!g || scaleSplit(t).g === g)); return t ? scaleSplit(t) : null; }, TAG_TYPES: TYPES, TAG_THEMES: THEME_ICONS, playClip, stopClip, media, watchClips, tile, autoSyl, blankify, load, mapItems, G5, LANGS };
 })();

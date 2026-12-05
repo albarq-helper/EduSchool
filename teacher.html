@@ -3,7 +3,7 @@
 <title>Teacher Dashboard · Helper Academy</title><link rel="icon" href="assets/icons/brilliant.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/app.css">
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205m"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205p"></script>
 </head><body>
 <div class="wrap">
   <div class="thead">
@@ -64,7 +64,7 @@
 const $=id=>document.getElementById(id), esc=App.esc;
 function paintIcons(root=document){root.querySelectorAll("[data-i]").forEach(el=>{if(!el.dataset.done){el.insertAdjacentHTML("afterbegin",icon(el.dataset.i,el.classList.contains("ib")?22:16));el.dataset.done=1;}});}
 paintIcons();
-const ACT={"quiz":"Quiz","exam":"Exam","picture-match":"Picture match","definition-match":"Definition match","unscramble":"Unscramble","spell-look-cover":"Look, cover, write","spell-missing-letters":"Missing letters","spell-syllables":"Syllable builder","spell-test":"Spelling test"};
+const ACT={"lesson-test":"Lesson test","lesson-exam":"Lesson exam (points)","quiz":"Quiz","exam":"Exam","picture-match":"Picture match","definition-match":"Definition match","unscramble":"Unscramble","spell-look-cover":"Look, cover, write","spell-missing-letters":"Missing letters","spell-syllables":"Syllable builder","spell-test":"Spelling test"};
 const unitsText=u=>!u||!u.length?"—":u.filter(x=>x>0).sort((a,b)=>a-b).join(", ")+(u.includes(0)?" + general":"");
 const pct=(s,t)=>Math.round(s/t*100), cls=p=>p>=80?"good":p>=50?"mid":"low";
 const pill=(s,t)=>`<span class="pill ${cls(pct(s,t))}">${s}/${t} · ${pct(s,t)}%</span>`;
@@ -96,7 +96,7 @@ async function openClass(id){CUR=CLASSES.find(c=>c.id===id)||{id};$("studentView
   const {data:cs}=await C.from("class_sets").select("set_id,assigned_at").eq("class_id",id).order("assigned_at",{ascending:false});
   CUR.sets=(cs||[]).map(x=>x.set_id);
   const need=[...new Set([...CUR.sets,...ATT.map(a=>a.set_id||G5)])].filter(x=>!SETS[x]);
-  if(need.length){const {data}=await C.from("study_sets").select("id,owner_id,author_name,institution_id,subject_id,level_code,curriculum_id,title,visibility,term_count,question_count,cover_url,created_at").in("id",need);(data||[]).forEach(s=>SETS[s.id]=s);}
+  if(need.length){const {data}=await C.from("study_sets").select("id,owner_id,author_name,institution_id,subject_id,level_code,curriculum_id,title,visibility,term_count,question_count,lesson_count,cover_url,created_at").in("id",need);(data||[]).forEach(s=>SETS[s.id]=s);}
   drawClassSets();
   const week=Date.now()-7*864e5, cm=missedFrom(ANS);
   $("kStu").textContent=STU.length; $("kWeek").textContent=ATT.filter(a=>new Date(a.created_at)>week).length;
@@ -176,7 +176,7 @@ App.requireUser({role:"teacher"}).then(async p=>{ME=p;C=App.client;LK=await App.
   drawSchool();
   $("classSubject").innerHTML=App.subjectOptions(LK.subjects,"","Subject (optional)");$("classLevel").innerHTML=App.levelOptions(LK.levels,"","Level (optional)");
   $("classCurr").innerHTML=App.curriculumOptions(LK.curricula,p.curriculum_id||"","Curriculum (optional)",p.institution_id?LK.instCurr(p.institution_id):[]);
-  const {data:ms}=await C.from("study_sets").select("id,owner_id,author_name,institution_id,subject_id,level_code,curriculum_id,title,visibility,term_count,question_count,cover_url,created_at").eq("owner_id",p.id).order("updated_at",{ascending:false});
+  const {data:ms}=await C.from("study_sets").select("id,owner_id,author_name,institution_id,subject_id,level_code,curriculum_id,title,visibility,term_count,question_count,lesson_count,cover_url,created_at").eq("owner_id",p.id).order("updated_at",{ascending:false});
   MYSETS=ms||[];MYSETS.forEach(s=>SETS[s.id]=s);loadClasses();}).catch(()=>{});
 </script>
 </body></html>

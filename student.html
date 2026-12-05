@@ -19,7 +19,7 @@ dialog.res::backdrop{background:rgba(15,20,40,.45)}
 .res .mean{grid-column:2;color:var(--muted);font-size:.9rem}
 .res .rfoot{display:flex;gap:8px;flex-wrap:wrap;padding-top:6px}
 </style>
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205m"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205p"></script>
 </head><body>
 <div class="wrap" style="max-width:1080px">
   <section class="hero">
@@ -63,14 +63,14 @@ dialog.res::backdrop{background:rgba(15,20,40,.45)}
 </div>
 <script>
 const $=id=>document.getElementById(id), esc=App.esc, G5=App.G5;
-const ACT={"exam":["Exam","clipboard-check","blue"],"picture-match":["Picture match","puzzle","teal"],"definition-match":["Definition match","puzzle","teal"],"unscramble":["Unscramble","puzzle","teal"],
+const ACT={"lesson-test":["Lesson test","presentation","blue"],"lesson-exam":["Lesson exam","clipboard-check","blue"],"exam":["Exam","clipboard-check","blue"],"picture-match":["Picture match","puzzle","teal"],"definition-match":["Definition match","puzzle","teal"],"unscramble":["Unscramble","puzzle","teal"],
   "spell-look-cover":["Look, cover, write","spell-check-2","coral"],"spell-missing-letters":["Missing letters","spell-check-2","coral"],"spell-syllables":["Syllable builder","spell-check-2","coral"],"spell-test":["Spelling test","spell-check-2","coral"],"quiz":["Quiz","circle-help","blue"]};
 const SOFT={blue:"var(--sky-soft)",teal:"var(--teal-soft)",coral:"var(--coral-soft)"}, INK={blue:"var(--accent)",teal:"var(--teal)",coral:"var(--coral)"};
 function paintIcons(root=document){root.querySelectorAll("[data-i]").forEach(el=>{if(!el.dataset.done){el.insertAdjacentHTML("afterbegin",icon(el.dataset.i,el.classList.contains("ib")?22:18));el.dataset.done=1;}});}
 paintIcons();
 const pill=(s,t)=>{const p=Math.round(s/t*100);return `<span class="pill ${p>=80?"good":p>=50?"mid":"low"}">${s}/${t} · ${p}%</span>`;};
 const ago=d=>{const m=Math.round((Date.now()-new Date(d))/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":new Date(d).toLocaleDateString(undefined,{day:"numeric",month:"short"});};
-const SETCOLS="id,owner_id,author_name,institution_id,subject_id,level_code,curriculum_id,title,visibility,term_count,question_count,cover_url,created_at";
+const SETCOLS="id,owner_id,author_name,institution_id,subject_id,level_code,curriculum_id,title,visibility,term_count,question_count,lesson_count,cover_url,created_at";
 let MISSED={}, LK, SETS={};
 async function load(p){
   const C=App.client, first=(p.full_name||"").trim().split(/\s+/)[0];

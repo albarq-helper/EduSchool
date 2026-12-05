@@ -3,35 +3,26 @@
 <title>Study set · Helper Academy</title><link rel="icon" href="assets/icons/brilliant.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Naskh+Arabic:wght@600&display=swap">
 <link rel="stylesheet" href="css/app.css">
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205m"></script><script src="js/sets.js?v=20261129f"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205p"></script><script src="js/sets.js?v=20261205p"></script>
 </head><body>
 <div class="wrap" id="page"><p class="muted">Loading…</p></div>
 <script>
 const $=id=>document.getElementById(id), esc=App.esc, qp=new URLSearchParams(location.search), ID=qp.get("id");
 const I=(n,s)=>icon(n,s||16);
 let SET, ME, LK, MAP;
-const ACTS=[["list.html","list-checks","Word list","All words together: picture, syllables, sound, meaning. Cover to practise.","a-teal",m=>m.words.length>0],
-  ["cards.html","layers","Flashcards","Look, listen, flip, or guess from the picture.","a-sun",m=>m.words.length>0],
-  ["exam.html","clipboard-check","Exam","Multiple choice by unit, with a score.","a-blue",m=>m.words.length>=4],
-  ["games.html","puzzle","Games","Match pictures and meanings, unscramble, and Around the table: say words in friends' languages.","a-teal",m=>m.words.length>=4],
-  ["body.html","heart-pulse","Body lab","Move hormone sliders and watch the body change. Real lab ranges for a man and a woman, lab report and cases.","a-teal",m=>!!(SET&&SET.subjects&&SET.subjects.name==="Science")],
-  ["home.html","house","Verb home","Every verb has a home: walk into the up, down, in and out rooms to see what it means.","a-sun",m=>m.words.filter(w=>(w.tags||[]).includes("Phrasal verb")).length>=20],
-  ["spelling.html","spell-check-2","Spelling","Look-cover-write, missing letters, test.","a-coral",m=>m.words.length>=2],
-  ["quiz.html","circle-help","Quiz","Multiple-choice and true/false questions.","a-blue",m=>m.questions.length>0],
-  ["songs.html","music","Songs & dialogs","Sing along, listen to dialogs, read the text, fill in the words.","a-coral",m=>m.hasSongs],
-  ["story.html","sparkles","Story builder","Put words in order, add your own, and build your own story and movie.","a-sun",m=>m.words.length>=2],
-  ["studio.html","drama","Director's Studio","Parents: turn your student's stories into a script, a storyboard and a movie.","a-coral",m=>!!(App.profile&&App.profile.role==="teacher")]];
+// the activities come from the shared list in js/sets.js (the same list as the set bar on every activity page)
 async function render(){
   const got=await Sets.load(ID);
   Sets.watchClips();
   if(!got){$("page").innerHTML=`<div class="card"><h1>Set not available</h1><p>This study set doesn't exist any more, or it hasn't been shared with you.</p><a class="btn" href="library.html">${I("library")}Open the library</a></div>`;return;}
-  SET=got.set; MAP=Sets.mapItems(SET,got.items); MAP.hasSongs=got.hasSongs; document.title=SET.title+" · Helper Academy";
+  SET=got.set; MAP=Sets.mapItems(SET,got.items); MAP.hasSongs=got.hasSongs; MAP.lessonCount=SET.lesson_count||0; MAP.set=SET; MAP.lessons=got.lessons||[]; document.title=SET.title+" · Helper Academy";
   try{localStorage.setItem("lastSet",SET.id);}catch(e){}
   const owner=SET.owner_id===ME.id||ME.is_admin, teacher=ME.role==="teacher", inst=LK.inst(SET.institution_id);
   const named=new Map((SET.units||[]).map(u=>[Number(u.u),u.name||""]));
-  const units=[...new Set(got.items.map(x=>x.unit))].sort((a,b)=>(a===0)-(b===0)||a-b);
+  const LES=got.lessons||[], lHref=l=>l.engine==="page"?`${l.lesson_key}?set=${SET.id}`:`lessons.html?set=${SET.id}&l=${encodeURIComponent(l.lesson_key)}`;
+  const units=[...new Set([...got.items.map(x=>x.unit),...LES.map(l=>l.unit)])].sort((a,b)=>(a===0)-(b===0)||a-b);
   const uname=u=>u?(named.get(u)?`Unit ${u} · ${named.get(u)}`:`Unit ${u}`):(named.get(0)||"General");
-  const acts=ACTS.filter(a=>a[5](MAP)), pics=MAP.words.filter(w=>w.real).map(w=>w.img);
+  const acts=Sets.actsFor(MAP).filter(a=>a.card!==false).map(a=>[a.href,a.icon,a.label,typeof a.desc==="function"?a.desc(MAP):a.desc,a.cls]), pics=MAP.words.filter(w=>w.real).map(w=>w.img);
   const topArt=(a,k)=>pics.length?`<img src="${esc(pics[(k*7)%pics.length])}" alt="" loading="lazy">`:`<span style="width:72px;height:72px;border-radius:18px;display:grid;place-items:center;background:var(--sheet);box-shadow:var(--shadow)">${I(a[1],34)}</span>`;
   $("page").innerHTML=`
   <section class="hero" style="grid-template-columns:1fr auto">
@@ -60,8 +51,8 @@ async function render(){
       <button class="btn" id="copy" type="button">${I("copy-plus")}Make my own copy</button>
       ${owner?`<button class="btn danger" id="del" type="button">${I("trash-2")}<span>Delete set</span></button>`:""}<span class="msg" id="toolMsg" role="status"></span></div></section>`:""}
   <section class="card"><h2 class="sec-title">${I("list-checks",20)}What's inside</h2>
-    ${units.map(u=>{const it=got.items.filter(x=>x.unit===u);return `<details ${units.length<=3?"open":""}><summary style="cursor:pointer;font-weight:700;padding:6px 0">${esc(uname(u))} <span class="muted">· ${it.length}</span></summary>
-      <div class="items" style="margin-top:8px">${it.slice(0,200).map(x=>x.kind==="term"?`<div class="item">${x.video_url?`<video src="${esc(x.video_url)}" muted loop playsinline preload="none" data-auto aria-label="Clip"></video>`:`<img src="${esc(x.image_url||x.anim_url||Sets.tile(x.term,x.emoji))}" alt="" loading="lazy">`}<div><b>${esc(x.term)}</b> <span class="muted">— ${esc(x.meaning)}</span>${x.translation?`<br><span dir="auto" style="font-family:var(--f-ar)">${esc(x.translation)}</span>`:""}</div></div>`
+    ${units.map(u=>{const it=got.items.filter(x=>x.unit===u), ls=LES.filter(l=>l.unit===u);return `<details ${units.length<=3?"open":""}><summary style="cursor:pointer;font-weight:700;padding:6px 0">${esc(uname(u))} <span class="muted">· ${[ls.length?ls.length+" lesson"+(ls.length>1?"s":""):"",it.length?it.length+" item"+(it.length>1?"s":""):""].filter(Boolean).join(" · ")}</span></summary>
+      <div class="items" style="margin-top:8px">${ls.map(l=>`<a class="item" href="${lHref(l)}" style="text-decoration:none;color:inherit"><span style="font-size:2rem;width:56px;text-align:center">${esc(l.emoji||"📘")}</span><div><b>${esc(l.title)}</b>${l.sub?` <span class="muted">— ${esc(l.sub)}</span>`:""}</div></a>`).join("")}${it.slice(0,200).map(x=>x.kind==="term"?`<div class="item">${x.video_url?`<video src="${esc(x.video_url)}" muted loop playsinline preload="none" data-auto aria-label="Clip"></video>`:`<img src="${esc(x.image_url||x.anim_url||Sets.tile(x.term,x.emoji))}" alt="" loading="lazy">`}<div><b>${esc(x.term)}</b> <span class="muted">— ${esc(x.meaning)}</span>${x.translation?`<br><span dir="auto" style="font-family:var(--f-ar)">${esc(x.translation)}</span>`:""}</div></div>`
         :`<div class="item" style="grid-template-columns:auto 1fr"><span class="tag" style="background:var(--sun-soft);color:#8A6100">${x.kind==="tf"?"True/False":"Choice"}</span><div dir="auto"><b>${esc(x.term)}</b></div></div>`).join("")}</div></details>`;}).join("")||'<p class="empty">No items yet.</p>'}
   </section>`;
   if(teacher)wireTeacher(owner);
