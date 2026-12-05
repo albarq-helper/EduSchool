@@ -227,17 +227,18 @@ table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv 
   async function learnLoad() { if (LP) return LP; LP = new Set();
     try { const { data } = await C.from("learn_progress").select("step").eq("user_id", P.id).eq("set_id", SID).eq("lesson", LID); (data || []).forEach(r => LP.add(r.step)); } catch (e) {}
     try { (JSON.parse(localStorage.getItem(`learn:${P.id}:${SID}:${LID}`) || "[]")).forEach(s => LP.add(s)); } catch (e) {} return LP; }
-  const target = () => +(localStorage.getItem("learnTarget") || 5), voiceOn = () => localStorage.getItem("learnVoice") === "1";
+  const target = () => +(localStorage.getItem("learnTarget") || 5), voiceOn = () => localStorage.getItem("learnVoice") === "1", retryCounts = () => localStorage.getItem("learnRetryCounts") !== "0";
   async function learn(start) {
     const S = M.learn; await learnLoad(); const firstOpen = S.findIndex(s => !LP.has(s.id));
     let k = start != null ? start : firstOpen < 0 ? -1 : firstOpen;
     const canOpen = j => j === 0 || LP.has(S[j].id) || LP.has(S[j - 1].id);
     const head = cur => `<div class="m-lhead"><div class="m-lsteps">${S.map((s, j) => { const done = LP.has(s.id), open = canOpen(j); return `<button type="button" class="m-lstep ${done ? "done" : ""} ${j === cur ? "on" : ""}" data-ls="${j}" ${open ? "" : "disabled"} title="${esc(s.t)}"><span>${done ? "✅" : open ? s.e : "🔒"}</span><small>${j + 1}</small></button>`; }).join("")}</div>
-      <div class="m-row" style="gap:10px"><label class="m-hint" style="margin:0">Pass after <select id="lTgt" class="m-in sm" style="width:auto;padding:3px 6px;font-size:.9rem">${[3, 5, 7, 10].map(n => `<option ${n === target() ? "selected" : ""}>${n}</option>`).join("")}</select> right in a row</label><label class="m-hint" style="margin:0"><input type="checkbox" id="lVoice" ${voiceOn() ? "checked" : ""}> 🔊 Teacher reads aloud</label></div></div>`;
+      <div class="m-row" style="gap:10px"><label class="m-hint" style="margin:0">Pass after <select id="lTgt" class="m-in sm" style="width:auto;padding:3px 6px;font-size:.9rem">${[3, 5, 7, 10].map(n => `<option ${n === target() ? "selected" : ""}>${n}</option>`).join("")}</select> right in a row</label><label class="m-hint" style="margin:0"><input type="checkbox" id="lRetry" ${retryCounts() ? "checked" : ""}> A right retry counts</label><label class="m-hint" style="margin:0"><input type="checkbox" id="lVoice" ${voiceOn() ? "checked" : ""}> 🔊 Teacher reads aloud</label></div></div>`;
     const frame = (cur, body) => { $("tab").innerHTML = head(cur) + `<div class="m-box" id="lb">${body}</div>`;
       $("tab").querySelectorAll("[data-ls]").forEach(b => b.onclick = () => teach(+b.dataset.ls, 0));
       $("lTgt").onchange = e => { localStorage.setItem("learnTarget", e.target.value); const d = $("lDots"); if (d) d.dataset.t = e.target.value; };
-      $("lVoice").onchange = e => localStorage.setItem("learnVoice", e.target.checked ? "1" : "0"); };
+      $("lVoice").onchange = e => localStorage.setItem("learnVoice", e.target.checked ? "1" : "0");
+      $("lRetry").onchange = e => localStorage.setItem("learnRetryCounts", e.target.checked ? "1" : "0"); };
     if (k < 0) { frame(-1, `<h2>🏆 You finished every step of this lesson!</h2><p>Tap any step above to learn it again, or try the other tabs.</p><div class="m-row"><button class="btn primary" type="button" data-go="play">🎮 Play</button><button class="btn" type="button" data-go="test">🏁 Take the test</button></div>`);
       $("tab").querySelectorAll("[data-go]").forEach(b => b.onclick = () => tab(b.dataset.go)); return; }
     teach(k, 0);
@@ -254,15 +255,15 @@ table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv 
       const nextQ = () => { const qq = s.make();
         frame(j, `<div class="m-row" style="justify-content:space-between"><h2>${s.e} ${esc(s.t)}</h2><button class="btn small" type="button" id="lRe">📖 See the lesson again</button></div><div id="lD">${dots()}</div><div id="qq"></div><div id="lAfter"></div>`);
         $("lRe").onclick = () => teach(j, 0); askIt(qq, true); };
-      const askIt = (qq, counts) => { ask($("qq"), qq, (ok, ans, sec) => {
+      const askIt = (qq, counts, retry) => { ask($("qq"), qq, (ok, ans, sec) => {
           saveRow({ skill: qq.skill, mode: "learn", question: plainQ(qq), answer: String(ans).slice(0, 120), correct: ansText(qq).slice(0, 120), ok, points: ok ? 1 : 0, seconds: sec });
           if (ok) { if (counts) streak++; $("lD").innerHTML = dots();
             if (streak >= target()) return setTimeout(() => passed(j), 900);
-            $("lAfter").innerHTML = `<div class="m-row"><button class="btn primary" type="button" id="lN">${counts ? "Next question ▸" : "Good! Now a new one ▸"}</button></div>`; $("lN").onclick = nextQ; $("lN").focus(); }
+            $("lAfter").innerHTML = `<div class="m-row">${retry ? `<p class="m-fb ok" style="margin:0">💪 Now you've got it!${counts ? " That counts." : ""}</p>` : ""}<button class="btn primary" type="button" id="lN">Next question ▸</button></div>`; $("lN").onclick = nextQ; $("lN").focus(); }
           else { streak = 0; $("lD").innerHTML = dots(); const tilesCmp = qq.kind === "build" ? (() => { const g = String(ans).split(" "), r = String(qq.a).split(" "); return `<p style="margin:0"><b>Your tiles:</b> ${g.map((t, x) => `<span class="m-tl" style="cursor:default;${t === r[x] ? "" : "background:#FBE7E5;border-color:#D64545;color:#B42318"}">${esc(t)}</span>`).join(" ")}</p><p style="margin:0"><b>Right order:</b> ${r.map(t => `<span class="m-tl on" style="cursor:default">${esc(t)}</span>`).join(" ")}</p>`; })() : "";
             const demo = tilesCmp + ((qq.demo || s.demo || (() => ""))(qq, String(ans)) || (K.learnFallback ? K.learnFallback(qq, String(ans)) : ""));
-            $("lAfter").innerHTML = `<div class="m-demo"><h3>👀 Let's see why</h3>${demo}</div><div class="m-row"><button class="btn primary" type="button" id="lAgain">🔁 Try it again</button><button class="btn" type="button" id="lNew">A new question ▸</button><button class="btn small" type="button" id="lRe2">📖 See the lesson again</button></div>`;
-            $("lAgain").onclick = () => { $("lAfter").innerHTML = ""; askIt(qq, false); }; $("lNew").onclick = nextQ; $("lRe2").onclick = () => teach(j, 0); $("lAgain").focus(); } }); };
+            $("lAfter").innerHTML = `<div class="m-demo"><h3>👀 Let's see why</h3>${demo}</div><p class="m-hint" style="margin:6px 0">Look at the picture, then answer the same question again.</p><div class="m-row"><button class="btn primary" type="button" id="lAgain">🔁 Try it again</button><button class="btn small" type="button" id="lRe2">📖 See the lesson again</button></div>`;
+            $("lAgain").onclick = () => { $("lAfter").innerHTML = ""; askIt(qq, retryCounts(), true); }; $("lRe2").onclick = () => teach(j, 0); $("lAgain").focus(); } }); };
       nextQ(); }
     async function passed(j) { const s = S[j]; LP.add(s.id);
       try { localStorage.setItem(`learn:${P.id}:${SID}:${LID}`, JSON.stringify([...LP])); } catch (e) {}
