@@ -68,7 +68,7 @@
     grid() { const k = R(3, 97); return { skill: "grid", kind: "type", q: `<p>What decimal does the shaded part of the 10×10 grid show?</p>${gridSVG(k)}`, a: k * 10, why: `${k} of 100 squares are shaded: ${k}/100 = <b>${fmt(k * 10)}</b>` }; },
     expand() { const n = rnd({ min: 3, tens: Math.random() < .3 }); const parts = digits(n).filter(x => x.d); return { skill: "expand", kind: "multi", q: `<p>Write the value of each digit and complete the addition:</p>${arrowsHTML(n, false)}<p class="m-big">${fmt(n)} = ${parts.map((x, i) => `<input class="m-in sm" data-part="${i}" inputmode="decimal" aria-label="value ${i + 1}">`).join(" + ")}</p>`, a: parts.map(x => x.d * x.p.v), why: `${fmt(n)} = <b>${expanded(n).join(" + ")}</b>` }; },
     digit() { const n = rnd({ min: 3, tens: Math.random() < .4 }); const opts = digits(n).map((x, i) => ({ x, i })).filter(o => o.x.d && o.x.p.v < 10000 && o.x.p.v !== 1000 || (o.x.d && Math.random() < .2)); const o = pick(opts.length ? opts : [{ x: digits(n)[2], i: 2 }]);
-      const vals = [...new Set([o.x.d * 1000, o.x.d * 100, o.x.d * 10, o.x.d].filter(v => v))], a = o.x.d * o.x.p.v;
+      const a = o.x.d * o.x.p.v, vals = [a, ...shuffle([o.x.d * 10000, o.x.d * 1000, o.x.d * 100, o.x.d * 10, o.x.d].filter(v => v !== a)).slice(0, 3)];
       return { skill: "digit", kind: "mc", q: `<p>What is the value of the <b>highlighted</b> digit?</p><p class="m-num">${numberHL(n, o.i)}</p>`, a: fmt(a), opts: shuffle(vals.map(fmt)), why: `The ${o.x.d} is in the <b>${o.x.p.name}</b> place, so it is worth <b>${fmt(a)}</b>.` }; },
     place() { const n = rnd({ min: 3, tens: Math.random() < .3 }); const opts = digits(n).map((x, i) => ({ x, i })).filter(o => o.x.d && (o.x.p.k !== "tens")); const o = pick(opts);
       return { skill: "place", kind: "mc", q: `<p>In <b>${fmt(n)}</b>, the <span class="m-hl">${o.x.d}</span> is in which place?</p><p class="m-num">${numberHL(n, o.i)}</p>`, a: o.x.p.name, opts: shuffle(["ones", "tenths", "hundredths", "thousandths"]), why: `Counting after the point: 1st = tenths, 2nd = hundredths, 3rd = thousandths. The ${o.x.d} is in the <b>${o.x.p.name}</b> place.` }; },
@@ -77,6 +77,99 @@
     gridFrac() { const k = R(2, 98); return { skill: "grid", kind: "mc", q: `<p>${k} squares out of 100 are shaded. Which decimal is that?</p>${gridSVG(k)}`, a: fmt(k * 10), opts: shuffle([...new Set([fmt(k * 10), fmt(k * 100 > 99999 ? k * 10 : k * 100), fmt(k), fmt(k * 1000 > 99999 ? k * 10 : k * 1000)].filter(Boolean))]).slice(0, 4), why: `${k} hundredths = <b>${fmt(k * 10)}</b>. (Hundredths have 2 digits after the point.)` }; },
   };
   const SKILLS = { disks: "🔵 Place value disks", grid: "🟩 10×10 grid", expand: "↘️ Digit-value arrows", digit: "🔍 Value of a digit", place: "🏷️ Name the place" };
+
+  // =================== Lesson 2 · decimals in words & fractions ===================
+  const fmtZ = (n, dp) => (n / 1000).toFixed(dp);
+  const UNIT = { 100: "tenth", 10: "hundredth", 1: "thousandth" };
+  const plural = (k, u) => u + (k === 1 ? "" : "s");
+  // 4.8 → {whole:"four", num:"eight", unit:"tenths", v:100}
+  function parts(n) { const w = Math.floor(n / 1000), f = n % 1000; let num, v; if (f % 100 === 0) { num = f / 100; v = 100; } else if (f % 10 === 0) { num = f / 10; v = 10; } else { num = f; v = 1; }
+    return { w, f, whole: w ? wordsWhole(w) : "", k: num, num: words999(num), unit: plural(num, UNIT[v]), v }; }
+  const lastPlace = n => { const f = n % 1000; return f % 100 === 0 ? PK.tenths : f % 10 === 0 ? PK.hundredths : PK.thousandths; };
+  function rndW(o) { o = o || {}; const w = Math.random() < (o.zero == null ? .3 : o.zero) ? 0 : (Math.random() < .5 ? R(1, 9) : R(10, o.big ? 99 : 30)), dp = o.dp || R(1, 3);
+    let f; if (dp === 1) f = R(1, 9) * 100; else if (dp === 2) { do f = R(1, 99); while (f % 10 === 0 && Math.random() < .8); f *= 10; } else { do f = R(1, 999); while (f % 10 === 0); }
+    return w * 1000 + f; }
+  const fracHTML = (num, den, whole) => `<span class="m-fr">${whole ? `<b>${whole}</b>` : ""}<span><i>${num}</i><i>${den}</i></span></span>`;
+  // a number as a fraction (or mixed number) over 10, 100 or 1000
+  const asFrac = n => { const p = parts(n), den = 1000 / p.v; return { whole: p.w, num: (n % 1000) / p.v, den }; };
+  function wrongWords(n) { const p = parts(n), right = words(n), other = [100, 10, 1].filter(v => v !== p.v), out = new Set();
+    out.add(p.w ? `${p.whole} and ${p.num}` : p.num); // "four and eight": the unit is missing (Reem's mistake)
+    other.forEach(v => out.add((p.w ? p.whole + " and " : "") + p.num + " " + plural(p.k, UNIT[v])));
+    if (p.w) out.add(`${p.whole} ${p.num} ${p.unit}`); out.delete(right); return [...out]; }
+
+  Object.assign(Q, {
+    wordsMC() { const n = rndW(), right = words(n), opts = shuffle([right, ...shuffle(wrongWords(n)).slice(0, 3)]);
+      return { skill: "words", kind: "mc", q: `<p>Which words say this number?</p><p class="m-num">${fmt(n)}</p>`, a: right, opts, why: `${fmt(n)}: the last digit is in the <b>${lastPlace(n).name}</b> place, so we say <b>${right}</b>. "and" stands for the decimal point.` }; },
+    wordsBuild() { const n = rndW(), right = words(n), p = parts(n), extra = [plural(p.k, UNIT[pick([100, 10, 1].filter(v => v !== p.v))]), "point"]; if (!p.w) extra.push("and");
+      return { skill: "words", kind: "build", q: `<p>Tap the word tiles in order to write <b class="m-big" style="display:inline">${fmt(n)}</b> in words.</p>`, tiles: shuffle([...right.split(" "), ...extra]), a: right, why: `<b>${right}</b>. Whole number, then "and" for the point, then the decimal part with its place name (${lastPlace(n).name}).` }; },
+    readType() { if (Math.random() < .2) { const v = pick([100, 10, 1]), k = v === 100 ? R(11, 250) : v === 10 ? R(101, 450) : R(1001, 9000), a = k * v;
+        return { skill: "words", kind: "type", q: `<p>Write as a decimal:</p><p class="m-big">${wordsWhole(k)} ${plural(k, UNIT[v])}</p>`, a, why: `${k} ${plural(k, UNIT[v])} = ${k} ÷ ${1000 / v} = <b>${fmt(a)}</b>. (Ten ${UNIT[v]}s make one ${{ 100: "one", 10: "tenth", 1: "hundredth" }[v]}.)` }; }
+      const n = rndW(); return { skill: "words", kind: "type", q: `<p>Write as a decimal:</p><p class="m-big">${words(n)}</p>`, a: n, why: `${words(n)} = <b>${fmt(n)}</b>. The ${lastPlace(n).name} need ${lastPlace(n).k === "tenths" ? 1 : lastPlace(n).k === "hundredths" ? 2 : 3} digit${lastPlace(n).k === "tenths" ? "" : "s"} after the point, so fill gaps with 0.` }; },
+    fracToDec() { const n = rndW({ zero: .5, big: false }), f = asFrac(n), zeros = String(f.den).length - 1;
+      return { skill: "frac", kind: "type", q: `<p>Write as a decimal:</p><p class="m-big">${fracHTML(f.num, f.den, f.whole)}</p>`, a: n, why: `${f.den} has ${zeros} zero${zeros > 1 ? "s" : ""}, so the decimal has ${zeros} digit${zeros > 1 ? "s" : ""} after the point: ${f.whole ? f.whole + " and " : ""}${f.num}/${f.den} = <b>${fmt(n)}</b>.` }; },
+    decToFrac() { const n = rndW({ zero: 1 }), f = asFrac(n);
+      return { skill: "frac", kind: "type", q: `<p>Complete the fraction:</p><p class="m-big">${fmt(n)} = ${fracHTML(`<input class="m-in sm" id="qIn" inputmode="numeric" aria-label="top number">`, f.den)}</p>`, inline: true, check: v => parse(v) === f.num * 1000, show: `${f.num}/${f.den}`, why: `${fmt(n)} is ${words(n)}, so it is <b>${f.num}/${f.den}</b>.` }; },
+    unitType() { const n = rnd({ min: 2, tens: Math.random() < .35 }), D = written(n); let list = D.map(x => `${x.d} ${x.d === 1 ? x.p.one : x.p.name}`); const mixed = Math.random() < .3; if (mixed) list = shuffle(list);
+      return { skill: "unitf", kind: "type", q: `<p>Write the number${mixed ? " (careful, the places are mixed up!)" : ""}:</p><p class="m-big" style="font-size:1.2rem">${list.join(", ")}</p>`, a: n, why: `Put each digit in its place: <b>${fmt(n)}</b>${D.some(x => !x.d) ? " (a 0 keeps the empty place)" : ""}.` }; },
+    fracExp() { const n = rnd({ min: 3, tens: Math.random() < .3 }), D = digits(n).filter(x => x.d), w = D.filter(x => x.p.v >= 1000).reduce((a, x) => a + x.d * x.p.v / 1000, 0), fr = D.filter(x => x.p.v < 1000);
+      return { skill: "unitf", kind: "type", q: `<p>Write as a decimal:</p><p class="m-big">${[w || "", ...fr.map(x => fracHTML(x.d, 1000 / x.p.v))].filter(Boolean).join(" + ")}</p>`, a: n, why: `${fr.map(x => `${x.d}/${1000 / x.p.v} = ${fmt(x.d * x.p.v)}`).join(", ")}. Together: <b>${fmt(n)}</b>.` }; },
+  });
+
+  // =================== Lesson 3 · comparing & ordering ===================
+  const cmpSign = (a, b) => a > b ? ">" : a < b ? "<" : "=";
+  function cmpWhy(a, b, sa, sb) { sa = sa || fmt(a); sb = sb || fmt(b); if (a === b) return `Zeros at the end don't change a decimal: <b>${sa} = ${sb}</b>.`;
+    const wa = Math.floor(a / 1000), wb = Math.floor(b / 1000); if (wa !== wb) return `Compare the whole numbers first: ${wa} ${cmpSign(wa, wb)} ${wb}, so <b>${sa} ${cmpSign(a, b)} ${sb}</b>.`;
+    for (const p of [PK.tenths, PK.hundredths, PK.thousandths]) { const da = Math.floor(a / p.v) % 10, db = Math.floor(b / p.v) % 10; if (da !== db) return `Same whole number. Look place by place: the first difference is in the <b>${p.name}</b>: ${da} ${cmpSign(da, db)} ${db}, so <b>${sa} ${cmpSign(a, b)} ${sb}</b>. (More digits does not mean bigger!)`; }
+    return ""; }
+  function cmpPair() { const t = R(1, 5); let a, b, sa, sb;
+    if (t === 1) { a = R(1, 9) * 100 + R(0, 20) * 1000; b = a - 100 + R(1, 99) * 1; if (Math.random() < .5) b = a - 100 + R(1, 9) * 10; } // 0.5 vs 0.45
+    else if (t === 2) { const dp = R(1, 2); a = rndW({ dp }); b = a; sa = fmtZ(a, dp); sb = fmtZ(b, dp + 1); }
+    else if (t === 3) { a = R(10, 99) * 1000 + R(1, 99) * 10; b = R(1, 9) * 1000 + R(1, 999); }            // 36.01 vs 3.61
+    else if (t === 4) { a = rndW({ dp: 3 }); b = a + pick([-1, 1]) * R(1, 9); if (b <= 0) b = a + 5; }     // 3.274 vs 3.276
+    else { a = R(1, 30) * 1000; b = a + R(1, 9); }                                                      // 8 vs 8.001
+    if (Math.random() < .5) { [a, b] = [b, a]; [sa, sb] = [sb, sa]; } return { a, b, sa: sa || fmt(a), sb: sb || fmt(b) }; }
+  function family(k) { // k close numbers that are easy to mix up: 0.34 · 0.347 · 1.34 …
+    for (;;) { const n = rndW({ dp: 2, zero: .4 }), s = new Set([n, n + R(1, 9), n - R(1, 3) * 10, n + 1000, n + R(1, 3) * 100, Math.floor(n / 10) + 1]);
+      const arr = shuffle([...s].filter(x => x > 0 && x < 100000)).slice(0, k); if (arr.length === k) return arr; } }
+  function lineSVG(lo, step, marks, opt) { opt = opt || {}; const x0 = 34, dx = 56, W = x0 * 2 + dx * 10, H = opt.tall ? 120 : 104, y = opt.tall ? 74 : 62, dp = Math.max(0, 3 - Math.round(Math.log10(step)));
+    let s = `<svg class="m-svg m-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Number line" style="max-width:640px"><line x1="${x0 - 14}" y1="${y}" x2="${W - x0 + 14}" y2="${y}" stroke="#3B4A63" stroke-width="2.5"/>`;
+    for (let i = 0; i <= 10; i++) { const x = x0 + i * dx, big = i === 0 || i === 10, mid = opt.mid && i === 5;
+      s += `<line x1="${x}" y1="${y - (big || mid ? 12 : 7)}" x2="${x}" y2="${y + (big || mid ? 12 : 7)}" stroke="${mid ? "#D64545" : "#3B4A63"}" stroke-width="${big || mid ? 2.5 : 1.5}"/>`;
+      if (opt.labels !== false && (opt.labels === "all" || big || mid)) s += `<text x="${x}" y="${y + 30}" text-anchor="middle" font-size="${big ? 14 : 12}" font-weight="800" fill="${mid ? "#D64545" : "#3B4A63"}">${fmtZ(lo + i * step, dp)}</text>`; }
+    if (opt.mid) s += `<text x="${x0 + 5 * dx}" y="${y + 46}" text-anchor="middle" font-size="11" font-weight="800" fill="#D64545">halfway</text>`;
+    (marks || []).forEach(m => { const x = x0 + (m.v - lo) / step * dx; s += `<text x="${x}" y="${y - 34}" text-anchor="middle" font-size="13" font-weight="800" fill="${m.c || "#D64545"}">${esc(m.label == null ? fmt(m.v) : m.label)}</text><path d="M${x} ${y - 28} V${y - 6} M${x - 5} ${y - 12} L${x} ${y - 5} L${x + 5} ${y - 12}" stroke="${m.c || "#D64545"}" stroke-width="2.5" fill="none"/>`; });
+    return s + `</svg>`; }
+  Object.assign(Q, {
+    cmp() { const { a, b, sa, sb } = cmpPair(); return { skill: "cmp", kind: "mc", q: `<p>Which sign goes in the box?</p><p class="m-num" style="font-size:2rem">${sa} <span style="display:inline-block;width:46px;height:46px;border:3px solid var(--rule);border-radius:10px;vertical-align:middle"></span> ${sb}</p>`, a: cmpSign(a, b), opts: [">", "<", "="], why: cmpWhy(a, b, sa, sb) }; },
+    extreme() { const arr = family(3), big = Math.random() < .5, a = big ? Math.max(...arr) : Math.min(...arr);
+      return { skill: "order", kind: "mc", q: `<p>Which is the <b>${big ? "greatest" : "smallest"}</b> number?</p>`, a: fmt(a), opts: arr.map(fmt), why: `In order from smallest: ${arr.slice().sort((x, y) => x - y).map(fmt).join(" < ")}. So the ${big ? "greatest" : "smallest"} is <b>${fmt(a)}</b>.` }; },
+    order() { const arr = family(4), down = Math.random() < .6, sorted = arr.slice().sort((x, y) => down ? y - x : x - y);
+      return { skill: "order", kind: "build", q: `<p>Arrange from the <b>${down ? "greatest to the smallest" : "smallest to the greatest"}</b>: tap them in order.</p>`, tiles: arr.map(fmt), a: sorted.map(fmt).join(" "), show: sorted.map(fmt).join(down ? " > " : " < "), why: `Compare the whole numbers first, then tenths, hundredths and thousandths: <b>${sorted.map(fmt).join(down ? " > " : " < ")}</b>.` }; },
+    line() { const step = pick([10, 10, 1, 100]), lo = step === 100 ? R(0, 9) * 1000 : step === 10 ? R(0, 99) * 100 : R(100, 9990) * 10, k = R(1, 9), v = lo + k * step;
+      return { skill: "line", kind: "type", q: `<p>What number is the arrow pointing to?</p>${lineSVG(lo, step, [{ v, label: "?" }])}`, a: v, why: `Each small step is ${fmt(step)}. Count ${k} step${k > 1 ? "s" : ""} from ${fmt(lo)}: <b>${fmt(v)}</b>.` }; },
+    lineCmp() { const step = pick([10, 1]), lo = step === 10 ? R(0, 99) * 100 : R(100, 9990) * 10; let i = R(1, 9), j; do j = R(1, 9); while (j === i); const a = lo + i * step, b = lo + j * step;
+      return { skill: "line", kind: "mc", q: `<p>Look at the number line. Complete: <b>${fmt(a)}</b> is ______ than <b>${fmt(b)}</b>.</p>${lineSVG(lo, step, [{ v: a, c: "#2F6FD6" }, { v: b }])}`, a: a > b ? "greater" : "smaller", opts: ["greater", "smaller"], why: `On a number line, numbers get bigger to the right. ${fmt(a)} is to the ${a > b ? "right" : "left"} of ${fmt(b)}, so ${fmt(a)} is <b>${a > b ? "greater" : "smaller"}</b>: ${fmt(a)} ${cmpSign(a, b)} ${fmt(b)}.` }; },
+  });
+
+  // =================== Lesson 4 · rounding ===================
+  const RP = { 1000: { t: "the nearest whole number", s: "whole number", dp: 0 }, 100: { t: "one decimal place (tenths)", s: "1 decimal place", dp: 1 }, 10: { t: "two decimal places (hundredths)", s: "2 decimal places", dp: 2 } };
+  const roundTo = (n, v) => Math.floor((n + v / 2) / v) * v;
+  const decider = (n, v) => Math.floor((n % v) / (v / 10));
+  function rndR(v, big) { for (;;) { let n = big ? R(10000, 9999999) : R(1000, 99999); if (Math.random() < .25) n = n - (n % v) + v / 2 + (v > 10 ? R(0, v / 10 - 1) : 0); if (n % v) return n; } }
+  const roundWhy = (n, v) => { const d = decider(n, v), r = roundTo(n, v); return `To round to ${RP[v].t}, look at the next digit to the right: <b>${d}</b>. ${d >= 5 ? "5 or more → round <b>up</b>" : "4 or less → round <b>down</b> (keep the digit)"}. ${fmt(n)} ≈ <b>${fmtZ(r, RP[v].dp)}</b>.`; };
+  const branchHTML = (n, rows) => `<div class="m-br"><span class="bx">${fmt(n)}</span><svg viewBox="0 0 60 150" width="60" height="150" aria-hidden="true"><path d="M2 75 L56 18 M2 75 L56 75 M2 75 L56 132" stroke="#C0392B" stroke-width="2.5" fill="none"/><path d="M50 14 L57 17 L52 23 M50 71 L57 75 L50 79 M52 127 L57 132 L50 135" stroke="#C0392B" stroke-width="2.5" fill="none"/></svg><div class="rows">${rows.map(r => `<div>${r}</div>`).join("")}</div></div>`;
+  const RWORD = [[`A pencil is <b>X cm</b> long. Round its length to the nearest whole centimetre.`, 1000], [`Sara ran <b>X km</b>. Round the distance to one decimal place.`, 100], [`A bottle holds <b>X litres</b> of juice. Round it to two decimal places.`, 10],
+    [`A parcel weighs <b>X kg</b>. About how many kilograms is that, to the nearest whole kilogram?`, 1000], [`Omar's long jump was <b>X m</b>. Round it to the nearest tenth of a metre.`, 100], [`A recipe needs <b>X kg</b> of flour. Round it to the nearest hundredth.`, 10], [`The temperature was <b>X °C</b>. Round it to the nearest whole degree.`, 1000]];
+  Object.assign(Q, {
+    round() { const v = pick([1000, 100, 10]), n = rndR(v, Math.random() < .3), r = roundTo(n, v);
+      return { skill: "round", kind: "type", q: `<p>Round <b>${fmt(n)}</b> to ${RP[v].t}.</p>`, a: r, show: fmtZ(r, RP[v].dp), why: roundWhy(n, v) }; },
+    closer() { const v = pick([1000, 100, 10]), n = rndR(v), lo = n - n % v, hi = lo + v, r = roundTo(n, v);
+      return { skill: "round", kind: "mc", q: `<p><b>${fmt(n)}</b> is between ${fmtZ(lo, RP[v].dp)} and ${fmtZ(hi, RP[v].dp)}. Rounded to ${RP[v].t}, it is…</p>${lineSVG(lo, v / 10, [{ v: n }], { mid: true })}`, a: fmtZ(r, RP[v].dp), opts: [fmtZ(lo, RP[v].dp), fmtZ(hi, RP[v].dp)], why: roundWhy(n, v) + (n % v === v / 2 ? " (Exactly halfway also rounds up.)" : "") }; },
+    branch() { const n = rndR(10, Math.random() < .5), a = [1000, 100, 10].map(v => roundTo(n, v));
+      return { skill: "rbranch", kind: "multi", q: `<p>Complete the branch diagram:</p>${branchHTML(n, [1000, 100, 10].map((v, i) => `<input class="m-in sm" data-part="${i}" inputmode="decimal" aria-label="rounded to ${RP[v].s}"> when rounded to ${v === 1000 ? "nearest whole number" : RP[v].s}`))}`, a, show: a.map((x, i) => fmtZ(x, i)).join(" · "), why: [1000, 100, 10].map(v => `${RP[v].s}: next digit ${decider(n, v)} → <b>${fmtZ(roundTo(n, v), RP[v].dp)}</b>`).join("<br>") }; },
+    rword() { const [t, v] = pick(RWORD), n = rndR(v), r = roundTo(n, v);
+      return { skill: "rword", kind: "type", q: `<p>${t.replace("X", fmt(n))}</p>`, a: r, show: fmtZ(r, RP[v].dp), why: roundWhy(n, v) }; },
+  });
 
   // ---- the lesson list (more lessons come here) ----
   const UNITS = [
@@ -91,5 +184,5 @@
       { id: "wcompare", t: "Comparing, ordering & patterns", e: "🎟️", sub: "bar model · ticket sequences", ready: false },
       { id: "wround", t: "Rounding whole numbers", e: "🌍", sub: "nearest hundred … million", ready: false }] }];
 
-  window.MathKit = { written, P, PK, fmt, parse, digits, words, expanded, disksSVG, gridSVG, arrowsHTML, numberHL, rnd, Q, SKILLS, UNITS, R, pick, shuffle, esc };
+  window.MathKit = { written, P, PK, fmt, fmtZ, parse, digits, words, parts, lastPlace, rndW, fracHTML, asFrac, expanded, disksSVG, gridSVG, arrowsHTML, numberHL, lineSVG, branchHTML, rnd, rndR, roundTo, decider, roundWhy, RP, cmpSign, cmpWhy, family, Q, SKILLS, UNITS, R, pick, shuffle, esc };
 })();
