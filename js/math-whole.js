@@ -213,14 +213,10 @@
     test: ["wcmp", "wcmp", "wext", "worder", "wpop", "wbar", "wseq", "wseq", "wmore", "wmore"],
     testInfo: "> < =, ordering, bar models, ticket sequences and “more than / less than”",
     show({ $ }) {
-      $("tab").innerHTML = box("📊 Line them up", "Two numbers in a place value chart. Start from the left. More digits means bigger.", `<div class="m-row"><input class="m-in" id="cA" value="2,751,195" inputmode="numeric" aria-label="first number"><input class="m-in" id="cB" value="2,275,195" inputmode="numeric" aria-label="second number"></div><div id="cOut"></div>`, 1)
+      $("tab").innerHTML = box("📊 Line them up", "Two numbers in one place value chart, from millions down to thousandths. Whole numbers or decimals, or one of each. Start from the left.", `<div id="cLU"></div>`, 1)
         + box("🎟️ Pattern maker", "Pick a start and a step. Watch which digit changes.", `<div class="m-row"><input class="m-in" id="sA" value="89,354" inputmode="numeric" aria-label="start"><select class="m-in" id="sS" style="width:auto">${[1e4, 1e5, 1e6, 25000, 125000, 1450000].map(v => `<option value="${v}">+ ${wfmt(v)}</option><option value="-${v}">− ${wfmt(v)}</option>`).join("")}</select></div><div id="sOut"></div>`)
         + box("📏 Bar model", "The difference is the part of the longer bar that sticks out.", `<div class="m-row"><input class="m-in" id="bA" value="1,520,080" inputmode="numeric" aria-label="target"><input class="m-in" id="bB" value="1,320,080" inputmode="numeric" aria-label="given part"></div><div id="bOut"></div>`);
-      const drawC = () => { const a = wparse($("cA").value), b = wparse($("cB").value); if (a == null || b == null || a > 9999999 || b > 9999999) { $("cOut").innerHTML = `<p class="m-hint">Type two numbers up to millions.</p>`; return; }
-        const da = wd(a), db = wd(b); let diff = -1; for (let i = 0; i < 7; i++) if (da[i].d !== db[i].d) { diff = i; break; }
-        const row = (D, n) => `<tr>${D.map((x, i) => `<td style="color:${x.p.v > n && !x.d ? "#C9CFD9" : x.p.c};${i === diff ? "background:#FFF6DA" : ""}">${x.p.v > n && !x.d ? "" : x.d}</td>`).join("")}</tr>`;
-        $("cOut").innerHTML = `<table class="m-pv"><tr>${WP.map(p => `<th style="color:${p.c}">${p.short}</th>`).join("")}</tr>${row(da, a)}${row(db, b)}</table><p class="m-num" style="font-size:1.8rem">${wfmt(a)} ${a > b ? ">" : a < b ? "<" : "="} ${wfmt(b)}</p><p class="m-fb ok">${wcmpWhy(a, b)}</p>`; };
-      ["cA", "cB"].forEach(id => $(id).oninput = drawC); drawC();
+      K.lineUp($("cLU"), "2,751,195", "2,275,195");
       const drawS = () => { const a = wparse($("sA").value), st = +$("sS").value; if (a == null) { $("sOut").innerHTML = ""; return; } const seq = [0, 1, 2, 3, 4, 5].map(i => a + i * st).filter(v => v >= 0 && v < 1e8);
         $("sOut").innerHTML = `<p class="m-tix">${seq.map(v => `<span>${wfmt(v)}</span>`).join("<b>→</b>")}</p><p class="m-hint">Each ticket is ${wfmt(Math.abs(st))} ${st > 0 ? "more" : "less"} than the one before.</p>`; };
       $("sA").oninput = drawS; $("sS").onchange = drawS; drawS();

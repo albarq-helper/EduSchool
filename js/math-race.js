@@ -57,6 +57,24 @@
   const show0 = L.dcompare.show;
   L.dcompare.show = ctx => { show0(ctx); ctx.$("tab").insertAdjacentHTML("afterbegin", `<div class="m-box" style="margin-bottom:12px"><h2>🏁 19.6 or 19.55? Watch them grow</h2><p class="m-hint">The part after the point becomes small squares (hundredths) and halalas. The one that keeps growing longer is bigger.</p><div id="raceT"></div></div>`); tester(ctx.$("raceT"), "19.6", "19.55"); };
 
+
+  // ---------- 4. "Comparing, ordering & patterns" (Unit 1): whole numbers next to decimals ----------
+  if (L.wcompare && L.wcompare.learn) {
+    const mixPair = () => pick([
+      () => { const w = R(2, 99); return [`${w - 1}.${R(100, 999)}`.replace(/0+$/, ""), String(w)]; },                       // 9.999 vs 10
+      () => { const w = R(1, 9); return [`${w}.${R(111, 999)}`, (R(1, 9) * 1e6 + R(0, 999999)).toLocaleString("en-US")]; },      // 2.222 vs 2,275,195
+      () => { const n = R(10000, 99999); return [`${String(n).slice(0, 3)}.${String(n).slice(3)}`, n.toLocaleString("en-US")]; },  // 123.45 vs 12,345
+      () => { const w = R(1, 999), t = R(1, 8); return [`${w}.${t}`, `${w}.${t}${R(1, 9)}`]; },                                  // 45.3 vs 45.37
+      () => { const w = R(1, 999), t = R(2, 9); return [`${w}.${t}`, `${w}.${t - 1}${R(1, 9)}`]; }])();                           // 45.6 vs 45.55
+    L.wcompare.learn.splice(2, 0, { id: "mixed", e: "🔀", t: "Whole numbers next to decimals",
+      teach: [
+        { say: "When one number has a decimal point, split each number at the point. First compare the parts before the point. Only if they are the same, look after the point.", html: () => K.lineUpHTML("2.222", "2,275,195") },
+        { say: "9.999 has lots of nines, but it is still less than 10! Before the point, 9 is less than 10.", html: () => K.lineUpHTML("9.999", "10") + H.sizeCols([{ v: 9999, label: "9.999" }, { v: 10000, label: "10" }]) + `<p class="m-hint">So close, but 10 is a tiny bit bigger.</p>` },
+        { say: "If the parts before the point are the same, fill with zeros and compare after the point: 19.60 and 19.55.", html: () => K.lineUpHTML("19.6", "19.55") },
+        { say: "Try your own two numbers: whole numbers, decimals, or one of each.", html: () => `<div id="luT"></div>`, init: el => K.lineUp(el.querySelector("#luT"), "123.45", "12,345") }],
+      make: () => { let [sa, sb] = mixPair(); if (Math.random() < .5) [sa, sb] = [sb, sa]; const A = K.parseAny(sa), B = K.parseAny(sb), big = Math.random() < .6;
+        return { skill: "wcmp", kind: "mc", q: `<p>Which is <b>${big ? "bigger" : "smaller"}</b>?</p><p class="m-num" style="font-size:1.9rem">${esc(sa)} &nbsp;or&nbsp; ${esc(sb)}</p>`, a: (big ? A.n > B.n : A.n < B.n) ? sa : sb, opts: [sa, sb], why: "Compare the part before the point first; only if it is the same, look after the point.", demo: () => K.lineUpHTML(sa, sb) }; } });
+  }
   // ---------- 3. a game: guess, then watch the race ----------
   L.dcompare.games.unshift({ id: "race", e: "🏁", t: "Grid Race", sub: "Guess which decimal is bigger, then watch them grow. 6 rounds.", run(c) { const { $ } = c; let round = 0, score = 0;
     const next = () => { if (round >= 6) return c.gameEnd("Grid Race", score, () => this.run(c)); round++; let p; do p = pair(); while (p.a === p.b);

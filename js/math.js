@@ -186,3 +186,38 @@
 
   window.MathKit = { written, P, PK, fmt, fmtZ, parse, digits, words, parts, lastPlace, rndW, fracHTML, asFrac, expanded, disksSVG, gridSVG, arrowsHTML, numberHL, lineSVG, branchHTML, rnd, rndR, roundTo, decider, roundWhy, RP, cmpSign, cmpWhy, family, Q, SKILLS, UNITS, R, pick, shuffle, esc };
 })();
+
+/* 📊 "Line them up": one place value chart for ANY two numbers — whole numbers up to millions, decimals up to thousandths,
+   or one of each (2.222 vs 2,275,195). Missing decimal places are filled with grey zeros. Used by both comparing lessons. */
+(function () {
+  const K = window.MathKit, esc = K.esc;
+  const COLS = [["M", 1e9, "#1F6B4A", "millions"], ["HTh", 1e8, "#E8833A", "hundred thousands"], ["TTh", 1e7, "#D9A514", "ten thousands"], ["Th", 1e6, "#8E3B8E", "thousands"], ["H", 1e5, "#D64545", "hundreds"], ["T", 1e4, "#2F6FD6", "tens"], ["O", 1e3, "#2FA36B", "ones"],
+    ["t", 100, "#2F6FD6", "tenths"], ["h", 10, "#D64545", "hundredths"], ["th", 1, "#8E3B8E", "thousandths"]];
+  // "2,275,195" → 2275195000 · "2.222" → 2222 · "3,42" → 3420 (a lone comma is a decimal point) — numbers kept in thousandths
+  function parseAny(s) { s = String(s || "").trim().replace(/\s+/g, ""); if (!s) return null;
+    if (/^\d{1,3}(,\d{3})+(\.\d{1,3})?$/.test(s)) s = s.replace(/,/g, ""); else s = s.replace(",", ".");
+    if (!/^\d+(\.\d{1,3})?$/.test(s) || s.split(".")[0].length > 7) return null; const [w, f = ""] = s.split("."); return { n: +w * 1000 + +(f + "000").slice(0, 3), dp: f.length, whole: +w }; }
+  const show = (n, dp) => Math.floor(n / 1000).toLocaleString("en-US") + (dp ? "." + String(n % 1000).padStart(3, "0").slice(0, dp) : "");
+  function why(A, B) { const a = A.n, b = B.n, sa = esc(show(a, A.dp)), sb = esc(show(b, B.dp)), sg = esc(K.cmpSign(a, b));
+    if (a === b) return `They are the same amount${A.dp !== B.dp ? " — zeros at the end of a decimal change nothing" : ""}: <b>${sa} = ${sb}</b>.`;
+    if (A.whole !== B.whole) { const la = String(A.whole).length, lb = String(B.whole).length;
+      return la !== lb ? `Look at the <b>whole number part</b> first (before the point): ${A.whole.toLocaleString("en-US")} has ${la} digit${la > 1 ? "s" : ""}, ${B.whole.toLocaleString("en-US")} has ${lb}. More digits <b>before the point</b> means bigger. Digits after the point don't count here! So <b>${sa} ${sg} ${sb}</b>.`
+        : `Same number of digits before the point. From the left, the first different place decides: ${(() => { const c = COLS.slice(0, 7).find(([, v]) => Math.floor(a / v) % 10 !== Math.floor(b / v) % 10); return `${c[3]}: ${Math.floor(a / c[1]) % 10} ${K.cmpSign(Math.floor(a / c[1]) % 10, Math.floor(b / c[1]) % 10)} ${Math.floor(b / c[1]) % 10}`; })()}. So <b>${sa} ${sg} ${sb}</b>.`; }
+    const n = Math.max(A.dp, B.dp, 1), c = COLS.slice(7).find(([, v]) => Math.floor(a / v) % 10 !== Math.floor(b / v) % 10);
+    return `Same whole number (${A.whole.toLocaleString("en-US")}). Fill with zeros: <b>${esc(show(a, n))}</b> and <b>${esc(show(b, n))}</b>. Then the first different place after the point decides: ${c[3]}: ${Math.floor(a / c[1]) % 10} ${K.cmpSign(Math.floor(a / c[1]) % 10, Math.floor(b / c[1]) % 10)} ${Math.floor(b / c[1]) % 10}. So <b>${sa} ${sg} ${sb}</b>. (More digits after the point does not mean bigger!)`; }
+  K.lineUp = (host, a0, b0, hint) => {
+    host.innerHTML = `<div class="m-row"><input class="m-in" data-lu="a" value="${esc(a0)}" inputmode="decimal" aria-label="first number"><input class="m-in" data-lu="b" value="${esc(b0)}" inputmode="decimal" aria-label="second number"></div><div data-lu="out"></div>`;
+    const out = host.querySelector('[data-lu="out"]');
+    const draw = () => { const A = parseAny(host.querySelector('[data-lu="a"]').value), B = parseAny(host.querySelector('[data-lu="b"]').value);
+      if (!A || !B) { out.innerHTML = `<p class="m-hint">${hint || "Type two numbers: whole numbers up to millions (2,275,195) or decimals up to thousandths (2.222)."}</p>`; return; }
+      out.innerHTML = render(A, B); };
+    host.querySelectorAll("input").forEach(i => i.oninput = draw); draw(); };
+  function render(A, B) { const top = Math.max(String(A.whole).length, String(B.whole).length), dp = Math.max(A.dp, B.dp), cols = COLS.slice(7 - top, 7 + dp);
+      const first = cols.findIndex(([, v]) => Math.floor(A.n / v) % 10 !== Math.floor(B.n / v) % 10);
+      const row = X => `<tr>${cols.map(([k, v, c], i) => { const d = Math.floor(X.n / v) % 10, lead = v > 1000 && X.n < v, pad = v < 1000 && COLS.findIndex(z => z[0] === k) - 6 > X.dp;
+          return `${k === "t" ? `<td style="font-weight:800">.</td>` : ""}<td style="color:${lead ? "transparent" : pad ? "#B6BFCC" : c};${i === first ? "background:#FFF6DA;outline:3px solid #E0B84A" : ""}">${lead ? "" : d}${pad ? "<sup style='font-size:.5em'>+</sup>" : ""}</td>`; }).join("")}</tr>`;
+      return `<table class="m-pv"><tr>${cols.map(([k, , c]) => `${k === "t" ? "<th></th>" : ""}<th style="color:${c}">${k}</th>`).join("")}</tr>${row(A)}${row(B)}</table>
+        <p class="m-num" style="font-size:1.9rem">${esc(show(A.n, A.dp))} ${esc(K.cmpSign(A.n, B.n))} ${esc(show(B.n, B.dp))}</p><p class="m-fb ok">${why(A, B)}</p>${dp && A.dp !== B.dp ? `<p class="m-hint">Grey zeros with + were added so both numbers have the same places after the point.</p>` : ""}`; }
+  K.lineUpHTML = (sa, sb) => { const A = parseAny(sa), B = parseAny(sb); return A && B ? render(A, B) : ""; };
+  K.parseAny = parseAny;
+})();

@@ -122,16 +122,10 @@
     test: ["cmp", "cmp", "cmp", "extreme", "extreme", "order", "order", "line", "lineCmp", "lineCmp"],
     testInfo: "> < =, the greatest and smallest, arranging numbers and number lines",
     show({ $ }) {
-      $("tab").innerHTML = box("📊 Line them up", "Type two numbers. They line up in a place value chart. Start on the left and find the first place where the digits are different.", `<div class="m-row"><input class="m-in" id="cA" value="0.5" inputmode="decimal" aria-label="first number"><input class="m-in" id="cB" value="0.45" inputmode="decimal" aria-label="second number"><button class="btn small" type="button" id="cRnd">🎲 Another</button></div><div id="cOut"></div>`, 1)
+      $("tab").innerHTML = box("📊 Line them up", "Two numbers in one place value chart. Start on the left and find the first place where the digits are different. Missing places after the point are filled with grey zeros.", `<div id="cLU"></div>`, 1)
         + box("🔍 Zoom number line", "Numbers get bigger to the right. Zoom in to see tenths, then hundredths, then thousandths.", `<div class="m-row"><input class="m-in" id="zIn" value="3.276" inputmode="decimal" aria-label="a number"><button class="btn small" type="button" id="zIn2">🔍 Zoom in</button><button class="btn small" type="button" id="zOut">Zoom out</button></div><div id="zBox"></div>`);
       const pl = [K.PK.tenths, K.PK.hundredths, K.PK.thousandths];
-      const drawC = () => { const sa = $("cA").value.trim(), sb = $("cB").value.trim(), a = K.parse(sa), b = K.parse(sb); if (a == null || b == null || a >= 1e6 || b >= 1e6) { $("cOut").innerHTML = `<p class="m-hint">Type two numbers like 0.5 and 0.45.</p>`; return; }
-        const da = (sa.split(/[.,]/)[1] || "").length, db = (sb.split(/[.,]/)[1] || "").length;
-        let diff = -1; if (Math.floor(a / 1000) !== Math.floor(b / 1000)) diff = 0; else for (let i = 0; i < 3; i++) if (Math.floor(a / pl[i].v) % 10 !== Math.floor(b / pl[i].v) % 10) { diff = i + 1; break; }
-        const row = (n, d) => `<tr><td style="font-weight:800;${diff === 0 ? "background:#FFF6DA" : ""}">${Math.floor(n / 1000)}</td><td>.</td>${pl.map((p, i) => { const dig = Math.floor(n / p.v) % 10, pad = i >= d; return `<td style="color:${pad ? "#B6BFCC" : p.c};font-weight:800;${diff === i + 1 ? "background:#FFF6DA" : ""}">${dig}${pad && !dig ? "<sup style='font-size:.55em'>+</sup>" : ""}</td>`; }).join("")}</tr>`;
-        $("cOut").innerHTML = `<table class="m-pv"><tr><th>whole</th><th></th>${pl.map(p => `<th style="color:${p.c}">${p.name}</th>`).join("")}</tr>${row(a, da)}${row(b, db)}</table>
-          <p class="m-num" style="font-size:2rem">${esc(sa)} ${K.cmpSign(a, b)} ${esc(sb)}</p><p class="m-fb ok">${K.cmpWhy(a, b, esc(sa), esc(sb))}</p><p class="m-hint">Grey zeros with + were added so both numbers have the same number of places. Adding zeros at the end never changes a decimal.</p>`; };
-      ["cA", "cB"].forEach(id => $(id).oninput = drawC); $("cRnd").onclick = () => { const pair = [[500, 450], [2300, 2300], [36010, 3610], [8000, 8001], [3274, 3276], [102, 200], [5893, 5930]][K.R(0, 6)]; $("cA").value = K.fmt(pair[0]); $("cB").value = pair[0] === pair[1] ? "2.30" : K.fmt(pair[1]); drawC(); }; drawC();
+      K.lineUp($("cLU"), "19.6", "19.55");
       let step = 100; const drawZ = () => { const n = K.parse($("zIn").value); if (n == null || n >= 1e6) { $("zBox").innerHTML = `<p class="m-hint">Type a number like 3.276.</p>`; return; }
         const lo = n - n % (step * 10), hi = lo + step * 10;
         $("zBox").innerHTML = `${K.lineSVG(lo, step, [{ v: n }], { labels: "all" })}<p class="m-big" style="font-size:1.1rem">${K.fmt(n)} is between ${K.fmt(lo)} and ${K.fmt(hi)}. Each small step is ${K.fmt(step)}.</p>`;
