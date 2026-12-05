@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205p"></script>
-<script src="js/sets.js?v=20261205s"></script><script src="js/math.js?v=20261205c"></script><script src="js/math-lessons.js?v=20261205c"></script><script src="js/math-whole.js?v=20261205d"></script>
+<script src="js/sets.js?v=20261205s"></script><script src="js/math.js?v=20261205c"></script><script src="js/math-lessons.js?v=20261205c"></script><script src="js/math-whole.js?v=20261205d"></script><script src="js/math-learn.js?v=20261205a"></script>
 <style>
 .m-head h1{margin:0}.m-head p{margin:4px 0 0;color:var(--muted);max-width:68ch}
 .m-unit{margin:18px 0 8px;font:800 1.15rem var(--f-display)}
@@ -57,6 +57,12 @@ table.m-t{width:100%;border-collapse:collapse}table.m-t th,table.m-t td{padding:
 table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv th{font:800 .72rem var(--f-body);padding:4px 10px;color:var(--muted)}table.m-pv td{padding:4px 14px;text-align:center;border-bottom:1px solid var(--rule)}
 .m-br{display:flex;align-items:center;flex-wrap:wrap;gap:0}.m-br .bx{background:#262E57;color:#fff;font:800 1.3rem var(--f-display);padding:12px 18px;border-radius:10px}.m-br .rows{display:grid;height:150px;align-content:space-between;font:700 .98rem var(--f-body)}.m-br .rows>div{display:flex;align-items:center;gap:6px}
 .m-line{max-width:640px}
+.m-lhead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}.m-lsteps{display:flex;gap:6px;flex-wrap:wrap}.m-lstep{display:grid;justify-items:center;border:2px solid var(--rule);background:var(--sheet);border-radius:12px;padding:4px 8px;cursor:pointer;min-width:46px}.m-lstep span{font-size:1.3rem}.m-lstep small{font:800 .7rem var(--f-body);color:var(--muted)}.m-lstep.on{border-color:#2F6FD6;background:#EAF1FD}.m-lstep.done{border-color:#2FA36B}.m-lstep:disabled{opacity:.45;cursor:not-allowed}
+.m-teach{display:flex;gap:10px;align-items:flex-start;background:#FFF6DA;border-radius:16px;padding:12px 14px}.m-teach .who{font-size:2rem;line-height:1}.m-teach p{margin:0;font:700 1.08rem/1.5 var(--f-body);flex:1}.m-slide{display:grid;gap:10px;justify-items:start}
+.m-dots{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}.m-dots i{width:20px;height:20px;border-radius:50%;border:2.5px solid #2FA36B;background:#fff;transition:background .3s,transform .3s}.m-dots i.on{background:#2FA36B;transform:scale(1.12)}.m-dots span{font:800 .9rem var(--f-body);color:var(--muted);margin-left:6px}
+.m-demo{border:2.5px dashed #2F6FD6;border-radius:16px;padding:12px 14px;margin-top:10px;background:#F7FAFF;display:grid;gap:8px}.m-demo h3{margin:0}.m-pass{text-align:center;display:grid;gap:10px;justify-items:center;padding:20px 0}
+.m-slot{display:grid;justify-items:center;border:2.5px solid var(--c);border-radius:10px;padding:4px 10px;min-width:44px}.m-slot b{font:800 2rem var(--f-display);color:var(--c)}.m-slot small{font:800 .62rem var(--f-body);color:var(--c)}
+
 .m-chip{display:inline-flex;gap:6px;align-items:center;border:2px solid var(--rule);border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer;background:var(--sheet)}.m-opt.pick{border-color:#2F6FD6;background:#EAF1FD}
 .m-prog{display:block;height:8px;border-radius:999px;background:var(--chip,#EEF1F6);overflow:hidden}.m-prog b{display:block;height:100%;background:#2F6FD6}.m-rv{margin:6px 0}.m-rv .m-svg{max-width:300px}.m-rv .m-opts,.m-rv .m-tiles{display:none}
 
@@ -73,7 +79,7 @@ table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv 
 <script type="text/x-app">
 (async () => {
   const P = await App.requireUser(), C = App.client, K = window.MathKit, LS = window.MathLessons, esc = K.esc, $ = id => document.getElementById(id);
-  const q = new URLSearchParams(location.search), LID = q.get("l"), TAB0 = q.get("t") || "show";
+  const q = new URLSearchParams(location.search), LID = q.get("l"), TAB0 = q.get("t") || (LS[LID] && LS[LID].learn ? "learn" : "show");
   const SET = window.CURRENT_SET, LES = window.SET_LESSONS || [], SID = SET.id, HOME = `lessons.html?set=${SID}`;
   const UNAME = new Map((SET.units || []).map(u => [Number(u.u), u.name || ""])), unitTitle = u => u ? `Unit ${u}${UNAME.get(u) ? " · " + UNAME.get(u) : ""}` : (UNAME.get(0) || "General");
   const UNITS = [...new Set(LES.map(l => l.unit))].sort((a, b) => a - b);
@@ -170,9 +176,9 @@ table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv 
   }
   const L = lessonOf(LID), M = LS[LID]; if (!L || !M) { location.href = HOME; return; }
   $("hd").innerHTML = `${crumb(esc(L.unit.t))}<h1>${L.e} ${esc(L.t)}</h1>`;
-  const TABS = [["show", "🎬 Show me"], ["ex", "📘 Examples"], ["play", "🎮 Play"], ["practice", "✏️ Practice"], ["test", "🏁 Test"], ["prog", "📊 Progress"]];
+  const TABS = [...(M.learn ? [["learn", "🧑‍🏫 Learn"]] : []), ["show", "🎬 Show me"], ["ex", "📘 Examples"], ["play", "🎮 Play"], ["practice", "✏️ Practice"], ["test", "🏁 Test"], ["prog", "📊 Progress"]];
   $("main").innerHTML = `<div class="m-tabs" role="tablist">${TABS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}">${t}</button>`).join("")}</div><div id="tab"></div>`;
-  function tab(k) { clearInterval(TIMER); RUN++; document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === k)); history.replaceState(null, "", `${HOME}&l=${LID}&t=${k}`); ({ show, ex, play, practice, test, prog })[k](); }
+  function tab(k) { clearInterval(TIMER); RUN++; document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === k)); history.replaceState(null, "", `${HOME}&l=${LID}&t=${k}`); ({ learn: () => learn(), show, ex, play, practice, test, prog })[k](); }
   $("main").querySelector(".m-tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) tab(b.dataset.tab); };
 
   // ================= one question card: type · mc · multi · build =================
@@ -215,6 +221,57 @@ table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv 
     if (left) every(() => { if (run !== RUN) return; left--; const t = $("qzT"); if (t) t.textContent = `⏱️ ${left}s`; if (left <= 0) gameEnd(name, score, again); }, 1000);
     next(); }
   const ctx = { $, K, esc, ask, quiz, gameEnd, every, play: () => play(), say };
+
+  // ================= 🧑‍🏫 Learn: guided teaching, one step at a time =================
+  let LP = null;
+  async function learnLoad() { if (LP) return LP; LP = new Set();
+    try { const { data } = await C.from("learn_progress").select("step").eq("user_id", P.id).eq("set_id", SID).eq("lesson", LID); (data || []).forEach(r => LP.add(r.step)); } catch (e) {}
+    try { (JSON.parse(localStorage.getItem(`learn:${P.id}:${SID}:${LID}`) || "[]")).forEach(s => LP.add(s)); } catch (e) {} return LP; }
+  const target = () => +(localStorage.getItem("learnTarget") || 5), voiceOn = () => localStorage.getItem("learnVoice") === "1";
+  async function learn(start) {
+    const S = M.learn; await learnLoad(); const firstOpen = S.findIndex(s => !LP.has(s.id));
+    let k = start != null ? start : firstOpen < 0 ? -1 : firstOpen;
+    const canOpen = j => j === 0 || LP.has(S[j].id) || LP.has(S[j - 1].id);
+    const head = cur => `<div class="m-lhead"><div class="m-lsteps">${S.map((s, j) => { const done = LP.has(s.id), open = canOpen(j); return `<button type="button" class="m-lstep ${done ? "done" : ""} ${j === cur ? "on" : ""}" data-ls="${j}" ${open ? "" : "disabled"} title="${esc(s.t)}"><span>${done ? "✅" : open ? s.e : "🔒"}</span><small>${j + 1}</small></button>`; }).join("")}</div>
+      <div class="m-row" style="gap:10px"><label class="m-hint" style="margin:0">Pass after <select id="lTgt" class="m-in sm" style="width:auto;padding:3px 6px;font-size:.9rem">${[3, 5, 7, 10].map(n => `<option ${n === target() ? "selected" : ""}>${n}</option>`).join("")}</select> right in a row</label><label class="m-hint" style="margin:0"><input type="checkbox" id="lVoice" ${voiceOn() ? "checked" : ""}> 🔊 Teacher reads aloud</label></div></div>`;
+    const frame = (cur, body) => { $("tab").innerHTML = head(cur) + `<div class="m-box" id="lb">${body}</div>`;
+      $("tab").querySelectorAll("[data-ls]").forEach(b => b.onclick = () => teach(+b.dataset.ls, 0));
+      $("lTgt").onchange = e => { localStorage.setItem("learnTarget", e.target.value); const d = $("lDots"); if (d) d.dataset.t = e.target.value; };
+      $("lVoice").onchange = e => localStorage.setItem("learnVoice", e.target.checked ? "1" : "0"); };
+    if (k < 0) { frame(-1, `<h2>🏆 You finished every step of this lesson!</h2><p>Tap any step above to learn it again, or try the other tabs.</p><div class="m-row"><button class="btn primary" type="button" data-go="play">🎮 Play</button><button class="btn" type="button" data-go="test">🏁 Take the test</button></div>`);
+      $("tab").querySelectorAll("[data-go]").forEach(b => b.onclick = () => tab(b.dataset.go)); return; }
+    teach(k, 0);
+    function teach(j, sl) { const s = S[j], sd = s.teach[sl], last = sl === s.teach.length - 1;
+      frame(j, `<p class="m-hint" style="margin:0">Step ${j + 1} of ${S.length} · Lesson ${sl + 1} of ${s.teach.length}</p><h2>${s.e} ${esc(s.t)}</h2>
+        <div class="m-teach"><span class="who">🧑‍🏫</span><p>${esc(sd.say)}</p><button class="m-say" type="button" data-say="${esc(sd.say)}" aria-label="Read aloud">🔊</button></div>
+        <div class="m-slide">${sd.html()}</div>
+        <div class="m-row">${sl ? `<button class="btn" type="button" id="lBack">← Back</button>` : ""}<button class="btn primary" type="button" id="lNext">${last ? "I'm ready, let me try ▸" : "Next ▸"}</button>${last ? "" : `<button class="btn small" type="button" id="lSkip">Skip to the questions</button>`}</div>`);
+      if (sd.init) sd.init($("lb").querySelector(".m-slide")); if (voiceOn()) say(sd.say);
+      if (sl) $("lBack").onclick = () => teach(j, sl - 1);
+      $("lNext").onclick = () => last ? tryIt(j) : teach(j, sl + 1); const sk = $("lSkip"); if (sk) sk.onclick = () => tryIt(j); scrollTo(0, 0); }
+    function tryIt(j) { const s = S[j]; let streak = 0;
+      const dots = () => { const t = target(); return `<div id="lDots" class="m-dots" data-t="${t}">${Array.from({ length: t }, (_, x) => `<i class="${x < streak ? "on" : ""}"></i>`).join("")}<span>${streak} in a row · ${Math.max(0, t - streak)} more to pass</span></div>`; };
+      const nextQ = () => { const qq = s.make();
+        frame(j, `<div class="m-row" style="justify-content:space-between"><h2>${s.e} ${esc(s.t)}</h2><button class="btn small" type="button" id="lRe">📖 See the lesson again</button></div><div id="lD">${dots()}</div><div id="qq"></div><div id="lAfter"></div>`);
+        $("lRe").onclick = () => teach(j, 0); askIt(qq, true); };
+      const askIt = (qq, counts) => { ask($("qq"), qq, (ok, ans, sec) => {
+          saveRow({ skill: qq.skill, mode: "learn", question: plainQ(qq), answer: String(ans).slice(0, 120), correct: ansText(qq).slice(0, 120), ok, points: ok ? 1 : 0, seconds: sec });
+          if (ok) { if (counts) streak++; $("lD").innerHTML = dots();
+            if (streak >= target()) return setTimeout(() => passed(j), 900);
+            $("lAfter").innerHTML = `<div class="m-row"><button class="btn primary" type="button" id="lN">${counts ? "Next question ▸" : "Good! Now a new one ▸"}</button></div>`; $("lN").onclick = nextQ; $("lN").focus(); }
+          else { streak = 0; $("lD").innerHTML = dots(); const demo = (qq.demo || s.demo || (() => ""))(qq, String(ans));
+            $("lAfter").innerHTML = `<div class="m-demo"><h3>👀 Let's see why</h3>${demo}</div><div class="m-row"><button class="btn primary" type="button" id="lAgain">🔁 Try it again</button><button class="btn" type="button" id="lNew">A new question ▸</button><button class="btn small" type="button" id="lRe2">📖 See the lesson again</button></div>`;
+            $("lAgain").onclick = () => { $("lAfter").innerHTML = ""; askIt(qq, false); }; $("lNew").onclick = nextQ; $("lRe2").onclick = () => teach(j, 0); $("lAgain").focus(); } }); };
+      nextQ(); }
+    async function passed(j) { const s = S[j]; LP.add(s.id);
+      try { localStorage.setItem(`learn:${P.id}:${SID}:${LID}`, JSON.stringify([...LP])); } catch (e) {}
+      try { await C.from("learn_progress").upsert({ set_id: SID, lesson: LID, step: s.id, target: target() }, { onConflict: "user_id,set_id,lesson,step" }); } catch (e) {}
+      const nx = S.findIndex(x => !LP.has(x.id));
+      frame(j, `<div class="m-pass"><p style="font-size:3rem;margin:0">🎉</p><h2>You passed “${esc(s.t)}”!</h2><p class="m-big">${target()} right in a row. Brilliant!</p>
+        ${nx >= 0 ? `<button class="btn primary" type="button" id="lGo">Next step: ${S[nx].e} ${esc(S[nx].t)} ▸</button>` : `<p class="m-big">🏆 That was the last step!</p><div class="m-row"><button class="btn primary" type="button" data-go="play">🎮 Play</button><button class="btn" type="button" data-go="test">🏁 Take the test</button></div>`}</div>`);
+      if (voiceOn()) say(`Well done! You passed ${s.t}.`);
+      const g = $("lGo"); if (g) g.onclick = () => teach(nx, 0); $("tab").querySelectorAll("[data-go]").forEach(b => b.onclick = () => tab(b.dataset.go)); }
+  }
 
   // ================= the six tabs =================
   function show() { M.show(ctx); }
@@ -259,7 +316,9 @@ table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv 
       return `<div class="m-bar"><span>${esc(t)}</span><i><b style="width:${pct}%;background:${pct >= 80 ? "#2FA36B" : pct >= 50 ? "#E0B84A" : "#D64545"}"></b></i><span>${rs.length ? `${pct}% (${ok}/${rs.length})` : "—"}</span></div>`; }).join("");
     const tests = {}; rows.filter(r => r.mode === "test" && r.test_id).forEach(r => { const t = tests[r.test_id] = tests[r.test_id] || { at: r.created_at, ok: 0, n: 0 }; t.n++; if (r.ok) t.ok++; if (r.created_at < t.at) t.at = r.created_at; });
     const games = rows.filter(r => r.mode === "play");
-    $("tab").innerHTML = `<div class="m-box"><h2>📊 My progress</h2><p class="m-hint">Each bar uses your last 20 answers for that skill (practice and tests).</p><div class="m-bars">${bars}</div>
+    if (M.learn) await learnLoad();
+    const learnHTML = M.learn ? `<h3>🧑‍🏫 Learn steps passed: ${M.learn.filter(x => LP.has(x.id)).length} of ${M.learn.length}</h3><div class="m-row">${M.learn.map(x => `<span class="m-chip" style="cursor:default">${LP.has(x.id) ? "✅" : "⬜"} ${esc(x.t)}</span>`).join("")}</div>` : "";
+    $("tab").innerHTML = `<div class="m-box"><h2>📊 My progress</h2>${learnHTML}<p class="m-hint">Each bar uses your last 20 answers for that skill (practice and tests).</p><div class="m-bars">${bars}</div>
       <h3>🏁 Tests</h3>${Object.keys(tests).length ? `<table class="m-t"><tr><th>When</th><th>Score</th></tr>${Object.values(tests).sort((a, b) => b.at.localeCompare(a.at)).map(t => `<tr><td>${new Date(t.at).toLocaleString()}</td><td><b>${t.ok}</b> / ${t.n}</td></tr>`).join("")}</table>` : `<p class="m-hint">No tests yet.</p>`}
       <h3>🎮 Games</h3>${games.length ? `<p>${games.length} game${games.length === 1 ? "" : "s"} played · best: ${M.games.map(g => { const s = games.filter(r => r.skill === g.t).map(r => r.points); return s.length ? `${g.t} ${Math.max(...s)}` : ""; }).filter(Boolean).join(" · ")}</p>` : `<p class="m-hint">No games yet.</p>`}</div><div id="stuH"></div>`;
     if (P.role === "teacher") students($("stuH"));
