@@ -515,6 +515,11 @@ function partText(k){const B=CUR.blocks,R=jRuns(k),n=R.indexOf(runAt(k)[0]);if(n
 // ❓ if / unless / when as a JOIN: two sentences she built herself; "how real is it?" (jl) sets both verbs
 //   If he had eaten his breakfast, he wouldn't have felt hungry.  (first sentence = the condition, second = what happens)
 const CONDJ=new Set(["if","unless","when"]);
+// ⚫ join the two picked sentences with a word (and, but, so, if…); false when two next-to-each-other sentences aren't picked
+function pickedPair(){const B_=CUR?CUR.blocks:[],st=[...PICK].map(id=>unitStart(B_,id)).sort((a,c)=>a-c);return st.length===2&&st[0]>=0&&st[1]===st[0]+unitOf(st[0])[1]&&nRuns(B_,st[0])+nRuns(B_,st[1])<=4?st:null;}
+function joinPicked(w){const B_=CUR.blocks,st=pickedPair();if(!st)return false;
+  const jg=B_[st[0]].jg||B_[st[1]].jg||gid(),lastRun=B_[st[0]].jg?jRuns(st[0]).pop():st[0];
+  for(let x=st[0];x<st[1]+unitOf(st[1])[1];x++)B_[x].jg=jg;B_[lastRun].jc=w;if(CONDJ.has(w)&&nRuns(B_,st[0])===1){B_[lastRun].jl="first";OPENG.add(jg);}PICK.clear();changed();drawBoard();App.status(`⚫ Joined: "${jText(st[0])}"`,true);return true;}
 const condLevels=w=>((window.Joiners&&Joiners.LV)||[]).filter(L=>w==="if"||["zero","first"].includes(L.k));
 function condPart(i,form,pOver,were){const g=gInfo(i),aB=g.adj||(g.solo&&g.vb&&isAdjB(g.vb)?g.vb:null);if(g.fixed&&!aB)return g.fixed.replace(/[.?!]$/,"");let p=g.person||(aB&&aB.wb&&aB.wb.p)||"";if((!p||p==="n1:(who?)")&&pOver)p=pOver;
   if(aB){const a=aB,aw=clean(a.w).toLowerCase(),rest=((a.p||[]).find(x=>String(x).toLowerCase().includes(aw))||[aw].concat((a.wb||{}).also||[]).join(" and "));
@@ -639,9 +644,7 @@ $("board").addEventListener("click",e=>{const wp=e.target.closest("input[data-wp
   if(ds.sp!=null||ds.sh!=null||ds.sv!=null||ds.si!=null){const v=ds.sp??ds.sh??ds.sv??ds.si,[k,...rest]=v.split("|"),f=B_[+k],val=rest.join("|"),key=ds.sp!=null?"sp":ds.sh!=null?"sh":ds.sv!=null?"sv":"si";if(val)f[key]=val;else delete f[key];if(key==="sp"&&!val){delete f.sh;delete f.sv;delete f.si;}changed();return drawBoard();}
   if(ds.lwopen!=null){LWOPEN=LWOPEN===ds.lwopen?"":ds.lwopen;return drawBoard();}
   if(ds.lw!=null){const [k,...v]=ds.lw.split("|"),G=gInfo(+k);if(G.obj)G.obj.lw=v.join("|");if(!Tense.autoClose||Tense.autoClose())LWOPEN="";changed();return drawBoard();}
-  if(ds.join!=null){const st=[...PICK].map(id=>unitStart(B_,id)).sort((a,c)=>a-c);if(st.length!==2||st[1]!==st[0]+unitOf(st[0])[1]||nRuns(B_,st[0])+nRuns(B_,st[1])>4)return;
-    const jg=B_[st[0]].jg||B_[st[1]].jg||gid(),lastRun=B_[st[0]].jg?jRuns(st[0]).pop():st[0];
-    for(let x=st[0];x<st[1]+unitOf(st[1])[1];x++)B_[x].jg=jg;B_[lastRun].jc=ds.join;if(CONDJ.has(ds.join)&&nRuns(B_,st[0])===1){B_[lastRun].jl="first";OPENG.add(jg);}PICK.clear();changed();drawBoard();return App.status(`⚫ Joined: "${jText(st[0])}"`,true);}
+  if(ds.join!=null)return joinPicked(ds.join);
   if(ds.jbopen!=null){JBOPEN=JBOPEN===+ds.jbopen?-1:+ds.jbopen;return drawBoard();}
   if(ds.jset!=null){JBOPEN=-1;B_[+ds.jk].jc=ds.jset;if(!JSUB.has(ds.jset))delete B_[+ds.jk].jf;changed();return drawBoard();}
   if(ds.jflip!=null){const x=B_[+ds.jflip];x.jf=!x.jf;changed();return drawBoard();}
@@ -679,7 +682,9 @@ $("board").addEventListener("drop",e=>{if(!DRAG)return;e.preventDefault();$("boa
   DRAG=null;});
 document.addEventListener("dragend",()=>{DRAG=null;$("board").classList.remove("over");document.querySelectorAll(".dropb,.dropa").forEach(x=>x.classList.remove("dropb","dropa"));});
 $("addText").onclick=()=>addBlock({k:"t",t:""});
-$("addJoin").onclick=e=>Joiners.menu(e.currentTarget,t=>{const b=Joiners.make(t);if(!b)return;addBlock(b);const k=CUR.blocks.indexOf(b);ACT=[k,0];drawBoard();
+$("addJoin").onclick=e=>Joiners.menu(e.currentTarget,t=>{if(pickedPair()&&({cond:"if",rel:"that"})[t]){joinPicked(({cond:"if",rel:"that"})[t]);return;}
+  if(t==="cond"&&PICK.size){App.status("Tick two sentences that are next to each other, then choose if.",false);}
+  const b=Joiners.make(t);if(!b)return;addBlock(b);const k=CUR.blocks.indexOf(b);ACT=[k,0];drawBoard();
   App.status(Joiners.TYPES[t].kind==="cond"?"Now pick a doing word on the left for the first box":"Now pick words on the left: they go into the glowing box",true);});
 $("addTalk").onclick=()=>{const b=Talk.make(cast());addBlock(b);ACT=[CUR.blocks.indexOf(b),"o"];drawBoard();App.status("Pick a doing word on the left for the first line (or choose Be for 'Are you tired?')",true);};
 // 💬 conversation frames
