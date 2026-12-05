@@ -263,5 +263,5 @@
       { id: "rtree", e: "🌳", t: "Branch Champion", sub: "Complete 4 branch diagrams.", run: c => c.quiz("Branch Champion", { e: "🌳", rounds: 4, make: () => K.Q.wbranch() }) },
       { id: "rworld", e: "🌍", t: "Around the World", sub: "Real-life rounding. 6 rounds.", run: c => c.quiz("Around the World", { e: "🌍", rounds: 6, make: () => K.Q.wrword() }) }]
   };
-  Object.assign(K, { WP, wfmt, wparse, wwords, abacusSVG, wdisksSVG, warrows });
+  Object.assign(K, { WP, wfmt, wparse, wwords, abacusSVG, wdisksSVG, warrows, wd, wexp, wused, rndN, rndZ, nearW, wcmpWhy, wfamily, barHTML, RPW, wround, wdec, wroundWhy, rndRW, pow, sup, W });
 })();

@@ -150,9 +150,10 @@
           demo: (q, ans) => `<p>Group them: every ${v === 100 ? "10 tenths" : "100 hundredths"} make 1 whole.</p><p class="m-big">${k} ÷ ${v === 100 ? 10 : 100} = <b>${fmt(a)}</b></p>${numDemo(q, ans)}` }; } }];
 
   // when a question has no picture of its own: compare the chosen number with the right one, or show the explanation
-  K.learnFallback = (q, ans) => { const r = typeof q.a === "number" ? q.a : K.parse(q.a), g = K.parse(ans);
-    if (r != null && g != null && r !== g) return sizeCols([{ v: r, label: fmt(r), note: "right answer", c: "#2FA36B" }, { v: g, label: fmt(g), note: "your answer", c: "#D64545" }]) + `<p>${g > r ? "⬆️ Your answer is bigger." : "⬇️ Your answer is smaller."} ${q.why}</p>`;
+  K.learnFallback = (q, ans) => { const pa = q.parse || K.parse, f = q.fmt || fmt, r = typeof q.a === "number" ? q.a : pa(q.a), g = pa(ans);
+    if (r != null && g != null && r !== g) return sizeCols([{ v: r, label: f(r), note: "right answer", c: "#2FA36B" }, { v: g, label: f(g), note: "your answer", c: "#D64545" }]) + `<p>${g > r ? "⬆️ Your answer is bigger." : "⬇️ Your answer is smaller."} ${q.why}</p>`;
     return `<p>${q.why}</p>`; };
+  K.LH = { sizeCols, placeChart, tenthsBar, slots, twoNums, numDemo };
   if (L.dpv) L.dpv.learn = dpv;
   if (L.dwords) L.dwords.learn = dwords;
 })();
