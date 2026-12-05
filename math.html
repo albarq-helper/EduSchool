@@ -1,0 +1,228 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Math · Helper Academy</title><link rel="icon" href="assets/icons/brilliant.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205m"></script>
+<script src="js/math.js?v=20261205a"></script>
+<style>
+.m-head h1{margin:0}.m-head p{margin:4px 0 0;color:var(--muted);max-width:68ch}
+.m-unit{margin:18px 0 8px;font:800 1.15rem var(--f-display)}
+.m-ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.m-card{all:unset;cursor:pointer;background:var(--sheet);border:1.5px solid var(--rule);border-radius:16px;padding:13px;display:grid;gap:4px;position:relative}
+.m-card:hover,.m-card:focus-visible{border-color:#2F6FD6;box-shadow:0 4px 14px rgba(47,111,214,.15)}
+.m-card .em{font-size:1.9rem}.m-card b{font:800 1.04rem var(--f-display)}.m-card small{color:var(--muted);font-weight:700}
+.m-card.soon{opacity:.55;cursor:default}.m-card .st{position:absolute;top:10px;right:10px;font:800 .75rem var(--f-body);padding:2px 8px;border-radius:999px;background:var(--paper);border:1px solid var(--rule)}
+.m-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.m-tabs button{font:800 .95rem var(--f-body);border:2px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.m-tabs button[aria-selected="true"]{background:#2F6FD6;border-color:#2F6FD6;color:#fff}
+.m-box{background:var(--sheet);border:1.5px solid var(--rule);border-radius:18px;padding:16px;display:grid;gap:12px}
+.m-box h2{margin:0;font:800 1.2rem var(--f-display)}.m-box h3{margin:0;font:800 1.02rem var(--f-body)}
+.m-hint{color:var(--muted);font-weight:700;font-size:.92rem;margin:0}
+.m-svg{width:100%;max-width:440px;height:auto;display:block}.m-grid{max-width:300px;touch-action:none;user-select:none}
+.m-big{font:800 1.5rem var(--f-display);margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.m-num{font:800 2.4rem var(--f-display);letter-spacing:.06em;margin:0}.m-hl{color:#D64545;text-decoration:underline 4px;text-underline-offset:8px}
+.m-words{font:700 1.05rem var(--f-body);background:var(--paper);border-radius:12px;padding:8px 12px;margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.m-say{all:unset;cursor:pointer;font-size:1.1rem}
+.m-mat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.m-col{border:2px solid var(--c);border-radius:14px;background:color-mix(in srgb,var(--c) 7%,#fff);padding:8px;display:grid;gap:6px;justify-items:center;min-height:200px;align-content:start}
+.m-col h4{margin:0;font:800 .86rem var(--f-body);color:var(--c)}.m-col .cnt{font:800 1.3rem var(--f-display)}
+.m-col .bt{display:flex;gap:4px}.m-col .bt button{font:800 1.05rem var(--f-body);width:36px;height:36px;border-radius:50%;border:2px solid var(--c);background:#fff;color:var(--c);cursor:pointer}
+.m-col .dk{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:90px}
+.m-disk{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;font:800 .64rem var(--f-body);display:grid;place-items:center;box-shadow:inset 0 0 0 3px rgba(255,255,255,.45);cursor:pointer;border:0}
+.m-arw{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+.m-tile{display:grid;justify-items:center;gap:2px}.m-tile b{font:800 1.6rem var(--f-display);background:var(--c);color:#fff;border-radius:10px;width:46px;height:46px;display:grid;place-items:center}
+.m-tile small{font:800 .66rem var(--f-body);color:var(--c)}.m-tile i{font-style:normal;color:var(--c);font-size:1.2rem;line-height:1}.m-tile em{font:800 .95rem var(--f-body);font-style:normal;background:var(--paper);border:1.5px solid var(--c);border-radius:8px;padding:2px 6px;min-width:34px;text-align:center}
+.m-dot{font:800 2rem var(--f-display);align-self:flex-start;margin-top:4px}
+.m-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.m-in{font:800 1.2rem var(--f-display);padding:8px 10px;border:2px solid var(--rule);border-radius:12px;width:160px;background:#fff;color:var(--ink)}.m-in.sm{width:90px;font-size:1.05rem;padding:6px 8px}
+.m-in.ok{border-color:#2FA36B;background:#E9F7EF}.m-in.no{border-color:#D64545;background:#FBE7E5}
+.m-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.m-opt{font:800 1.15rem var(--f-display);border:2px solid var(--rule);background:#fff;border-radius:12px;padding:10px;cursor:pointer;color:var(--ink)}
+.m-opt.ok{border-color:#2FA36B;background:#E9F7EF}.m-opt.no{border-color:#D64545;background:#FBE7E5}
+.m-fb{border-radius:12px;padding:10px 12px;font:700 1rem/1.5 var(--f-body);margin:0}.m-fb.ok{background:#E9F7EF}.m-fb.no{background:#FDEEE6}
+.m-score{display:flex;gap:14px;flex-wrap:wrap;font:800 .95rem var(--f-body)}.m-score span{background:var(--paper);border-radius:999px;padding:4px 12px}
+.m-step{background:var(--paper);border-radius:14px;padding:12px;display:grid;gap:8px}
+.m-bars{display:grid;gap:8px}.m-bar{display:grid;grid-template-columns:200px 1fr 80px;gap:8px;align-items:center;font:700 .92rem var(--f-body)}
+.m-bar i{display:block;height:14px;border-radius:999px;background:var(--chip,#EEF1F6);overflow:hidden}.m-bar i b{display:block;height:100%;background:#2F6FD6}
+@media (max-width:640px){.m-mat{grid-template-columns:repeat(2,minmax(0,1fr))}.m-bar{grid-template-columns:120px 1fr 60px}}
+.m-tray{min-height:70px;border:2px dashed var(--rule);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.m-bank{display:flex;gap:8px;flex-wrap:wrap}.m-bank button{all:unset;cursor:pointer}
+table.m-t{width:100%;border-collapse:collapse}table.m-t th,table.m-t td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left;font-size:.9rem}table.m-t th{font:800 .74rem var(--f-body);color:var(--muted);text-transform:uppercase}
+.m-timer{font:800 1.1rem var(--f-display);background:#FFF6DA;border-radius:999px;padding:3px 12px}
+</style>
+</head><body>
+<div class="wrap" style="max-width:1100px">
+  <div class="m-head" id="hd"></div>
+  <div id="main"></div>
+</div>
+<script>
+(async () => {
+  const P = await App.requireUser(), C = App.client, K = window.MathKit, esc = K.esc, $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search), LID = q.get("l"), TAB0 = q.get("t") || "show";
+  const say = t => { try { const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = .9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} };
+  document.addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b) say(b.dataset.say); });
+  const lessonOf = id => { for (const u of K.UNITS) { const l = u.lessons.find(x => x.id === id); if (l) return Object.assign({ unit: u }, l); } return null; };
+  async function saveRow(r) { try { await C.from("math_answers").insert(Object.assign({ lesson: LID }, r)); } catch (e) {} }
+
+  // ================= the lesson list =================
+  if (!LID) {
+    $("hd").innerHTML = `<span class="eyebrow">Mathematics · Grade 5</span><h1>🔢 Math</h1><p>Every lesson has the same six tabs: 🎬 Show me, 📘 Examples, 🎮 Play, ✏️ Practice, 🏁 Test and 📊 Progress. The pictures are the ones from the school booklet: place value disks, 10×10 grids and digit arrows.</p>`;
+    $("main").innerHTML = K.UNITS.map(u => `<h2 class="m-unit">${esc(u.t)}</h2><div class="m-ls">${u.lessons.map(l => l.ready ? `<a class="m-card" href="?l=${l.id}"><span class="em">${l.e}</span><b>${esc(l.t)}</b><small>${esc(l.sub)}</small></a>` : `<div class="m-card soon"><span class="st">coming next</span><span class="em">${l.e}</span><b>${esc(l.t)}</b><small>${esc(l.sub)}</small></div>`).join("")}</div>`).join("");
+    if (P.role === "teacher") students($("main"));
+    return;
+  }
+  const L = lessonOf(LID); if (!L || !L.ready) { location.href = "math.html"; return; }
+  $("hd").innerHTML = `<div style="font:700 .9rem var(--f-body);color:var(--muted)"><a href="math.html" style="color:#2F6FD6">🔢 Math</a> › ${esc(L.unit.t)}</div><h1>${L.e} ${esc(L.t)}</h1>`;
+  const TABS = [["show", "🎬 Show me"], ["ex", "📘 Examples"], ["play", "🎮 Play"], ["practice", "✏️ Practice"], ["test", "🏁 Test"], ["prog", "📊 Progress"]];
+  $("main").innerHTML = `<div class="m-tabs" role="tablist">${TABS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}">${t}</button>`).join("")}</div><div id="tab"></div>`;
+  let TIMER = null;
+  function tab(k) { clearInterval(TIMER); document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === k)); history.replaceState(null, "", `?l=${LID}&t=${k}`); ({ show, ex, play, practice, test, prog })[k](); }
+  $("main").querySelector(".m-tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) tab(b.dataset.tab); };
+
+  // ================= 🎬 Show me =================
+  function show() {
+    const cnt = { tens: 0, ones: 3, tenths: 4, hundredths: 2, thousandths: 0 }, cells = new Set([...Array(34).keys()]);
+    $("tab").innerHTML = `<div class="m-box"><h2>🔵 Place value disks</h2><p class="m-hint">Tap ＋ and − to add or take away disks. Ten disks join into one disk of the next place, like real money.</p>
+      <div class="m-mat" id="mat"></div><p class="m-big">= <span id="matN"></span></p><p class="m-words"><span id="matW"></span><button class="m-say" type="button" id="matS">🔊</button></p><p class="m-hint" id="matE"></p><p class="m-fb ok" id="matMsg" hidden></p></div>
+      <div class="m-box" style="margin-top:12px"><h2>🟩 10×10 grid</h2><p class="m-hint">Tap or drag on the squares. The whole grid is 1. One column is one tenth (0.1). One small square is one hundredth (0.01).</p>
+      <div class="m-row"><div id="grid" style="flex:0 0 300px"></div><div style="display:grid;gap:8px"><p class="m-big" id="gN"></p><p class="m-words"><span id="gW"></span><button class="m-say" type="button" id="gS">🔊</button></p><p class="m-hint" id="gF"></p>
+      <div class="m-row"><button class="btn small" type="button" data-g="col">＋ one column (0.1)</button><button class="btn small" type="button" data-g="sq">＋ one square (0.01)</button><button class="btn small" type="button" data-g="clear">Clear</button></div></div></div></div>
+      <div class="m-box" style="margin-top:12px"><h2>↘️ Digit-value arrows</h2><p class="m-hint">Type any decimal number. Each digit shows what it is worth, and they add up to the number.</p>
+      <div class="m-row"><input class="m-in" id="aIn" value="8.247" inputmode="decimal" aria-label="A decimal number"><button class="btn small" type="button" id="aRnd">🎲 Another</button></div><div id="aOut"></div></div>`;
+    const drawMat = msg => { $("mat").innerHTML = ["ones", "tenths", "hundredths", "thousandths"].map(k => { const p = K.PK[k]; return `<div class="m-col" style="--c:${p.c}"><h4>${p.name}</h4><span class="cnt">${cnt[k]}</span><div class="bt"><button type="button" data-m="${k}|-1" aria-label="take away">−</button><button type="button" data-m="${k}|1" aria-label="add">＋</button></div><div class="dk">${Array.from({ length: cnt[k] }, () => `<span class="m-disk" style="--c:${p.c}">${p.lab}</span>`).join("")}</div></div>`; }).join("");
+      const n = cnt.tens * 10000 + cnt.ones * 1000 + cnt.tenths * 100 + cnt.hundredths * 10 + cnt.thousandths; $("matN").textContent = K.fmt(n); $("matW").textContent = K.words(n); $("matS").dataset.say = K.words(n);
+      $("matE").textContent = n ? `${K.fmt(n)} = ${K.expanded(n).join(" + ")}` : ""; $("matMsg").hidden = !msg; if (msg) $("matMsg").textContent = msg; };
+    $("mat").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; const [k, d] = b.dataset.m.split("|"), ks = ["tens", "ones", "tenths", "hundredths", "thousandths"], i = ks.indexOf(k); let msg = "";
+      cnt[k] += +d; if (cnt[k] > 9 && i > 0) { cnt[k] -= 10; cnt[ks[i - 1]]++; msg = `🔁 10 disks of ${K.PK[k].lab} = 1 disk of ${K.PK[ks[i - 1]].lab}. They joined!`; }
+      if (cnt[k] < 0) { if (i > 0 && cnt[ks[i - 1]] > 0) { cnt[ks[i - 1]]--; cnt[k] += 10; msg = `🔁 1 disk of ${K.PK[ks[i - 1]].lab} was broken into 10 disks of ${K.PK[k].lab}.`; } else cnt[k] = 0; }
+      if (cnt.ones > 9) cnt.ones = 9; drawMat(msg); };
+    drawMat();
+    const drawGrid = () => { $("grid").innerHTML = K.gridSVG(0, { cells }); const k = cells.size; $("gN").textContent = k === 100 ? "1" : K.fmt(k * 10); $("gW").textContent = k === 100 ? "one whole" : k ? K.words(k * 10) : "zero"; $("gS").dataset.say = $("gW").textContent; $("gF").textContent = `${k} out of 100 squares = ${k}/100${k % 10 === 0 && k ? ` = ${k / 10}/10` : ""}`; };
+    let painting = null; const cellAt = e => { const t = document.elementFromPoint(e.clientX, e.clientY); return t && t.dataset && t.dataset.cell != null ? +t.dataset.cell : null; };
+    $("grid").addEventListener("pointerdown", e => { const c = cellAt(e); if (c == null) return; painting = !cells.has(c); painting ? cells.add(c) : cells.delete(c); drawGrid(); e.preventDefault(); });
+    $("grid").addEventListener("pointermove", e => { if (painting == null) return; const c = cellAt(e); if (c == null) return; painting ? cells.add(c) : cells.delete(c); drawGrid(); });
+    addEventListener("pointerup", () => { painting = null; });
+    $("tab").querySelectorAll("[data-g]").forEach(b => b.onclick = () => { const g = b.dataset.g; if (g === "clear") cells.clear(); else { const add = g === "col" ? 10 : 1; let n = 0; for (let i = 0; i < 100 && n < add; i++) if (!cells.has(i)) { cells.add(i); n++; } } drawGrid(); });
+    drawGrid();
+    const drawA = () => { const n = K.parse($("aIn").value); if (n == null || n >= 100000) { $("aOut").innerHTML = `<p class="m-hint">Type a number like 8.247 or 64.219 (up to 3 digits after the point).</p>`; return; }
+      $("aOut").innerHTML = `${K.arrowsHTML(n, true)}<p class="m-big">${K.fmt(n)} = ${K.expanded(n).join(" + ")}</p><p class="m-words">${esc(K.words(n))}<button class="m-say" type="button" data-say="${esc(K.words(n))}">🔊</button></p>`; };
+    $("aIn").oninput = drawA; $("aRnd").onclick = () => { $("aIn").value = K.fmt(K.rnd({ min: 3, tens: Math.random() < .4 })); drawA(); }; drawA();
+  }
+
+  // ================= 📘 Examples =================
+  const EXS = [
+    { t: "Reading disks", pic: () => K.disksSVG(3420), steps: ["Count each colour. 3 green disks = 3 ones.", "4 blue disks = 4 tenths = 0.4", "2 red disks = 2 hundredths = 0.02", "Add them: 3 + 0.4 + 0.02 = <b>3.42</b> (three and forty-two hundredths)"] },
+    { t: "Reading a 10×10 grid", pic: () => K.gridSVG(34), steps: ["The whole grid is 1, so each small square is 1/100 = 0.01.", "3 full columns are shaded: 3 tenths = 0.3", "4 more squares: 4 hundredths = 0.04", "34 squares out of 100 = 34/100 = <b>0.34</b>"] },
+    { t: "Digit-value arrows", pic: () => K.arrowsHTML(8247, true), steps: ["8 is in the ones place → 8", "2 is in the tenths place → 0.2", "4 is in the hundredths place → 0.04", "7 is in the thousandths place → 0.007", "8.247 = <b>8 + 0.2 + 0.04 + 0.007</b>"] },
+    { t: "The value of one digit", pic: () => `<p class="m-num">${K.numberHL(23089, 4)}</p>`, steps: ["Find the decimal point. Count the places after it: tenths, hundredths, thousandths.", "The 9 is the 3rd digit after the point → thousandths.", "So the 9 is worth 9 thousandths = <b>0.009</b>", "⚠️ Careful: 0.009 is much smaller than 0.9!"] }];
+  function ex() { let i = 0, st = 0; const draw = () => { const E = EXS[i];
+      $("tab").innerHTML = `<div class="m-box"><div class="m-row" style="justify-content:space-between"><h2>Example ${i + 1} of ${EXS.length}: ${esc(E.t)}</h2><span class="m-row"><button class="btn small" type="button" id="exP" ${i ? "" : "disabled"}>← Back</button><button class="btn small" type="button" id="exN" ${i < EXS.length - 1 ? "" : "disabled"}>Next example →</button></span></div>
+        ${E.pic()}<div class="m-step">${E.steps.slice(0, st + 1).map((s, k) => `<p style="margin:0">${k + 1}. ${s} <button class="m-say" type="button" data-say="${esc(s.replace(/<[^>]+>/g, ""))}">🔊</button></p>`).join("")}</div>
+        ${st < E.steps.length - 1 ? `<button class="btn primary" type="button" id="exS">Next step ▸</button>` : `<p class="m-fb ok">✅ Done! Try it yourself in ✏️ Practice.</p>`}</div>`;
+      $("exP").onclick = () => { i--; st = 0; draw(); }; $("exN").onclick = () => { i++; st = 0; draw(); }; const b = $("exS"); if (b) b.onclick = () => { st++; draw(); }; }; draw(); }
+
+  // ================= ✏️ Practice / 🏁 Test: one question card =================
+  function ask(host, qq, done) { // shows qq, calls done(ok, answerText) once
+    const t0 = Date.now(); let over = false;
+    host.innerHTML = `${qq.q}${qq.kind === "mc" ? `<div class="m-opts">${qq.opts.map(o => `<button class="m-opt" type="button" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>` : qq.kind === "type" ? `<div class="m-row"><input class="m-in" id="qIn" inputmode="decimal" autocomplete="off" aria-label="Your answer"><button class="btn primary" type="button" id="qOk">Check</button></div>` : `<div class="m-row"><button class="btn primary" type="button" id="qOk">Check</button></div>`}<div id="qFb"></div>`;
+    const finish = (ok, ans) => { if (over) return; over = true; host.querySelectorAll("input,.m-opt,#qOk").forEach(x => x.disabled = true);
+      $("qFb").innerHTML = `<p class="m-fb ${ok ? "ok" : "no"}">${ok ? "✅ Correct!" : `❌ Not quite. The answer is <b>${esc(qq.show || (typeof qq.a === "number" ? K.fmt(qq.a) : Array.isArray(qq.a) ? qq.a.map(K.fmt).join(" + ") : qq.a))}</b>.`} ${qq.why}</p>`;
+      done(ok, ans, Math.round((Date.now() - t0) / 1000)); };
+    if (qq.kind === "mc") host.querySelector(".m-opts").onclick = e => { const b = e.target.closest("[data-o]"); if (!b || over) return; const ok = b.dataset.o === qq.a; b.classList.add(ok ? "ok" : "no"); if (!ok) host.querySelectorAll(".m-opt").forEach(x => { if (x.dataset.o === qq.a) x.classList.add("ok"); }); finish(ok, b.dataset.o); };
+    else { const chk = () => { if (qq.kind === "type") { const v = K.parse($("qIn").value); if (v == null) { $("qFb").innerHTML = `<p class="m-hint">Type a number, like 0.34</p>`; return; } const ok = v === qq.a; $("qIn").classList.add(ok ? "ok" : "no"); finish(ok, $("qIn").value); }
+        else { const ins = [...host.querySelectorAll("[data-part]")], vs = ins.map(i => K.parse(i.value)); if (vs.some(v => v == null)) { $("qFb").innerHTML = `<p class="m-hint">Fill in every box with a number.</p>`; return; }
+          ins.forEach((i, k) => i.classList.add(vs[k] === qq.a[k] ? "ok" : "no")); finish(vs.every((v, k) => v === qq.a[k]), ins.map(i => i.value).join(" + ")); } };
+      $("qOk").onclick = chk; host.addEventListener("keydown", e => { if (e.key === "Enter" && !over) chk(); }); const f = host.querySelector("input"); if (f) setTimeout(() => f.focus(), 50); }
+  }
+  const plainQ = qq => qq.q.replace(/<svg[\s\S]*?<\/svg>/g, "[picture]").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 290);
+
+  function practice() { let n = 0, ok = 0, streak = 0; const ses = {};
+    const next = () => { const kind = K.pick(L.mix), qq = K.Q[kind]();
+      $("tab").innerHTML = `<div class="m-box"><div class="m-row" style="justify-content:space-between"><h2>✏️ Practice</h2><div class="m-score"><span>✅ ${ok} / ${n}</span><span>🔥 streak ${streak}</span></div></div><p class="m-hint">${esc(K.SKILLS[qq.skill])} · new numbers every time, as many as you like.</p><div id="qq"></div><div class="m-row"><button class="btn primary" type="button" id="qNext" hidden>Next question ▸</button></div></div>`;
+      ask($("qq"), qq, (good, ans, sec) => { n++; if (good) { ok++; streak++; } else streak = 0; (ses[qq.skill] = ses[qq.skill] || [0, 0])[good ? 0 : 1]++;
+        saveRow({ skill: qq.skill, mode: "practice", question: plainQ(qq), answer: String(ans).slice(0, 120), correct: String(qq.show || (typeof qq.a === "number" ? K.fmt(qq.a) : Array.isArray(qq.a) ? qq.a.map(K.fmt).join(" + ") : qq.a)).slice(0, 120), ok: good, points: good ? 1 : 0, seconds: sec });
+        document.querySelector(".m-score").innerHTML = `<span>✅ ${ok} / ${n}</span><span>🔥 streak ${streak}</span>`; $("qNext").hidden = false; $("qNext").focus(); });
+      $("qNext").onclick = next; };
+    next(); }
+
+  function test() {
+    $("tab").innerHTML = `<div class="m-box"><h2>🏁 Lesson test</h2><p>10 questions like the school test: disks, grids, digit arrows, the value of a digit and naming the place. One point each.</p>
+      <label class="m-row" style="font-weight:700"><input type="checkbox" id="tTime"> ⏱️ Timed, like the Wayground quiz (6 minutes)</label><button class="btn primary" type="button" id="tGo">Start the test</button></div>`;
+    $("tGo").onclick = () => { const kinds = K.shuffle(["disks", "grid", "expand", "digit", "place", "count", "gridFrac", "digit", "disks", "expand"]), QS = kinds.map(k => K.Q[k]()), tid = (crypto.randomUUID && crypto.randomUUID()) || null, res = []; let i = 0, left = $("tTime").checked ? 360 : 0;
+      const end = () => { clearInterval(TIMER); const sc = res.filter(r => r.ok).length;
+        $("tab").innerHTML = `<div class="m-box"><h2>🏁 Your score: ${sc} / ${QS.length}</h2><p class="m-big">${sc === QS.length ? "🏆 Perfect!" : sc >= 8 ? "🌟 Great work!" : sc >= 5 ? "👍 Good — practise the ones you missed." : "💪 Keep practising — try ✏️ Practice, then test again."}</p>
+          <table class="m-t"><tr><th>#</th><th>Skill</th><th>Question</th><th>You</th><th>Answer</th></tr>${res.map((r, k) => `<tr><td>${k + 1}</td><td>${esc(K.SKILLS[r.skill])}</td><td>${esc(r.question)}</td><td>${r.ok ? "✅" : "❌"} ${esc(r.answer || "—")}</td><td>${esc(r.correct)}</td></tr>`).join("")}</table>
+          <div class="m-row"><button class="btn primary" type="button" id="tAgain">Take another test</button><button class="btn" type="button" data-tab="practice">✏️ Practise</button></div></div>`;
+        $("tAgain").onclick = test; $("tab").querySelector("[data-tab]").onclick = () => tab("practice"); };
+      const nextQ = () => { if (i >= QS.length) return end(); const qq = QS[i];
+        $("tab").innerHTML = `<div class="m-box"><div class="m-row" style="justify-content:space-between"><h2>Question ${i + 1} of ${QS.length}</h2>${left ? `<span class="m-timer" id="tClock"></span>` : ""}</div><div id="qq"></div><div class="m-row"><button class="btn primary" type="button" id="qNext" hidden>${i < QS.length - 1 ? "Next question ▸" : "See my score"}</button></div></div>`;
+        ask($("qq"), qq, (good, ans, sec) => { const correct = String(qq.show || (typeof qq.a === "number" ? K.fmt(qq.a) : Array.isArray(qq.a) ? qq.a.map(K.fmt).join(" + ") : qq.a));
+          const r = { skill: qq.skill, mode: "test", question: plainQ(qq), answer: String(ans).slice(0, 120), correct: correct.slice(0, 120), ok: good, points: good ? 1 : 0, seconds: sec, test_id: tid }; res.push(r); saveRow(r);
+          $("qNext").hidden = false; $("qNext").onclick = () => { i++; nextQ(); }; }); };
+      if (left) { TIMER = setInterval(() => { left--; const c = $("tClock"); if (c) c.textContent = `⏱️ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; if (left <= 0) { while (res.length < QS.length) { const qq = QS[res.length]; res.push({ skill: qq.skill, question: plainQ(qq), answer: "", correct: String(typeof qq.a === "number" ? K.fmt(qq.a) : Array.isArray(qq.a) ? qq.a.map(K.fmt).join(" + ") : qq.a), ok: false }); } end(); } }, 1000); }
+      nextQ(); };
+  }
+
+  // ================= 🎮 Play =================
+  function play() {
+    $("tab").innerHTML = `<div class="m-box"><h2>🎮 Choose a game</h2><div class="m-ls">
+      <button class="m-card" type="button" data-game="bank"><span class="em">🏦</span><b>Place Value Bank</b><small>Pay the exact amount with disks. 90 seconds!</small></button>
+      <button class="m-card" type="button" data-game="detective"><span class="em">🕵️</span><b>Digit Detective</b><small>Read the clues and find the mystery number.</small></button>
+      <button class="m-card" type="button" data-game="painter"><span class="em">🎨</span><b>Grid Painter</b><small>Paint the grid to show the number.</small></button></div></div>`;
+    $("tab").querySelector(".m-ls").onclick = e => { const b = e.target.closest("[data-game]"); if (b) ({ bank, detective, painter })[b.dataset.game](); };
+  }
+  const gameEnd = (name, score, again) => { clearInterval(TIMER); saveRow({ skill: name, mode: "play", question: name + " game", answer: String(score), correct: "", ok: score > 0, points: score, seconds: 0 });
+    $("tab").innerHTML = `<div class="m-box"><h2>🎉 ${esc(name)}: ${score} point${score === 1 ? "" : "s"}!</h2><div class="m-row"><button class="btn primary" type="button" id="gA">Play again</button><button class="btn" type="button" id="gB">Other games</button></div></div>`; $("gA").onclick = again; $("gB").onclick = play; };
+  function bank() { let score = 0, left = 90, target, tray = [];
+    const newT = () => { target = K.rnd({ min: 2, dp: K.pick([2, 3]) }); tray = []; draw(); };
+    const total = () => tray.reduce((a, k) => a + K.PK[k].v, 0);
+    const draw = () => { $("tab").innerHTML = `<div class="m-box"><div class="m-row" style="justify-content:space-between"><h2>🏦 Pay exactly <span style="color:#2F6FD6">${K.fmt(target)}</span></h2><div class="m-score"><span>⭐ ${score}</span><span class="m-timer">⏱️ ${left}s</span></div></div>
+      <p class="m-hint">Tap a disk to put it in the tray. Tap a disk in the tray to take it back.</p><div class="m-bank">${["ones", "tenths", "hundredths", "thousandths"].map(k => `<button type="button" data-add="${k}"><span class="m-disk" style="--c:${K.PK[k].c};width:52px;height:52px;font-size:.8rem">${K.PK[k].lab}</span></button>`).join("")}</div>
+      <div class="m-tray" id="tray">${tray.map((k, i) => `<button type="button" class="m-disk" style="--c:${K.PK[k].c}" data-rm="${i}">${K.PK[k].lab}</button>`).join("") || '<span class="m-hint">Your tray is empty.</span>'}</div><p class="m-big">In the tray: ${K.fmt(total())}</p></div>`;
+      $("tab").querySelector(".m-bank").onclick = e => { const b = e.target.closest("[data-add]"); if (!b) return; tray.push(b.dataset.add); tray.sort((a, c) => K.PK[c].v - K.PK[a].v); if (total() === target) { score++; App.status(`✅ ${K.fmt(target)} paid! +1`, true); newT(); } else draw(); };
+      $("tray").onclick = e => { const b = e.target.closest("[data-rm]"); if (!b) return; tray.splice(+b.dataset.rm, 1); draw(); }; };
+    newT(); TIMER = setInterval(() => { left--; const t = $("tab").querySelector(".m-timer"); if (t) t.textContent = `⏱️ ${left}s`; if (left <= 0) gameEnd("Place Value Bank", score, bank); }, 1000); }
+  function detective() { let round = 0, score = 0;
+    const next = () => { if (round >= 6) return gameEnd("Digit Detective", score, detective); round++;
+      const n = K.rnd({ min: 3, tens: Math.random() < .4 }), cl = K.shuffle(K.written(n).map(x => `${x.d} in the <b>${x.p.name}</b> place`));
+      $("tab").innerHTML = `<div class="m-box"><div class="m-row" style="justify-content:space-between"><h2>🕵️ Mystery number ${round} of 6</h2><div class="m-score"><span>⭐ ${score}</span></div></div><div class="m-step">${cl.map(c => `<p style="margin:0">🔎 ${c}</p>`).join("")}</div><div id="qq"></div><div class="m-row"><button class="btn primary" type="button" id="qNext" hidden>Next mystery ▸</button></div></div>`;
+      ask($("qq"), { skill: "place", kind: "type", q: `<p>What is the mystery number?</p>`, a: n, why: `${K.expanded(n).join(" + ")} = <b>${K.fmt(n)}</b>` }, good => { if (good) score++; $("qNext").hidden = false; $("qNext").onclick = next; }); };
+    next(); }
+  function painter() { let round = 0, score = 0;
+    const next = () => { if (round >= 5) return gameEnd("Grid Painter", score, painter); round++; const k = K.R(5, 95), cells = new Set();
+      $("tab").innerHTML = `<div class="m-box"><div class="m-row" style="justify-content:space-between"><h2>🎨 Paint <span style="color:#2FA36B">${K.fmt(k * 10)}</span> (${round} of 5)</h2><div class="m-score"><span>⭐ ${score}</span></div></div><p class="m-hint">Tap or drag on the squares. Column = 0.1 · square = 0.01</p><div id="pg" style="max-width:300px"></div><p class="m-big" id="pn">0</p><div class="m-row"><button class="btn primary" type="button" id="pOk">Check</button></div><div id="pFb"></div></div>`;
+      const dr = () => { $("pg").innerHTML = K.gridSVG(0, { cells }); $("pn").textContent = K.fmt(cells.size * 10) || "0"; }; dr(); let pnt = null;
+      const at = e => { const t = document.elementFromPoint(e.clientX, e.clientY); return t && t.dataset && t.dataset.cell != null ? +t.dataset.cell : null; };
+      $("pg").addEventListener("pointerdown", e => { const c = at(e); if (c == null) return; pnt = !cells.has(c); pnt ? cells.add(c) : cells.delete(c); dr(); e.preventDefault(); });
+      $("pg").addEventListener("pointermove", e => { if (pnt == null) return; const c = at(e); if (c == null) return; pnt ? cells.add(c) : cells.delete(c); dr(); }); addEventListener("pointerup", () => { pnt = null; });
+      $("pOk").onclick = () => { const good = cells.size === k; if (good) score++; $("pOk").textContent = "Next ▸"; $("pFb").innerHTML = `<p class="m-fb ${good ? "ok" : "no"}">${good ? "✅ Perfect!" : `❌ You painted ${cells.size} squares (${K.fmt(cells.size * 10) || 0}). ${K.fmt(k * 10)} needs ${k} squares: ${Math.floor(k / 10)} column${Math.floor(k / 10) === 1 ? "" : "s"} and ${k % 10} square${k % 10 === 1 ? "" : "s"}.`}</p>`; $("pOk").onclick = next; }; };
+    next(); }
+
+  // ================= 📊 Progress =================
+  async function prog() {
+    $("tab").innerHTML = `<div class="m-box"><h2>📊 My progress</h2><p class="m-hint">Loading…</p></div>`;
+    const { data } = await C.from("math_answers").select("*").eq("user_id", P.id).eq("lesson", LID).order("created_at", { ascending: false }).limit(500);
+    const rows = data || [], qa = rows.filter(r => r.mode !== "play");
+    const bars = Object.entries(K.SKILLS).map(([k, t]) => { const rs = qa.filter(r => r.skill === k).slice(0, 20), ok = rs.filter(r => r.ok).length, pct = rs.length ? Math.round(ok / rs.length * 100) : 0;
+      return `<div class="m-bar"><span>${esc(t)}</span><i><b style="width:${pct}%;background:${pct >= 80 ? "#2FA36B" : pct >= 50 ? "#E0B84A" : "#D64545"}"></b></i><span>${rs.length ? `${pct}% (${ok}/${rs.length})` : "—"}</span></div>`; }).join("");
+    const tests = {}; rows.filter(r => r.mode === "test" && r.test_id).forEach(r => { const t = tests[r.test_id] = tests[r.test_id] || { at: r.created_at, ok: 0, n: 0 }; t.n++; if (r.ok) t.ok++; if (r.created_at < t.at) t.at = r.created_at; });
+    const games = rows.filter(r => r.mode === "play");
+    $("tab").innerHTML = `<div class="m-box"><h2>📊 My progress</h2><p class="m-hint">Each bar uses your last 20 answers for that skill (practice and tests).</p><div class="m-bars">${bars}</div>
+      <h3>🏁 Tests</h3>${Object.keys(tests).length ? `<table class="m-t"><tr><th>When</th><th>Score</th></tr>${Object.values(tests).sort((a, b) => b.at.localeCompare(a.at)).map(t => `<tr><td>${new Date(t.at).toLocaleString()}</td><td><b>${t.ok}</b> / ${t.n}</td></tr>`).join("")}</table>` : `<p class="m-hint">No tests yet.</p>`}
+      <h3>🎮 Games</h3>${games.length ? `<p>${games.length} game${games.length === 1 ? "" : "s"} played · best: ${["Place Value Bank", "Digit Detective", "Grid Painter"].map(g => { const s = games.filter(r => r.skill === g).map(r => r.points); return s.length ? `${g} ${Math.max(...s)}` : ""; }).filter(Boolean).join(" · ")}</p>` : `<p class="m-hint">No games yet.</p>`}</div><div id="stuH"></div>`;
+    if (P.role === "teacher") students($("stuH"));
+  }
+  async function students(host) {
+    const { data } = await C.from("math_answers").select("*").neq("user_id", P.id).order("created_at", { ascending: false }).limit(500);
+    if (!data || !data.length) return; const ids = [...new Set(data.map(r => r.user_id))], { data: ps } = await C.from("profiles").select("id,full_name").in("id", ids);
+    const nm = id => ((ps || []).find(p => p.id === id) || {}).full_name || "Student";
+    host.insertAdjacentHTML("beforeend", `<div class="m-box" style="margin-top:14px"><h2>📋 My students' math</h2>${ids.map(id => { const rs = data.filter(r => r.user_id === id && r.mode !== "play");
+      return `<h3>${esc(nm(id))}</h3><div class="m-bars">${Object.entries(K.SKILLS).map(([k, t]) => { const s = rs.filter(r => r.skill === k).slice(0, 20), ok = s.filter(r => r.ok).length, pct = s.length ? Math.round(ok / s.length * 100) : 0; return `<div class="m-bar"><span>${esc(t)}</span><i><b style="width:${pct}%"></b></i><span>${s.length ? `${pct}%` : "—"}</span></div>`; }).join("")}</div>
+        <table class="m-t"><tr><th>When</th><th>Question</th><th>Answer</th><th>Right answer</th></tr>${rs.filter(r => !r.ok).slice(0, 8).map(r => `<tr><td>${new Date(r.created_at).toLocaleDateString()}</td><td>${esc(r.question)}</td><td>❌ ${esc(r.answer)}</td><td>${esc(r.correct)}</td></tr>`).join("") || `<tr><td colspan="4">No mistakes recently 🎉</td></tr>`}</table>`; }).join("")}</div>`);
+  }
+
+  tab(TABS.some(t => t[0] === TAB0) ? TAB0 : "show");
+})();
+</script>
+</body></html>
