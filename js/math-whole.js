@@ -213,15 +213,23 @@
     test: ["wcmp", "wcmp", "wext", "worder", "wpop", "wbar", "wseq", "wseq", "wmore", "wmore"],
     testInfo: "> < =, ordering, bar models, ticket sequences and “more than / less than”",
     show({ $ }) {
-      $("tab").innerHTML = box("📊 Line them up", "Two numbers in one place value chart, from millions down to thousandths. Whole numbers or decimals, or one of each. Start from the left.", `<div id="cLU"></div>`, 1)
-        + box("🎟️ Pattern maker", "Pick a start and a step. Watch which digit changes.", `<div class="m-row"><input class="m-in" id="sA" value="89,354" inputmode="numeric" aria-label="start"><select class="m-in" id="sS" style="width:auto">${[1e4, 1e5, 1e6, 25000, 125000, 1450000].map(v => `<option value="${v}">+ ${wfmt(v)}</option><option value="-${v}">− ${wfmt(v)}</option>`).join("")}</select></div><div id="sOut"></div>`)
-        + box("📏 Bar model", "The difference is the part of the longer bar that sticks out.", `<div class="m-row"><input class="m-in" id="bA" value="1,520,080" inputmode="numeric" aria-label="target"><input class="m-in" id="bB" value="1,320,080" inputmode="numeric" aria-label="given part"></div><div id="bOut"></div>`);
-      K.lineUp($("cLU"), "2,751,195", "2,275,195");
-      const drawS = () => { const a = wparse($("sA").value), st = +$("sS").value; if (a == null) { $("sOut").innerHTML = ""; return; } const seq = [0, 1, 2, 3, 4, 5].map(i => a + i * st).filter(v => v >= 0 && v < 1e8);
-        $("sOut").innerHTML = `<p class="m-tix">${seq.map(v => `<span>${wfmt(v)}</span>`).join("<b>→</b>")}</p><p class="m-hint">Each ticket is ${wfmt(Math.abs(st))} ${st > 0 ? "more" : "less"} than the one before.</p>`; };
+      // numbers are kept in thousandths (19.6 → 19600) so whole numbers and decimals both work
+      const P = s => { const x = K.parseAny(s); return x ? x : null; }, dpOf = x => x ? x.dp : 0;
+      const F = (n, dp) => (n < 0 ? "−" : "") + Math.floor(Math.abs(n) / 1000).toLocaleString("en-US") + (dp ? "." + String(Math.abs(n) % 1000).padStart(3, "0").slice(0, dp) : "");
+      const EX = [["19.6", "19.55"], ["0.5", "0.45"], ["2.3", "2.30"], ["9.999", "10"], ["3.274", "3.276"], ["2.222", "2,275,195"], ["2,751,195", "2,275,195"]];
+      const STEPS = [["0.1", 100, 1], ["0.01", 10, 2], ["0.001", 1, 3], ["0.25", 250, 2], ["1", 1000, 0], ["10,000", 1e7, 0], ["100,000", 1e8, 0], ["1,000,000", 1e9, 0]];
+      $("tab").innerHTML = box("📊 Line them up", "Two numbers in one place value chart, from millions down to thousandths. Decimals, whole numbers, or one of each. Start from the left.", `<div class="m-row" id="cEx">${EX.map(([a, b], i) => `<button class="btn small" type="button" data-ex="${i}">${a} vs ${b}</button>`).join("")}</div><div id="cLU"></div>`, 1)
+        + box("🎟️ Pattern maker", "Pick a start and a step. Watch which digit changes.", `<div class="m-row"><input class="m-in" id="sA" value="2.35" inputmode="decimal" aria-label="start"><select class="m-in" id="sS" style="width:auto">${STEPS.map(([t, v, d]) => `<option value="${v}|${d}">+ ${t}</option><option value="-${v}|${d}">− ${t}</option>`).join("")}</select></div><div id="sOut"></div>`)
+        + box("📏 Bar model", "The difference is the part of the longer bar that sticks out.", `<div class="m-row"><input class="m-in" id="bA" value="15.2" inputmode="decimal" aria-label="target"><input class="m-in" id="bB" value="13.25" inputmode="decimal" aria-label="given part"></div><div id="bOut"></div>`);
+      K.lineUp($("cLU"), "19.6", "19.55");
+      $("cEx").onclick = e => { const b = e.target.closest("[data-ex]"); if (b) K.lineUp($("cLU"), ...EX[+b.dataset.ex]); };
+      const drawS = () => { const a = P($("sA").value), [sv, sd] = $("sS").value.split("|"), st = +sv; if (!a) { $("sOut").innerHTML = `<p class="m-hint">Type a start number, like 2.35 or 89,354.</p>`; return; }
+        const dp = Math.max(dpOf(a), +sd), seq = [0, 1, 2, 3, 4, 5].map(i => a.n + i * st).filter(v => v >= 0 && v < 1e10);
+        const changed = (x, y) => { const sx = F(x, dp), sy = F(y, dp); return [...sy].map((ch, i) => ch !== sx[sx.length - sy.length + i] ? `<b style="color:#D64545">${ch}</b>` : ch).join(""); };
+        $("sOut").innerHTML = `<p class="m-tix">${seq.map((v, i) => `<span>${i ? changed(seq[i - 1], v) : F(v, dp)}</span>`).join("<b>→</b>")}</p><p class="m-hint">Each ticket is ${F(Math.abs(st), +sd)} ${st > 0 ? "more" : "less"} than the one before. The red digits are the ones that changed.</p>`; };
       $("sA").oninput = drawS; $("sS").onchange = drawS; drawS();
-      const drawB = () => { const a = wparse($("bA").value), b = wparse($("bB").value); if (a == null || b == null || !a || !b) { $("bOut").innerHTML = ""; return; } const big = Math.max(a, b), sm = Math.min(a, b);
-        $("bOut").innerHTML = barHTML([{ v: big, t: wfmt(big), c: "#2F6FD6" }, { v: sm, t: wfmt(sm), c: "#D64545" }], big) + `<p class="m-big" style="font-size:1.15rem">Difference = ${wfmt(big)} − ${wfmt(sm)} = <b>${wfmt(big - sm)}</b></p>`; };
+      const drawB = () => { const a = P($("bA").value), b = P($("bB").value); if (!a || !b || !a.n || !b.n) { $("bOut").innerHTML = ""; return; } const dp = Math.max(a.dp, b.dp), big = Math.max(a.n, b.n), sm = Math.min(a.n, b.n);
+        $("bOut").innerHTML = barHTML([{ v: big, t: F(big, dp), c: "#2F6FD6" }, { v: sm, t: F(sm, dp), c: "#D64545" }, { v: big - sm, t: "Difference = " + F(big - sm, dp), c: "#2FA36B", dash: true }], big) + `<p class="m-big" style="font-size:1.15rem">Difference = ${F(big, dp)} − ${F(sm, dp)} = <b>${F(big - sm, dp)}</b></p>`; };
       ["bA", "bB"].forEach(id => $(id).oninput = drawB); drawB();
     },
     examples: [
