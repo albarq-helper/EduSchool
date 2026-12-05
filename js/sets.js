@@ -482,7 +482,7 @@
     { href: "quiz.html", icon: "circle-help", label: "Quiz", cls: "a-blue", desc: "Multiple-choice and true/false questions.", show: m => m.questions.length > 0 },
     { href: "songs.html", icon: "music", label: "Songs & dialogs", cls: "a-coral", desc: "Sing along, listen to dialogs, read the text, fill in the words.", show: m => !!m.hasSongs },
     { href: "story.html", icon: "sparkles", label: "Story builder", cls: "a-sun", desc: "Put words in order, add your own, and build your own story and movie.", show: m => m.words.length >= 2 },
-    { href: "studio.html", icon: "drama", label: "Director's Studio", cls: "a-coral", desc: "Parents: turn your student's stories into a script, a storyboard and a movie.", show: () => !!(window.App && App.profile && App.profile.role === "teacher") }];
+    { href: "studio.html", icon: "drama", label: "Director's Studio", cls: "a-coral", desc: "Parents: turn your student's stories into a script, a storyboard and a movie.", show: m => m.words.length >= 2 && !!(window.App && App.profile && App.profile.role === "teacher") }];
   const actsFor = m => ACTS.filter(a => a.show(m));
   function setBar(set, words, questions) {
     const here = location.pathname.split("/").pop();
