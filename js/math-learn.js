@@ -34,7 +34,7 @@
   function numDemo(q, ans) { const g = K.parse(ans); return g == null || typeof q.a !== "number" ? "" : twoNums(q.a, g); }
 
   // ---------------- small makers used by the steps ----------------
-  const mcCmp = (a, b, skill, la, lb) => { const big = Math.random() < .6; return { skill, kind: "mc", q: `<p>Which is <b>${big ? "bigger" : "smaller"}</b>?</p>`, a: (big ? a > b : a < b) ? (la || fmt(a)) : (lb || fmt(b)), opts: [la || fmt(a), lb || fmt(b)], why: K.cmpWhy(Math.max(a, b), Math.min(a, b)), _cmp: [a, b, la, lb] }; };
+  const mcCmp = (a, b, skill, la, lb) => { const big = Math.random() < .6; return { skill, kind: "mc", q: `<p>Which is <b>${big ? "bigger" : "smaller"}</b>?</p>`, a: (big ? a > b : a < b) ? (la || fmt(a)) : (lb || fmt(b)), opts: [la || fmt(a), lb || fmt(b)], why: K.cmpWhy(Math.max(a, b), Math.min(a, b)), _cmp: [a, b, la, lb], demo: q => cmpDemo(q) }; };
   const cmpDemo = q => { const [a, b, la, lb] = q._cmp; return sizeCols([{ v: a, label: la || fmt(a) }, { v: b, label: lb || fmt(b) }]) + `<p class="m-fb ok">${q.why}</p>`; };
 
   // ======================= Lesson: Decimal place value =======================
@@ -149,6 +149,10 @@
         return { skill: "words", kind: "type", q: `<p>Write as a decimal:</p><p class="m-big">${K.words(k * 1000)} ${v === 100 ? "tenths" : "hundredths"}</p>`, a, why: `${k} ${v === 100 ? "tenths ÷ 10" : "hundredths ÷ 100"} = <b>${fmt(a)}</b>.`,
           demo: (q, ans) => `<p>Group them: every ${v === 100 ? "10 tenths" : "100 hundredths"} make 1 whole.</p><p class="m-big">${k} ÷ ${v === 100 ? 10 : 100} = <b>${fmt(a)}</b></p>${numDemo(q, ans)}` }; } }];
 
+  // when a question has no picture of its own: compare the chosen number with the right one, or show the explanation
+  K.learnFallback = (q, ans) => { const r = typeof q.a === "number" ? q.a : K.parse(q.a), g = K.parse(ans);
+    if (r != null && g != null && r !== g) return sizeCols([{ v: r, label: fmt(r), note: "right answer", c: "#2FA36B" }, { v: g, label: fmt(g), note: "your answer", c: "#D64545" }]) + `<p>${g > r ? "⬆️ Your answer is bigger." : "⬇️ Your answer is smaller."} ${q.why}</p>`;
+    return `<p>${q.why}</p>`; };
   if (L.dpv) L.dpv.learn = dpv;
   if (L.dwords) L.dwords.learn = dwords;
 })();
