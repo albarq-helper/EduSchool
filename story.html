@@ -516,8 +516,8 @@ function partText(k){const B=CUR.blocks,R=jRuns(k),n=R.indexOf(runAt(k)[0]);if(n
 //   If he had eaten his breakfast, he wouldn't have felt hungry.  (first sentence = the condition, second = what happens)
 const CONDJ=new Set(["if","unless","when"]);
 const condLevels=w=>((window.Joiners&&Joiners.LV)||[]).filter(L=>w==="if"||["zero","first"].includes(L.k));
-function condPart(i,form,pOver,were){const g=gInfo(i);if(g.fixed)return g.fixed.replace(/[.?!]$/,"");let p=g.person;if(p==="n1:(who?)"&&pOver)p=pOver;
-  if(g.adj){const a=g.adj,aw=clean(a.w).toLowerCase(),rest=((a.p||[]).find(x=>String(x).toLowerCase().includes(aw))||[aw].concat((a.wb||{}).also||[]).join(" and "));
+function condPart(i,form,pOver,were){const g=gInfo(i),aB=g.adj||(g.solo&&g.vb&&isAdjB(g.vb)?g.vb:null);if(g.fixed&&!aB)return g.fixed.replace(/[.?!]$/,"");let p=g.person||(aB&&aB.wb&&aB.wb.p)||"";if((!p||p==="n1:(who?)")&&pOver)p=pOver;
+  if(aB){const a=aB,aw=clean(a.w).toLowerCase(),rest=((a.p||[]).find(x=>String(x).toLowerCase().includes(aw))||[aw].concat((a.wb||{}).also||[]).join(" and "));
     return Tense.clause({word:"be",person:p,form,neg:!!(a.wb&&a.wb.neg),rest,were});}
   const full=gClause(i,"base"),base=g.base,rest=full.toLowerCase().startsWith(base.toLowerCase()+" ")?full.slice(base.length).trim():full.toLowerCase()===base.toLowerCase()?"":full.replace(/^\S+\s?/,"");
   return Tense.clause({word:base,person:p,form,neg:!!g.vb.neg,rest,were});}
