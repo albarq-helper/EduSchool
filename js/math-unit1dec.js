@@ -12,7 +12,7 @@
 
   // ---------------- Comparing, ordering & patterns ----------------
   Object.assign(C.skills, { cmp: "⚖️ Compare decimals", order: "📶 Order decimals", line: "📏 Decimal number lines" });
-  C.mix = ["cmp", "cmp", "order", "extreme", "line", "lineCmp", ...C.mix];
+  C.mix = ["cmp", "cmp", "cmp", "cmp", "order", "order", "extreme", "extreme", "line", "lineCmp", "lineCmp", "wcmp", "wext", "worder", "wpop", "wbar", "wseq"];
   C.test = ["cmp", "cmp", "order", "extreme", "lineCmp", "wcmp", "wext", "worder", "wseq", "wbar"];
   C.testInfo = "comparing decimals (19.6 vs 19.55), ordering decimals, number lines, whole numbers to millions, patterns and bar models";
   C.examples = [...DC.examples, ...C.examples];
@@ -22,7 +22,7 @@
 
   // ---------------- Rounding ----------------
   Object.assign(Rw.skills, { round: "🎯 Round decimals", rbranch: "🌳 Decimal branch diagrams", rword: "📝 Decimal word problems" });
-  Rw.mix = ["roundLong", "roundLong", "round", "closer", "rword", "branch", ...Rw.mix];
+  Rw.mix = ["roundLong", "roundLong", "roundLong", "round", "round", "closer", "closer", "rword", "branch", "wroundQ", "wcloser", "wbranch", "wrword"];
   Rw.test = ["roundLong", "roundLong", "round", "closer", "rword", "branch", "wroundQ", "wcloser", "wbranch", "wrword"];
   Rw.testInfo = "rounding decimals (10.3456 to the nearest tenth), branch diagrams, and whole numbers to the nearest hundred … million";
   Rw.examples = [...DR.examples, ...Rw.examples];
