@@ -186,8 +186,7 @@ article.d .wx-picwrap{width:min-content;max-width:100%}.wx-strip{min-width:0;max
     const noScroll = e => { if (e.target && e.target.closest && e.target.closest(".wx-chip")) return; if (!inBx(e)) return; if (e.cancelable) e.preventDefault(); };
     const oldTA = document.documentElement.style.touchAction, oldOB = document.documentElement.style.overscrollBehavior;
     if (track) { addEventListener("pointermove", onMove, { passive: true }); addEventListener("touchmove", onMove, { passive: true }); addEventListener("pointerdown", onMove, { passive: true });
-      addEventListener("touchmove", noScroll, { passive: false }); addEventListener("gesturestart", noScroll, { passive: false });
-      if (!bx) { document.documentElement.style.touchAction = "none"; document.documentElement.style.overscrollBehavior = "none"; } else bx.style.touchAction = "none"; }
+ }
     const dark = r.torch ? layer("rgba(3,5,18,.94)", 1) : null;
     const bino = !!r.bino;
     const eye = { lid: 0, next: 1800 };
@@ -256,6 +255,10 @@ article.d .wx-picwrap{width:min-content;max-width:100%}.wx-strip{min-width:0;max
     const pDown = e => { if (!plug || (e.target && e.target.closest && e.target.closest(".wx-chip,[data-fxfull]")) || !inBx(e)) return; if (r.capture) { e.preventDefault(); e.stopPropagation(); } if (e.type === "pointerdown" && plug.down) plug.down(e.clientX - OX(), e.clientY - OY()); };
     const pMove = e => { if (plug && plug.move && inBx(e)) plug.move(e.clientX - OX(), e.clientY - OY()); };
     const pUp = e => { if (!plug || (e.target && e.target.closest && e.target.closest(".wx-chip,[data-fxfull]")) || !inBx(e)) return; if (r.capture) { e.preventDefault(); e.stopPropagation(); } if (e.type === "pointerup" && plug.up) plug.up(e.clientX - OX(), e.clientY - OY()); };
+    // effects you steer or drag with a finger (torch, aroma, laser… and every fx.js effect with a move handler): block page scroll and zoom while they run
+    const steer = !!(track || (plug && plug.move));
+    if (steer) { addEventListener("touchmove", noScroll, { passive: false }); addEventListener("gesturestart", noScroll, { passive: false });
+      if (!bx) { document.documentElement.style.touchAction = "none"; document.documentElement.style.overscrollBehavior = "none"; } else bx.style.touchAction = "none"; }
     if (plug) { ["pointerdown", "mousedown", "click", "touchstart"].forEach(ev => addEventListener(ev, pDown, { capture: true, passive: false })); addEventListener("pointermove", pMove, { passive: true }); ["pointerup", "mouseup", "touchend"].forEach(ev => addEventListener(ev, pUp, { capture: true, passive: false })); }
     let raf = 0, ended = false;
     function frame(now) {
@@ -426,7 +429,7 @@ article.d .wx-picwrap{width:min-content;max-width:100%}.wx-strip{min-width:0;max
     (bx || document.body).appendChild(chip);
     place();
     addEventListener("resize", size);
-    current = { stop() { if (ended) return; ended = true; if (plug && plug.stop) { try { plug.stop(); } catch (e) {} } ["pointerdown", "mousedown", "click", "touchstart"].forEach(ev => removeEventListener(ev, pDown, { capture: true })); removeEventListener("pointermove", pMove); ["pointerup", "mouseup", "touchend"].forEach(ev => removeEventListener(ev, pUp, { capture: true })); cancelAnimationFrame(raf); sfx.stop(); moved.stop(); removeEventListener("resize", size); if (r.torch || r.laser || r.mag || r.rifle || r.nocursor) document.documentElement.style.cursor = oldCur; removeEventListener("pointermove", onMove); if (r.rifle) ["pointerdown", "click", "mousedown", "touchstart"].forEach(ev => removeEventListener(ev, fire, { capture: true })); removeEventListener("keydown", onKey); removeEventListener("wheel", onWheel); removeEventListener("touchmove", onMove); removeEventListener("pointerdown", onMove); removeEventListener("touchmove", noScroll, { passive: false }); removeEventListener("gesturestart", noScroll, { passive: false }); if (track) { document.documentElement.style.touchAction = oldTA; document.documentElement.style.overscrollBehavior = oldOB; if (bx) bx.style.touchAction = ""; } cv.remove(); chip.remove(); layers.forEach(l => { l.style.opacity = 0; if (l === puddle) l.style.height = "0"; setTimeout(() => l.remove(), 900); }); } };
+    current = { stop() { if (ended) return; ended = true; if (plug && plug.stop) { try { plug.stop(); } catch (e) {} } ["pointerdown", "mousedown", "click", "touchstart"].forEach(ev => removeEventListener(ev, pDown, { capture: true })); removeEventListener("pointermove", pMove); ["pointerup", "mouseup", "touchend"].forEach(ev => removeEventListener(ev, pUp, { capture: true })); cancelAnimationFrame(raf); sfx.stop(); moved.stop(); removeEventListener("resize", size); if (r.torch || r.laser || r.mag || r.rifle || r.nocursor) document.documentElement.style.cursor = oldCur; removeEventListener("pointermove", onMove); if (r.rifle) ["pointerdown", "click", "mousedown", "touchstart"].forEach(ev => removeEventListener(ev, fire, { capture: true })); removeEventListener("keydown", onKey); removeEventListener("wheel", onWheel); removeEventListener("touchmove", onMove); removeEventListener("pointerdown", onMove); removeEventListener("touchmove", noScroll, { passive: false }); removeEventListener("gesturestart", noScroll, { passive: false }); if (steer) { document.documentElement.style.touchAction = oldTA; document.documentElement.style.overscrollBehavior = oldOB; if (bx) bx.style.touchAction = ""; } cv.remove(); chip.remove(); layers.forEach(l => { l.style.opacity = 0; if (l === puddle) l.style.height = "0"; setTimeout(() => l.remove(), 900); }); } };
     raf = requestAnimationFrame(frame);
     return true;
   }
