@@ -132,7 +132,7 @@
 .jcl .jv{font:800 .92rem var(--f-body,system-ui);color:#6d28d9}.jcl label{font:700 .78rem var(--f-body,system-ui);color:#64748b;display:inline-flex;gap:3px;align-items:center}
 .jseg{display:flex;flex-wrap:wrap;gap:4px}.jseg button{border:1.5px solid #ddd6fe;background:#fff;border-radius:999px;padding:3px 9px;font:800 .78rem var(--f-body,system-ui);cursor:pointer;color:#1e1b4b}
 .jseg button[aria-pressed=true]{background:#7c3aed;border-color:#7c3aed;color:#fff}
-.jout{font:800 1.02rem var(--f-display,system-ui);color:#1e1b4b;background:#f5f3ff;border-radius:10px;padding:5px 10px}.jtip{font-size:.82rem;color:#6d28d9}.jtip.warn{color:#b45309;font-weight:700}
+.jout{font:800 1.02rem var(--f-display,system-ui);color:#1e1b4b;background:#f5f3ff;border-radius:10px;padding:5px 10px}.jedit{font:800 .8rem var(--f-body,system-ui);border:1.5px solid #c4b5fd;background:#fff;color:#5b21b6;border-radius:999px;padding:3px 10px;cursor:pointer;margin-left:6px}.jedit:hover{background:#f5f3ff}.jbox.jclosed{gap:6px}.jbox.jclosed .jout{display:block}.jtip{font-size:.82rem;color:#6d28d9}.jtip.warn{color:#b45309;font-weight:700}
 .jmenu{width:min(680px,calc(100vw - 24px));max-height:70vh;overflow:auto;position:absolute;z-index:40;background:var(--sheet,#fff);border:1.5px solid var(--rule,#e2e8f0);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:8px;display:grid;gap:4px;min-width:250px}
 .jbox .wb-ic>button.todo .c{border-style:dashed;border-color:#a78bfa;color:#7c3aed}
 .jparts{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:center;width:100%}
@@ -324,6 +324,9 @@
     }
     if (!T.kind) body = `<span class="jw">${esc(cap(T.parts[0]))}</span>` + body;
     const out = text(b, cast);
+    // ✅ a finished joiner shows only its sentence; the parts open while she is changing it
+    const editing = Object.prototype.hasOwnProperty.call(OPEN, k) || (act && act[0] === k);
+    if (complete(b) && !editing && !warn) return `<span class="jbox jclosed"><span class="jhd"><span class="jt">🔗 ${esc(T.i)} ${esc(T.name)}</span><button type="button" class="jedit" data-jop="${k}|words" title="Change this sentence">✏️ Change</button>${ctl}</span><span class="jout">${esc(out)}</span></span>`;
     if (SL.length) { const parts = SL.filter(x => x.n !== "w"), done = parts.every(x => x.full);
       const W = { k: "words", ico: "parts", name: "The words", val: SL.map(x => x.val).join(" · "), on: done, todo: !done, html: `<div class="jparts${T.kind === "cond" ? " two" : ""}">${body}</div>` };
       G.splice(G.length ? 1 : 0, 0, W); }
@@ -338,7 +341,7 @@
     const GR = G.filter(g => !/^(who|art):/.test(g.k)); const row = GR.length ? `<div class="wb-ic" role="toolbar">${GR.map(g => g.html ? `<button type="button" data-jop="${k}|${g.k}" class="${g.on ? "on" : ""}${g.todo ? " todo" : ""}" aria-expanded="${op === g.k}" title="${esc(g.name)}: ${esc(g.val)}"><span class="c">${ico(g.ico)}</span><span class="v">${esc(g.val)}</span></button>`
       : `<button type="button" ${g.attr} class="${g.on ? "on" : ""}"><span class="c">${ico(g.ico)}</span><span class="v">${esc(g.val)}</span></button>`).join("")}</div>` : "";
     const panel = op ? `<div class="jpanel">${G.find(g => g.k === op).html}${window.Tense && Tense.acBox ? Tense.acBox() : ""}</div>` : "";
-    return `<span class="jbox"><span class="jhd"><span class="jt">🔗 ${esc(T.i)} ${esc(T.name)}</span>${ctl}</span>${complete(b) ? `<span class="jout">${esc(out)}</span>` : ""}${row}${panel}${SL.length ? "" : `<span class="jslots">${body}</span>`}
+    return `<span class="jbox"><span class="jhd"><span class="jt">🔗 ${esc(T.i)} ${esc(T.name)}</span>${complete(b) ? `<button type="button" class="jedit" data-jdone="${k}" title="Close the parts">✓ Done</button>` : ""}${ctl}</span>${complete(b) ? `<span class="jout">${esc(out)}</span>` : ""}${row}${panel}${SL.length ? "" : `<span class="jslots">${body}</span>`}
       <span class="jtip${warn ? " warn" : ""}">${warn ? "⚠️ " + esc(warn) : "💡 " + esc(tip)}</span>${T.ar && !warn ? `<span class="jtip" dir="rtl" lang="ar">${esc(T.ar)}</span>` : ""}</span>`;
   }
   // the 🔗 Joiners menu (only the ones for her age)
