@@ -48,8 +48,9 @@
 
   // Multi-unit picker (the same one as on the Exam page). Remembers the choice (shared with the Exam page).
   // Sets.unitPicker(mountEl, onChange) -> { selected(): number[], match(word): bool }
-  function unitPicker(mount, onChange) {
-    const U = window.UNITS_LIST || [], KEY = "vocabUnitsSel";
+  // opts (for lesson sets and other content): { units: [{u, name, n}], key: storage key, noun: "lessons", count: S => number }
+  function unitPicker(mount, onChange, opts) {
+    opts = opts || {}; const U = opts.units || window.UNITS_LIST || [], KEY = opts.key || "vocabUnitsSel";
     if (!document.getElementById("unitpick-css")) document.head.insertAdjacentHTML("beforeend", `<style id="unitpick-css">.unitpick{position:relative}
 .unitpick summary{list-style:none;cursor:pointer;font:inherit;padding:8px 30px 8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--ink);min-width:12rem;max-width:100%;position:relative}
 .unitpick summary::-webkit-details-marker{display:none}
@@ -76,8 +77,8 @@
     const range = S => { const n = S.filter(u => u > 0).sort((a, b) => a - b), out = [];
       for (let k = 0; k < n.length;) { let j = k; while (j + 1 < n.length && n[j + 1] === n[j] + 1) j++; out.push(j > k ? `${n[k]}–${n[j]}` : `${n[k]}`); k = j + 1; }
       let t = out.length ? (n.length > 1 ? "Units " : "Unit ") + out.join(", ") : ""; if (S.includes(0)) t += (t ? " + " : "") + "general"; return t; };
-    const summary = () => { const S = sel(), n = (window.WORDS || []).filter(match).length;
-      sum.textContent = !S.length ? "Choose at least one unit" : (S.length === U.length ? "All units" : (S.length === 1 ? name(U.find(x => x.u === S[0]) || { u: S[0] }) : range(S))) + ` (${n} words)`;
+    const summary = () => { const S = sel(), n = opts.count ? opts.count(S) : (window.WORDS || []).filter(match).length;
+      sum.textContent = !S.length ? "Choose at least one unit" : (S.length === U.length ? "All units" : (S.length === 1 ? name(U.find(x => x.u === S[0]) || { u: S[0] }) : range(S))) + ` (${n} ${opts.noun || "words"})`;
       box.querySelector(".uwarn").hidden = !!S.length; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
     box.addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (!b) return;
       box.querySelectorAll("input").forEach(c => c.checked = b.dataset.q === "all"); summary(); onChange && onChange(); });

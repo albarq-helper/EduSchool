@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205p"></script>
-<script src="js/sets.js?v=20261205q"></script><script src="js/math.js?v=20261205c"></script><script src="js/math-lessons.js?v=20261205c"></script><script src="js/math-whole.js?v=20261205d"></script>
+<script src="js/sets.js?v=20261205r"></script><script src="js/math.js?v=20261205c"></script><script src="js/math-lessons.js?v=20261205c"></script><script src="js/math-whole.js?v=20261205d"></script>
 <style>
 .m-head h1{margin:0}.m-head p{margin:4px 0 0;color:var(--muted);max-width:68ch}
 .m-unit{margin:18px 0 8px;font:800 1.15rem var(--f-display)}
@@ -109,13 +109,15 @@ table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv 
     const EU = UNITS.filter(u => LES.some(l => l.unit === u && LS[l.lesson_key] && l.engine !== "page"));
     $("hd").innerHTML = `${crumb("Exam")}<h1>📝 Exam</h1><p>A whole unit in one exam, like the school's comprehensive assessment: <b>Part A</b> multiple choice (1 point each), <b>Part B</b> short answers (2 points), <b>Part C</b> problem solving (3 points). You see your answers and the explanations at the end.</p>`;
     $("main").innerHTML = `<div class="m-box"><h2>Exam settings</h2>
-      <div class="m-row"><b style="min-width:70px">Units</b>${[...EU.map(u => [String(u), unitTitle(u)]), ...(EU.length > 1 ? [["all", EU.length === 2 ? "Both units" : "All units"]] : [])].map(([v, t], i, A) => `<label class="m-chip"><input type="radio" name="xu" value="${v}" ${i === A.length - 1 ? "checked" : ""}> ${esc(t)}</label>`).join("")}</div>
-      <div class="m-row"><b style="min-width:70px">Length</b>${[["10", "10 questions"], ["20", "20 questions"], ["full", "Full exam"]].map(([v, t], i) => `<label class="m-chip"><input type="radio" name="xl" value="${v}" ${i === 2 ? "checked" : ""}> ${t}</label>`).join("")}</div>
-      <div class="m-row"><b style="min-width:70px">Timer</b><label class="m-chip"><input type="checkbox" id="xT"> ⏱️ Timed (about 35 seconds a question, like the Wayground quiz)</label></div>
+      <div class="m-row" style="align-items:center"><div id="xU"></div>
+        <select class="m-in" id="xL" style="width:auto;font:700 1rem var(--f-body);padding:8px 10px" aria-label="Length"><option value="10">10 questions</option><option value="20">20 questions</option><option value="full" selected>Full exam (Part A, B and C)</option></select>
+        <label class="m-row" style="font-weight:700;gap:6px"><input type="checkbox" id="xT"> ⏱️ Timed</label></div>
       <div class="m-row"><button class="btn primary" type="button" id="xGo">📝 Start a new exam</button><button class="btn" type="button" id="xMis">🔁 My mistakes only</button></div><p class="m-hint" id="xMsg"></p></div><div id="xHist"></div>`;
-    const sel = () => { const u = document.querySelector("[name=xu]:checked").value, l = document.querySelector("[name=xl]:checked").value; return { units: u === "all" ? EU : [+u], len: l === "full" ? "full" : +l, label: (u === "all" ? (EU.length === 2 ? "Both units" : "All units") : unitTitle(+u)) + " · " + (l === "full" ? "full exam" : l + " questions") }; };
-    $("xGo").onclick = () => { const s = sel(); run(buildExam(s.units, s.len), s.label, $("xT").checked); };
-    $("xMis").onclick = async () => { const s = sel(); $("xMsg").textContent = "Finding your mistakes…";
+    const UP = Sets.unitPicker($("xU"), null, { units: EU.map(u => ({ u, name: UNAME.get(u) || "", n: LES.filter(l => l.unit === u && LS[l.lesson_key]).length })), key: "lessonUnits:" + SID, noun: "lessons", count: S => LES.filter(l => S.includes(l.unit) && LS[l.lesson_key]).length });
+    const sel = () => { const S = UP.selected().filter(u => EU.includes(u)), l = $("xL").value; if (!S.length) { $("xMsg").textContent = "Tick at least one unit."; return null; } $("xMsg").textContent = "";
+      return { units: S, len: l === "full" ? "full" : +l, label: (S.length === EU.length && EU.length > 1 ? (EU.length === 2 ? "Both units" : "All units") : S.map(unitTitle).join(" + ")) + " · " + (l === "full" ? "full exam" : l + " questions") }; };
+    $("xGo").onclick = () => { const s = sel(); if (!s) return; run(buildExam(s.units, s.len), s.label, $("xT").checked); };
+    $("xMis").onclick = async () => { const s = sel(); if (!s) return; $("xMsg").textContent = "Finding your mistakes…";
       const { data } = await C.from("lesson_answers").select("skill,ok,created_at").eq("user_id", P.id).eq("set_id", SID).neq("mode", "play").order("created_at", { ascending: false }).limit(400);
       const seen = {}, wrong = new Set(); (data || []).forEach(r => { if (seen[r.skill]) return; seen[r.skill] = 1; }); (data || []).filter(r => !r.ok).forEach(r => wrong.add(r.skill));
       const kinds = new Set(pools(s.units).filter(p => wrong.has(p.skill)).map(p => p.k));
@@ -160,7 +162,9 @@ table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv 
     $("hd").innerHTML = `<span class="eyebrow">${esc(subj)}</span><h1>${esc(SET.title)}</h1><p>Every lesson has the same six tabs: 🎬 Show me, 📘 Examples, 🎮 Play, ✏️ Practice, 🏁 Test and 📊 Progress.</p>`;
     const hasExam = LES.some(l => LS[l.lesson_key] && l.engine !== "page");
     $("main").innerHTML = (hasExam ? `<a class="m-card" href="${HOME}&exam=1" style="margin-bottom:6px;background:#EAF1FD;border-color:#2F6FD6"><span class="em">📝</span><b>Exam</b><small>A whole unit (or all units) in one exam: Part A, B and C, like the school's comprehensive assessment. Score, grade and review.</small></a>` : "")
-      + (UNITS.length ? UNITS.map(u => `<h2 class="m-unit">${esc(unitTitle(u))}</h2><div class="m-ls">${LES.filter(l => l.unit === u).map(l => l.engine === "page" || LS[l.lesson_key] ? `<a class="m-card" href="${lHref(l)}"><span class="em">${esc(l.emoji || "📘")}</span><b>${esc(l.title)}</b><small>${esc(l.sub)}</small></a>` : `<div class="m-card soon"><span class="st">coming next</span><span class="em">${esc(l.emoji || "📘")}</span><b>${esc(l.title)}</b><small>${esc(l.sub)}</small></div>`).join("")}</div>`).join("") : `<p class="m-hint">This set has no lessons yet.</p>`);
+      + (UNITS.length > 1 ? `<div class="m-row" style="margin:10px 0 0"><div id="lU"></div></div>` : "") + `<div id="lList"></div>`;
+    const drawList = S => { $("lList").innerHTML = (UNITS.length ? UNITS.filter(u => !S || S.includes(u)).map(u => `<h2 class="m-unit">${esc(unitTitle(u))}</h2><div class="m-ls">${LES.filter(l => l.unit === u).map(l => l.engine === "page" || LS[l.lesson_key] ? `<a class="m-card" href="${lHref(l)}"><span class="em">${esc(l.emoji || "📘")}</span><b>${esc(l.title)}</b><small>${esc(l.sub)}</small></a>` : `<div class="m-card soon"><span class="st">coming next</span><span class="em">${esc(l.emoji || "📘")}</span><b>${esc(l.title)}</b><small>${esc(l.sub)}</small></div>`).join("")}</div>`).join("") : `<p class="m-hint">This set has no lessons yet.</p>`) || `<p class="m-hint">Tick at least one unit.</p>`; };
+    if (UNITS.length > 1) { const LP = Sets.unitPicker($("lU"), () => drawList(LP.selected()), { units: UNITS.map(u => ({ u, name: UNAME.get(u) || "", n: LES.filter(l => l.unit === u).length })), key: "lessonUnits:" + SID, noun: "lessons", count: S => LES.filter(l => S.includes(l.unit)).length }); drawList(LP.selected()); } else drawList(null);
     if (P.role === "teacher") students($("main"));
     return;
   }
