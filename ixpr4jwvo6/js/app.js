@@ -27,6 +27,7 @@
     const here = (location.pathname.split("/").pop() || "index").replace(/(\.html)?$/, ".html");
     const name = profile.full_name || user.email;
     const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+    const T = profile.role === "teacher";
     const link = (href, ic, label) => `<a href="${href}" class="${here === href ? "on" : ""}" ${here === href ? 'aria-current="page"' : ""}>${I(ic)}<span>${label}</span></a>`;
     const css = `#appbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;align-items:center;gap:4px;flex-wrap:wrap;
       padding:8px 16px;background:var(--sheet,#fff);border-bottom:1px solid var(--rule,#DCE1EA);font:14px var(--f-body,system-ui)}
@@ -45,7 +46,7 @@
       @media (max-width:760px){#appbar nav a span{display:none}#appbar .nm{display:none}}`;
     document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
     document.body.insertAdjacentHTML("afterbegin", `<div id="appbar" role="banner"><a class="brand" href="${home}" aria-label="EduNova home"><img src="assets/brand/icon.svg" alt="" width="32" height="32"><span>EduNova<small>Discover · Learn · Grow</small></span></a>
-      <nav aria-label="Main">${link(home, "house", "Home")}${link("library.html", "library", "Library")}${link("characters.html", "drama", "Characters")}${link("levels.html", "chart-column", "My level")}${link("read.html", "book-open", "Read")}${link("write.html", "pencil", "Write")}${link("think.html", "lightbulb", "Think")}${link("social.html", "users", "Social")}${link("topics.html", "layout-grid", "Topics")}${profile.role === "teacher" ? link("mysets.html", "layers", "My sets") + link("quotes.html", "users", "Who said it") + link("effects.html", "sparkles", "Effects") + link("activity.html", "activity", "Activity") : ""}${profile.is_admin ? link("admin.html", "shield-check", "Admin") : ""}</nav>
+      <nav aria-label="Main">${link(home, "house", "Home")}${link("library.html", "library", "Library")}${T ? link("characters.html", "drama", "Characters") : ""}${link("levels.html", "chart-column", "My level")}${link("read.html", "book-open", "Read")}${link("write.html", "pencil", "Write")}${T ? link("think.html", "lightbulb", "Think") : ""}${link("social.html", "users", "Social")}${T ? link("topics.html", "layout-grid", "Topics") : ""}${profile.role === "teacher" ? link("mysets.html", "layers", "My sets") + link("quotes.html", "users", "Who said it") + link("effects.html", "sparkles", "Effects") + link("activity.html", "activity", "Activity") : ""}${profile.is_admin ? link("admin.html", "shield-check", "Admin") : ""}</nav>
       <span class="me"><a class="mel${here === "profile.html" ? " on" : ""}" href="profile.html" title="My profile and password"><span class="av" aria-hidden="true">${esc(initials)}</span><span class="nm">${esc(name)}</span></a>${profile.role === "teacher" ? '<span class="role">Teacher</span>' : ""}
       <button type="button" id="signOut">${I("log-out")}<span>Sign out</span></button></span></div>`);
     document.getElementById("signOut").onclick = async () => { await client.auth.signOut(); location.href = "index.html"; };
@@ -78,12 +79,19 @@
       addEventListener("pagehide", send);
     } catch (e) {}
   }
+  // Pages only parents/teachers see (hidden from students, and students who open them are sent home).
+  const PARENT_ONLY = ["characters.html", "think.html", "topics.html"];
   // Call on every protected page. Resolves with the profile, or redirects to the sign-in page.
   async function requireUser(opts = {}) {
     if (!client) { setupNotice(); throw new Error("not configured"); }
     const p = await loadProfile();
     if (!p) { location.replace("index.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search)); throw new Error("signed out"); }
     if (opts.role && p.role !== opts.role) { location.replace(p.role === "teacher" ? "teacher.html" : "student.html"); throw new Error("wrong role"); }
+    if (p.role !== "teacher") {
+      const pg = (location.pathname.split("/").pop() || "index").replace(/(\.html)?$/, ".html");
+      if (PARENT_ONLY.includes(pg)) { location.replace("student.html"); throw new Error("parent only"); }
+      document.head.insertAdjacentHTML("beforeend", `<style>${PARENT_ONLY.map(h => `a[href^="${h}"],a[href^="${h.replace(".html", "")}?"]`).join(",")},.tp-panel{display:none!important}</style>`);
+    }
     if (opts.bar !== false) topBar();
     if (!window.__MOCK_SUPABASE__) track();
     return p;
