@@ -683,7 +683,7 @@ $("board").addEventListener("drop",e=>{if(!DRAG)return;e.preventDefault();$("boa
 document.addEventListener("dragend",()=>{DRAG=null;$("board").classList.remove("over");document.querySelectorAll(".dropb,.dropa").forEach(x=>x.classList.remove("dropb","dropa"));});
 $("addText").onclick=()=>addBlock({k:"t",t:""});
 $("addJoin").onclick=e=>Joiners.menu(e.currentTarget,t=>{if(pickedPair()&&({cond:"if",rel:"that"})[t]){joinPicked(({cond:"if",rel:"that"})[t]);return;}
-  if(t==="cond"&&PICK.size){App.status("Tick two sentences that are next to each other, then choose if.",false);}
+  if(t==="cond"){App.status("❓ First build the two sentences, tick both (they must be next to each other), then choose if.",false);return;}
   const b=Joiners.make(t);if(!b)return;addBlock(b);const k=CUR.blocks.indexOf(b);ACT=[k,0];drawBoard();
   App.status(Joiners.TYPES[t].kind==="cond"?"Now pick a doing word on the left for the first box":"Now pick words on the left: they go into the glowing box",true);});
 $("addTalk").onclick=()=>{const b=Talk.make(cast());addBlock(b);ACT=[CUR.blocks.indexOf(b),"o"];drawBoard();App.status("Pick a doing word on the left for the first line (or choose Be for 'Are you tired?')",true);};
