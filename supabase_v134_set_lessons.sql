@@ -53,7 +53,7 @@ insert into public.study_sets (id, owner_id, author_name, institution_id, subjec
 select '00000000-0000-4000-8000-0000000134a1', (select p.id from public.profiles p join auth.users u on u.id = p.id where u.email = 'albarq2000@hotmail.com'), 'Ab', null,
   (select id from public.subjects where name = 'Mathematics'), 'g5', 'Grade 5 Mathematics · Units 1–2',
   'Whole numbers to millions and decimals to thousandths, with the pictures from the school booklet: abacus, place value disks, 10×10 grids, digit arrows, number lines and branch diagrams. Every lesson has Show me, Examples, Play, Practice, Test and Progress.',
-  'en', '', '[{"u": 1, "name": "Whole numbers to millions"}, {"u": 2, "name": "Decimals to thousandths"}]'::jsonb, 'public'
+  'en', 'ar', '[{"u": 1, "name": "Whole numbers to millions"}, {"u": 2, "name": "Decimals to thousandths"}]'::jsonb, 'public'
 on conflict (id) do update set title = excluded.title, description = excluded.description, units = excluded.units, subject_id = excluded.subject_id, level_code = excluded.level_code;
 
 insert into public.set_lessons (set_id, unit, position, engine, lesson_key, title, emoji, sub)
