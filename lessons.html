@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205p"></script>
-<script src="js/sets.js?v=20261205s"></script><script src="js/math.js?v=20261205c"></script><script src="js/math-lessons.js?v=20261205c"></script><script src="js/math-whole.js?v=20261205d"></script><script src="js/math-learn.js?v=20261205c"></script><script src="js/math-learn2.js?v=20261205a"></script>
+<script src="js/sets.js?v=20261205s"></script><script src="js/math.js?v=20261205c"></script><script src="js/math-lessons.js?v=20261205c"></script><script src="js/math-whole.js?v=20261205d"></script><script src="js/math-learn.js?v=20261205c"></script><script src="js/math-learn2.js?v=20261205a"></script><script src="js/math-race.js?v=20261205a"></script>
 <style>
 .m-head h1{margin:0}.m-head p{margin:4px 0 0;color:var(--muted);max-width:68ch}
 .m-unit{margin:18px 0 8px;font:800 1.15rem var(--f-display)}
@@ -57,6 +57,9 @@ table.m-t{width:100%;border-collapse:collapse}table.m-t th,table.m-t td{padding:
 table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv th{font:800 .72rem var(--f-body);padding:4px 10px;color:var(--muted)}table.m-pv td{padding:4px 14px;text-align:center;border-bottom:1px solid var(--rule)}
 .m-br{display:flex;align-items:center;flex-wrap:wrap;gap:0}.m-br .bx{background:#262E57;color:#fff;font:800 1.3rem var(--f-display);padding:12px 18px;border-radius:10px}.m-br .rows{display:grid;height:150px;align-content:space-between;font:700 .98rem var(--f-body)}.m-br .rows>div{display:flex;align-items:center;gap:6px}
 .m-line{max-width:640px}
+.m-race{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:640px}.m-race>div{display:grid;gap:4px;justify-items:center;text-align:center}.m-race .m-grid{max-width:240px}
+.m-ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.m-ways>div{background:var(--paper);border-radius:14px;padding:10px 12px}.m-ways h4{margin:0 0 6px;font:800 1rem var(--f-body)}
+
 .m-lhead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}.m-lsteps{display:flex;gap:6px;flex-wrap:wrap}.m-lstep{display:grid;justify-items:center;border:2px solid var(--rule);background:var(--sheet);border-radius:12px;padding:4px 8px;cursor:pointer;min-width:46px}.m-lstep span{font-size:1.3rem}.m-lstep small{font:800 .7rem var(--f-body);color:var(--muted)}.m-lstep.on{border-color:#2F6FD6;background:#EAF1FD}.m-lstep.done{border-color:#2FA36B}.m-lstep:disabled{opacity:.45;cursor:not-allowed}
 .m-teach{display:flex;gap:10px;align-items:flex-start;background:#FFF6DA;border-radius:16px;padding:12px 14px}.m-teach .who{font-size:2rem;line-height:1}.m-teach p{margin:0;font:700 1.08rem/1.5 var(--f-body);flex:1}.m-slide{display:grid;gap:10px;justify-items:start}
 .m-dots{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}.m-dots i{width:20px;height:20px;border-radius:50%;border:2.5px solid #2FA36B;background:#fff;transition:background .3s,transform .3s}.m-dots i.on{background:#2FA36B;transform:scale(1.12)}.m-dots span{font:800 .9rem var(--f-body);color:var(--muted);margin-left:6px}
