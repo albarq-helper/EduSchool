@@ -589,7 +589,10 @@ function blockRow(b,k,n,scene,ctl,xc){
       return(`<li class="${cls}${say?" say":""}" data-k="${k}" draggable="true">${grip}<span class="thc">${say?`<span class="thw${pic?"":" nopic"}">${pic}${spkDot(b,k)}</span>`:pic}<small class="thn">${esc(clean(b.w))}</small></span><span class="tx">${b.tw?`<b class="built" title="The sentence you built: tap 🔍 to change it">${esc(b.sp?unitText(k):wSent(b))}</b>`:`<b>${esc(clean(b.w))}</b><small>${esc(v?v.d:"")}</small>${(b.p||[]).length?`<span class="subs">${b.p.map(x=>`<span>${esc(x)}</span>`).join("")}</span>`:""}`}${say?spkLine(b):""}${b.from?`<span class="was">↺ instead of ${esc(clean(b.from))}</span>`:""}</span>${/[.?!]$/.test(wSent(b))&&!b.g?`<label class="gsel" title="Pick it to join with another sentence"><input type="checkbox" data-wpick="${k}" aria-label="Pick this sentence"></label>`:""}${/[.?!]$/.test(wSent(b))&&!b.g&&cast().length?spBtn(k,"w:"+k):""}<button type="button" class="wxbtn" data-wx="${k}" title="Explore: stronger, softer, similar, opposite, partners" aria-label="Explore this word">🔍</button>${say?hearBtn(k):""}${ctl}</li>${/[.?!]$/.test(wSent(b))&&!b.g?spPanel(k,"w:"+k):""}`);}
     else if(b.k==="c"){const v=D[wi(b.w)];return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}<span class="th qth">${b.m?"🎵":b.tr?"🎞️":"🎥"}</span><span class="tx"><b>${esc(v&&v.emoji?v.emoji+" ":"")}${esc(b.w)}</b><small>${b.m?"Music":b.tr?"Transition":"Camera"} · ${esc(v?v.d:"")}</small></span>${ctl}</li>`);}
     else if(b.k==="d")return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}${Talk.frame(b,k,ACT,cast())}${ctl}</li>`);
-    else if(b.k==="j")return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}${Joiners.frame(b,k,ACT,cast().map(castName).filter(Boolean))}${ctl}</li>`);
+    else if(b.k==="j"){const nm=cast().map(castName).filter(Boolean),fr=Joiners.frame(b,k,ACT,nm);
+      // ⚫ a finished joiner reads like any joined sentence: black, one line of story; ✏️ or a double tap opens its parts
+      if(fr.includes("jclosed"))return(`<li class="bk jn jq${k===SEL?" sel":""}" data-k="${k}" draggable="true">${grip}<span class="tx"><b>${esc(Joiners.text(b,nm))}</b></span><button type="button" class="gb" data-jqsay="${k}" title="Hear it">🔊</button><button type="button" class="gb" data-jqedit="${k}" title="Change it (or double-tap the sentence)">✏️</button>${ctl}</li>`);
+      return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}${fr}${ctl}</li>`);}
     else if(b.k==="q")return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}<span class="thw"><span class="th qth">📜</span>${spkDot(b,k)}</span><span class="tx"><b class="qt">“${esc(b.w)}”</b>${spkLine(b)}<small>${esc(b.a||"")}</small></span>${hearBtn(k)}${ctl}</li>`);
     else{const ck=ownClockHint(b.t||"",scene);return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}<span class="owt"><input value="${esc(b.t||"")}" maxlength="300" placeholder="Type your own words…" aria-label="My own words" data-t="${k}">${ck?`<small class="ckw">${ck}</small>`:""}</span>${ctl}</li>`);}}
 // 🔤 the original words (under the pictures, and "care + car" under a sentence) are hidden unless she asks for them
@@ -634,6 +637,8 @@ $("board").addEventListener("click",e=>{const wp=e.target.closest("input[data-wp
   if(ds.gclose!=null){OPENG.delete(ds.gclose);return drawBoard();}
   if(ds.gsay!=null)return sayIt(unitText(+ds.gsay));
   if(ds.jsay!=null)return sayIt(unitText(+ds.jsay));
+  if(ds.jqsay!=null)return sayIt(Joiners.text(B_[+ds.jqsay],cast().map(castName).filter(Boolean)));
+  if(ds.jqedit!=null){const k=+ds.jqedit;Joiners.setOpen(k,"words");SEL=k;return drawBoard();}
   if(ds.uup!=null||ds.udown!=null){const [st,len]=unitOf(+(ds.uup??ds.udown));return moveUnit(st,len,ds.uup!=null?-1:1);}
   if(ds.usplit!=null){const [st,len]=unitOf(+ds.usplit);const isJ=!!B_[st].jg;for(let x=st;x<st+len;x++){const y=B_[x];if(isJ){delete y.jg;delete y.jc;delete y.jf;}else{PICK.delete(y.g);delete y.g;}}changed();return drawBoard();}
   if(ds.udel!=null){const [st,len]=unitOf(+ds.udel);B_.splice(st,len);SEL=-1;changed();return drawBoard();}
@@ -1079,6 +1084,7 @@ $("hearDlg").addEventListener("click",e=>{
   if(c==="en")playEnglish(HD.v,HD.text,done);else if(!(window.Lang&&Lang.say(HD.v,c,{full:true,done})))done();});
 $("hearDlg").addEventListener("close",()=>{try{speechSynthesis.cancel();if(HEARNOW)HEARNOW.pause();}catch(e){}});
 document.addEventListener("click",e=>{const f=e.target.closest("[data-fithear]");if(f){const q=D[+f.dataset.fithear];openHear(q,clean(q.w),q.author||"");}});
+$("board").addEventListener("dblclick",e=>{const li=e.target.closest("li.jq[data-k]");if(!li||e.target.closest("button,input"))return;const k=+li.dataset.k;Joiners.setOpen(k,"words");SEL=k;drawBoard();});
 let TAP={};   // two quick taps on a word (a double-click) open the explorer
 let LP=null;   // long press on touch screens
 $("board").addEventListener("pointerdown",e=>{const li=e.target.closest("li.bk.w[data-k]");if(!li||e.target.closest("button,input"))return;const x=e.clientX,y=e.clientY;
