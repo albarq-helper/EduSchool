@@ -36,6 +36,9 @@
 .practice b{font-size:.86rem;margin-right:2px}.practice button{font:700 .84rem var(--f-body);border:1.5px solid var(--rule);background:var(--sheet);border-radius:999px;padding:4px 11px;cursor:pointer;color:var(--ink)}
 .practice button:hover{border-color:var(--accent)}.practice button.mine{background:var(--good-soft);border-color:var(--good)}
 .exsw{display:flex;gap:6px;align-items:center;font-weight:700;font-size:.86rem;margin:4px 0 8px}
+.stl{display:grid;gap:8px;margin-top:10px}.stc{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--paper);border:1.5px solid var(--rule);border-radius:12px;padding:9px 11px}
+.stc b{font:800 1rem var(--f-display)}.stc small{display:block;color:var(--muted);font-weight:600;font-size:.84rem;margin-top:2px}.stc .tag{font:800 .72rem var(--f-body);padding:1px 7px;border-radius:999px;background:var(--sun-soft,#FFF6D8);margin-left:4px}
+.bk.x{background:#FFFBEA;border-color:#E9C46A}.bk.x .tx b.xt{font:800 1.02rem var(--f-display)}.bk.x .tx small.xs{display:block;color:var(--muted);font-weight:600;margin-top:2px}
 .pill.sent{background:var(--sky-soft)}.pill.written{background:var(--sun-soft)}.pill.filmed{background:var(--good-soft);color:var(--good)}
 .board{list-style:none;margin:0;padding:6px;min-height:160px;border:2px dashed var(--rule);border-radius:14px;display:flex;flex-direction:column;gap:6px}
 .board.over{border-color:var(--accent);background:var(--accent-soft)}
@@ -203,7 +206,7 @@ li.jbar .h{width:100%;font-weight:700}li.jbar.hint{background:#f4f4f5;color:#3f3
 .tchip{display:inline-block;margin-left:6px;font:800 .78rem var(--f-body);color:#4338ca;background:#e0e7ff;border-radius:999px;padding:1px 8px;vertical-align:middle}
 .wxdif{border-left:4px solid #f97316;padding:4px 0 4px 10px;margin:8px 0}.wxdif p{margin:2px 0 6px}.wxw.on{border-color:#fdba74;background:#fff7ed}
 </style>
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261202c"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261205a"></script><script src="js/weather.js?v=20261205a"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261130s"></script><script src="js/wordbox.js?v=20261130v"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261205a"></script><link rel="stylesheet" href="css/vendor/air-datepicker.css"><link rel="stylesheet" href="css/vendor/nouislider.min.css"><script src="js/vendor/air-datepicker.js"></script><script src="js/vendor/nouislider.min.js"></script><script src="js/storyclock.js?v=20261129z"></script><script src="js/partnerfill.js?v=20261130d"></script><script src="js/talk.js?v=20261130b"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261129k"></script><script src="js/montage.js?v=20261128e"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261202c"></script><script src="js/sets.js?v=20261129f"></script><script src="js/lang.js?v=20261205a"></script><script src="js/weather.js?v=20261205a"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261130s"></script><script src="js/wordbox.js?v=20261130v"></script><script src="js/views.js?v=20261128e"></script><script src="js/joiners.js?v=20261205a"></script><link rel="stylesheet" href="css/vendor/air-datepicker.css"><link rel="stylesheet" href="css/vendor/nouislider.min.css"><script src="js/vendor/air-datepicker.js"></script><script src="js/vendor/nouislider.min.js"></script><script src="js/storyclock.js?v=20261129z"></script><script src="js/partnerfill.js?v=20261130d"></script><script src="js/talk.js?v=20261130b"></script><script src="js/chars.js?v=20261128e"></script><script src="js/storycore.js?v=20261205a"></script><script src="js/montage.js?v=20261128e"></script>
 </head><body>
 <div class="wrap" style="max-width:1280px">
   <div class="head2">
@@ -230,7 +233,7 @@ li.jbar .h{width:100%;font-weight:700}li.jbar.hint{background:#f4f4f5;color:#3f3
       <div class="hearbar" id="hearbar" hidden></div>
       <label class="showw"><input type="checkbox" id="showWords"> 🔤 Show the original words</label>
       <ol class="board" id="board" aria-label="Story steps"></ol>
-      <div class="adds"><button class="chipb" type="button" id="addText">✏️ Add my own words</button><button class="chipb" type="button" id="addJoin" aria-haspopup="menu">🔗 Joiners</button><button class="chipb" type="button" id="addTalk">💬 Conversation</button><button class="chipb" type="button" id="addScene">🎬 New scene</button>
+      <div class="adds"><button class="chipb" type="button" id="addText">✏️ Add my own words</button><button class="chipb" type="button" id="addJoin" aria-haspopup="menu">🔗 Joiners</button><button class="chipb" type="button" id="addTalk">💬 Conversation</button><button class="chipb" type="button" id="addStory" title="A character tells another story (Mum tells a bedtime story)">📚 Tell a story</button><button class="chipb" type="button" id="addScene">🎬 New scene</button>
         <span id="quick"></span></div>
       <div class="fitq" id="fitq" hidden></div>
       <div class="write" id="write"></div>
@@ -244,6 +247,7 @@ li.jbar .h{width:100%;font-weight:700}li.jbar.hint{background:#f4f4f5;color:#3f3
 </div>
 <dialog id="vwDlg" aria-label="Word wheel"><div class="wxin"><button class="btn small close" type="button" id="vwClose">✕ Close</button><div class="seg" role="group" aria-label="Picture" id="vwSeg" style="margin-bottom:8px"><button type="button" data-vk="wheel" aria-pressed="true">🎡 Wheel</button><button type="button" data-vk="venn" aria-pressed="false">⭕ Venn</button></div><div id="vwBody"></div></div></dialog>
 <dialog id="hearDlg" aria-label="Hear this saying"><div class="wxin"><button class="btn small close" type="button" onclick="this.closest('dialog').close()">✕ Close</button><div id="hearBody"></div></div></dialog>
+<dialog id="stDlg" aria-label="Tell a story"><div class="wxin"><button class="btn small close" type="button" onclick="this.closest('dialog').close()">✕ Close</button><div id="stBody"></div></div></dialog>
 <dialog id="shotDlg" aria-label="Scene shot"><div class="wxin"><button class="btn small close" type="button" onclick="this.closest('dialog').close()">✕ Close</button><div id="shotBody"></div></div></dialog>
 <dialog id="wxDlg" aria-label="Word explorer"><div class="wxin"><button class="btn small close" type="button" id="wxClose">✕ Close</button><div id="wxBody"></div></div></dialog>
 <dialog id="infoDlg" aria-labelledby="infoTitle"><div class="ib"><button class="btn small close" type="button" id="infoClose">✕ Close</button>
@@ -365,7 +369,14 @@ const clean=w=>String(w).replace(/\s*\(.*\)/,"");
 let STORIES=[], CUR=null, SEL=-1, timer=null, DRAG=null;
 const ME=App.profile||{};
 const blank=()=>({id:null,owner_id:ME.id,title:"",blocks:[],characters:[],status:"draft",story_text:"",video_url:"",level:DEF_LEVEL,sentences:{},feedback:""});
-let EXAMPLES=[];   // 📚 practice stories (stories.example), loaded at start
+let EXAMPLES=[];
+// 📚 a story inside the story: {k:"x", ref, title, by (who tells it), scenes:[text per scene, saved when added]}
+function storySnap(s){const keep=CUR,ph=$("preview").innerHTML;let out=[];
+  try{CUR=JSON.parse(JSON.stringify(s));CUR.sentences=CUR.sentences||{};CUR.characters=Array.isArray(CUR.characters)?CUR.characters:[];drawPreview();
+    out=[...$("preview").querySelectorAll("p")].map(p=>p.innerText.replace(/^Scene \d+:\s*/,"").trim()).filter(x=>x&&x!=="…");}
+  catch(e){out=[];}finally{CUR=keep;$("preview").innerHTML=ph;}return out;}
+const tellLine=b=>{const w=whoOf(b),t=(b.title||"a story").trim();return w?`${w.n} tells the story “${t}”`:`📖 The story “${t}”`;};
+const tellText=b=>{const w=whoOf(b),t=(b.title||"a story").trim(),body=(b.scenes||[]).join(" ");return `${w?`${w.n} told a story called “${t}”`:`This is the story “${t}”`}: ${body}`;};   // 📚 practice stories (stories.example), loaded at start
 
 // ---------- library ----------
 function drawLib(){const q=$("q").value.trim().toLowerCase();const used=new Map();(CUR?.blocks||[]).forEach(b=>{if(b.k==="d"){Talk.words(b).forEach(w=>used.set(w,(used.get(w)||0)+1));return;}if(b.k==="j"){Joiners.words(b).forEach(w=>used.set(w,(used.get(w)||0)+1));return;}const t=b.k==="w"||b.k==="q"||b.k==="c"?b.w:b.k==="t"?clean(b.t||""):"";if(t)used.set(t,(used.get(t)||0)+1);});
@@ -614,6 +625,8 @@ function blockRow(b,k,n,scene,ctl,xc){
       // ⚫ a finished joiner reads like any joined sentence: black, one line of story; ✏️ or a double tap opens its parts
       if(fr.includes("jclosed"))return(`<li class="bk jn jq${k===SEL?" sel":""}" data-k="${k}" draggable="true">${grip}<span class="tx"><b>${esc(Joiners.text(b,nm))}</b></span><button type="button" class="gb" data-jqsay="${k}" title="Hear it">🔊</button><button type="button" class="gb" data-jqedit="${k}" title="Change it (or double-tap the sentence)">✏️</button>${ctl}</li>`);
       return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}${fr}${ctl}</li>`);}
+    else if(b.k==="x"){const nS=(b.scenes||[]).length,first=((b.scenes||[])[0]||"").slice(0,110);
+      return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}<span class="thw"><span class="th qth">📚</span>${spkDot(b,k)}</span><span class="tx"><b class="xt">${esc(tellLine(b))}</b><small class="xs">${nS} scene${nS===1?"":"s"} · “${esc(first)}${first.length>=110?"…":""}”</small>${whoOf(b)?"":`<small class="xs">👆 Tap the circle to choose who tells it (Mum, Grandpa, a narrator…)</small>`}</span><button type="button" class="gb" data-xsay="${k}" title="Hear the whole story">🔊</button><button type="button" class="gb" data-xupd="${k}" title="Use the latest version of this story">↻</button>${ctl}</li>`);}
     else if(b.k==="q")return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}<span class="thw"><span class="th qth">📜</span>${spkDot(b,k)}</span><span class="tx"><b class="qt">“${esc(b.w)}”</b>${spkLine(b)}<small>${esc(b.a||"")}</small></span>${hearBtn(k)}${ctl}</li>`);
     else{const ck=ownClockHint(b.t||"",scene);return(`<li class="${cls}" data-k="${k}" draggable="true">${grip}<span class="owt"><input value="${esc(b.t||"")}" maxlength="300" placeholder="Type your own words…" aria-label="My own words" data-t="${k}">${ck?`<small class="ckw">${ck}</small>`:""}</span>${ctl}</li>`);}}
 // 🔤 the original words (under the pictures, and "care + car" under a sentence) are hidden unless she asks for them
@@ -629,7 +642,7 @@ function drawPreview(){const B=CUR?CUR.blocks:[];if(!B.some(b=>b.k!=="s")){$("pr
   const S_=CUR.sentences||{},L=LV();
   if(L.mode!=="none"&&Object.values(S_).some(v=>(v||"").trim())){const its=items();
     $("preview").innerHTML=`<h3>My story so far</h3>`+scenesOf().map(x=>`<p><span class="muted">Scene ${x.n}:</span> ${its.filter(it=>it.scene===x.n).map(it=>esc((S_[it.key]||"").trim())).filter(Boolean).join(" ")||'<span class="muted">…</span>'}</p>`).join("");return;}
-  const sc=[[]],skp=new Set();fixGroups();B.forEach((b,k)=>skp.has(k)?0:b.k==="s"?sc.push([]):b.jg?((l=>{for(let x=1;x<l;x++)skp.add(k+x);})(unitOf(k)[1]),sc[sc.length-1].push(`<b class="jprev">${esc(unitText(k))}</b>`)):b.g?((l=>{for(let x=1;x<l;x++)skp.add(k+x);})(runAt(k)[1]),sc[sc.length-1].push(`<b>${esc(unitText(k))}</b>`)):sc[sc.length-1].push(b.k==="w"?`${b.by?`<i>${esc(b.by)}:</i> `:""}<b>${esc(b.sp?unitText(k):(wSent(b)||clean(b.w)))}</b>${(b.p||[]).length&&!b.tw?` <i class="muted">(${esc(b.p.join(", "))})</i>`:""}`:b.k==="d"?Talk.lines(b,cast()).map(l=>`<br><i>${esc(l.by||"Someone")}:</i> “${esc(l.text)}”`).join("")+"<br>":b.k==="j"?`<b class="jprev">${esc(Joiners.text(b,cast().map(castName)))}</b>`:b.k==="q"?`<i>${b.by?esc(b.by)+": ":""}“${esc(b.w)}”</i>`:b.k==="c"?`<span class="muted">[${b.m?"🎵":b.tr?"🎞️":"🎥"} ${esc(b.w)}]</span>`:esc(b.t||"")));
+  const sc=[[]],skp=new Set();fixGroups();B.forEach((b,k)=>skp.has(k)?0:b.k==="s"?sc.push([]):b.jg?((l=>{for(let x=1;x<l;x++)skp.add(k+x);})(unitOf(k)[1]),sc[sc.length-1].push(`<b class="jprev">${esc(unitText(k))}</b>`)):b.g?((l=>{for(let x=1;x<l;x++)skp.add(k+x);})(runAt(k)[1]),sc[sc.length-1].push(`<b>${esc(unitText(k))}</b>`)):sc[sc.length-1].push(b.k==="w"?`${b.by?`<i>${esc(b.by)}:</i> `:""}<b>${esc(b.sp?unitText(k):(wSent(b)||clean(b.w)))}</b>${(b.p||[]).length&&!b.tw?` <i class="muted">(${esc(b.p.join(", "))})</i>`:""}`:b.k==="d"?Talk.lines(b,cast()).map(l=>`<br><i>${esc(l.by||"Someone")}:</i> “${esc(l.text)}”`).join("")+"<br>":b.k==="j"?`<b class="jprev">${esc(Joiners.text(b,cast().map(castName)))}</b>`:b.k==="x"?`<i>${esc(tellText(b))}</i>`:b.k==="q"?`<i>${b.by?esc(b.by)+": ":""}“${esc(b.w)}”</i>`:b.k==="c"?`<span class="muted">[${b.m?"🎵":b.tr?"🎞️":"🎥"} ${esc(b.w)}]</span>`:esc(b.t||"")));
   const P=window.Clock?Clock.phrases(CUR):[];sc.forEach((s,i)=>{const t=(P[i+1]||{}).text;if(t&&s.length)s.unshift(`<b class="clkop">${esc(t)},</b>`);});
   // after a piece that ends with a comma (One evening, · Inside me,) the next sentence goes on in small letters: One evening, a young man…
   const txt=h=>String(h).replace(/<[^>]*>/g,"").trim();
@@ -657,6 +670,8 @@ $("board").addEventListener("click",e=>{const wp=e.target.closest("input[data-wp
   if(ds.gsay!=null)return sayIt(unitText(+ds.gsay));
   if(ds.jsay!=null)return sayIt(unitText(+ds.jsay));
   if(ds.jlvl!=null){const [x,v]=ds.jlvl.split("|");if(v)B_[+x].jl=v;else delete B_[+x].jl;changed();return drawBoard();}
+  if(ds.xsay!=null)return sayIt(tellText(B_[+ds.xsay]));
+  if(ds.xupd!=null){const b=B_[+ds.xupd];loadAllStories().then(L=>{const s0=L.find(x=>x.id===b.ref);if(!s0){App.status("That story can't be found any more.",false);return;}b.scenes=storySnap(s0);b.title=s0.title;changed();drawBoard();drawPreview();App.status("↻ Updated to the latest version",true);});return;}
   if(ds.jqsay!=null)return sayIt(Joiners.text(B_[+ds.jqsay],cast().map(castName).filter(Boolean)));
   if(ds.jqedit!=null){const k=+ds.jqedit;Joiners.setOpen(k,"words");SEL=k;return drawBoard();}
   if(ds.uup!=null||ds.udown!=null){const [st,len]=unitOf(+(ds.uup??ds.udown));return moveUnit(st,len,ds.uup!=null?-1:1);}
@@ -690,6 +705,17 @@ $("addJoin").onclick=e=>Joiners.menu(e.currentTarget,t=>{if(pickedPair()&&({cond
   if(t==="cond"){App.status("❓ First build the two sentences, tick both (they must be next to each other), then choose if.",false);return;}
   const b=Joiners.make(t);if(!b)return;addBlock(b);const k=CUR.blocks.indexOf(b);ACT=[k,0];drawBoard();
   App.status(Joiners.TYPES[t].kind==="cond"?"Now pick a doing word on the left for the first box":"Now pick words on the left: they go into the glowing box",true);});
+let ALLST=null;
+async function loadAllStories(){const C=App.client;const [mine,ex]=await Promise.all([C.from("stories").select("id,owner_id,title,blocks,characters,level,sentences,example,updated_at").eq("owner_id",ME.id).order("updated_at",{ascending:false}),
+    C.from("stories").select("id,owner_id,title,blocks,characters,level,sentences,example,updated_at").eq("example",true).order("example_order")]);
+  const m=new Map();[...(ex.data||[]),...(mine.data||[])].forEach(x=>{x.blocks=Array.isArray(x.blocks)?x.blocks:[];if(x.blocks.some(b=>b.k!=="s"))m.set(x.id,x);});ALLST=[...m.values()];return ALLST;}
+$("addStory").onclick=async()=>{$("stBody").innerHTML=`<h3>📚 Tell a story inside your story</h3><p class="muted">Pick a story. Then choose who tells it, like Mum telling a bedtime story.</p><p class="muted">Loading the stories…</p>`;$("stDlg").showModal();
+  const L=(await loadAllStories()).filter(x=>!CUR||x.id!==CUR.id),first=x=>{const b=x.blocks.find(b=>b.k==="t"||b.k==="w");return b?(b.t||b.tw||b.ph||b.w||""):"";};
+  $("stBody").innerHTML=`<h3>📚 Tell a story inside your story</h3><p class="muted">Pick a story. Then choose who tells it, like Mum telling a bedtime story.</p><div class="stl">${L.map(x=>`<div class="stc"><div><b>${esc(x.title||"My story")}</b>${x.example?`<span class="tag">📚 practice</span>`:x.owner_id===ME.id?`<span class="tag">✏️ mine</span>`:""}<small>${x.blocks.filter(b=>b.k==="s").length+1} scenes · ${esc(String(first(x)).slice(0,80))}</small></div><button type="button" class="btn small primary" data-addst="${x.id}">+ Add</button></div>`).join("")||'<p class="muted">No stories yet.</p>'}</div>`;};
+$("stBody").addEventListener("click",e=>{const b=e.target.closest("[data-addst]");if(!b||!ALLST)return;const s0=ALLST.find(x=>x.id===b.dataset.addst);if(!s0)return;
+  const teller=cast().find(c=>/\b(mum|mom|mother|dad|father|grand|granny|grandpa|teacher)\b/i.test(castName(c)));
+  const blk={k:"x",ref:s0.id,title:s0.title||"a story",scenes:storySnap(s0)};if(teller){blk.by=castName(teller);blk.cid=teller.id;}
+  addBlock(blk);$("stDlg").close();drawBoard();drawPreview();App.status(teller?`📚 ${castName(teller)} tells “${blk.title}”. Tap the circle to change who tells it.`:`📚 “${blk.title}” added. Tap the circle on it to choose who tells it.`,true);});
 $("addTalk").onclick=()=>{const b=Talk.make(cast());addBlock(b);ACT=[CUR.blocks.indexOf(b),"o"];drawBoard();App.status("Pick a doing word on the left for the first line (or choose Be for 'Are you tired?')",true);};
 // 💬 conversation frames
 const nextSpeaker=b=>{const N=cast().map(castName).filter(Boolean);if(!N.length)return "";const said=[b.o.by,...(b.r||[]).map(r=>r.by)];return N.find(n=>!said.includes(n))||N.find(n=>n!==said[said.length-1])||N[0];};
