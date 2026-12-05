@@ -128,7 +128,7 @@
   const sayBtn = t => `<button class="m-say" type="button" data-say="${esc(t)}" aria-label="Say it">🔊</button>`;
   function abacusTool(el, cnt, onChange) { // interactive abacus: ＋ / − on each rod, 10 beads join into 1 bead on the next rod
     const draw = msg => { const n = WP.reduce((a, p) => a + cnt[p.k] * p.v, 0);
-      el.innerHTML = `${abacusSVG(n, { counts: cnt, seven: true, numbers: true })}<div class="m-abtn">${WP.map(p => `<span><button type="button" data-ab="${p.k}|1" style="--c:${p.c}" aria-label="add a bead to ${p.name}">＋</button><button type="button" data-ab="${p.k}|-1" style="--c:${p.c}" aria-label="take a bead from ${p.name}">−</button></span>`).join("")}</div>`;
+      el.innerHTML = `<div style="max-width:480px">${abacusSVG(n, { counts: cnt, seven: true, numbers: true }).replace(/style="max-width:[^"]*"/, 'style="max-width:none;width:100%"')}<div class="m-abtn">${WP.map(p => `<span><button type="button" data-ab="${p.k}|1" style="--c:${p.c}" aria-label="add a bead to ${p.name}">＋</button><button type="button" data-ab="${p.k}|-1" style="--c:${p.c}" aria-label="take a bead from ${p.name}">−</button></span>`).join("")}</div></div>`;
       onChange(n, msg); };
     el.onclick = e => { const b = e.target.closest("[data-ab]"); if (!b) return; const [k, d] = b.dataset.ab.split("|"), i = WP.findIndex(p => p.k === k); let msg = ""; cnt[k] += +d;
       if (cnt[k] > 9) { if (i > 0) { cnt[k] -= 10; cnt[WP[i - 1].k]++; msg = `🔁 10 beads of ${WP[i].lab} = 1 bead of ${WP[i - 1].lab}!`; } else cnt[k] = 9; }
