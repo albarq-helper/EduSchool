@@ -17,7 +17,7 @@
     <select id="fCurr" aria-label="Curriculum"></select>
     <select id="fLevel" aria-label="Level"></select>
     <select id="fInst" aria-label="School or university"></select>
-    <select id="fType" aria-label="Content type"><option value="">Any content</option><option value="terms">Has terms</option><option value="questions">Has questions</option></select>
+    <select id="fType" aria-label="Content type"><option value="">Any content</option><option value="terms">Has terms</option><option value="questions">Has questions</option><option value="lessons">Has lessons</option></select>
   </div>
   <div class="row" style="justify-content:space-between"><span class="muted" id="count">Loading…</span>
     <select id="sort" aria-label="Sort"><option value="new">Newest</option><option value="title">Title A–Z</option><option value="level">Level</option><option value="big">Most terms</option></select></div>
@@ -30,7 +30,7 @@ let ALL=[], LK;
 function render(){
   const q=$("q").value.trim().toLowerCase(), cu=$("fCurr").value, su=$("fSubject").value, lv=$("fLevel").value, ins=$("fInst").value, ty=$("fType").value;
   let L=ALL.filter(s=>(!cu||s.curriculum_id===+cu||(cu==="none"&&!s.curriculum_id))&&(!su||s.subject_id===+su)&&(!lv||s.level_code===lv)&&(!ins||s.institution_id===ins)
-    &&(!ty||(ty==="terms"?s.term_count>0:s.question_count>0))
+    &&(!ty||(ty==="terms"?s.term_count>0:ty==="lessons"?s.lesson_count>0:s.question_count>0))
     &&(!q||[s.title,s.description,s.author_name,LK.inst(s.institution_id)?.name,LK.subject(s.subject_id).name,LK.curr(s.curriculum_id)?.name].join(" ").toLowerCase().includes(q)));
   const so=$("sort").value, lvSort=c=>LK.level(c).sort||999;
   L.sort(so==="title"?(a,b)=>a.title.localeCompare(b.title):so==="level"?(a,b)=>lvSort(a.level_code)-lvSort(b.level_code):so==="big"?(a,b)=>b.term_count+b.question_count-a.term_count-a.question_count:(a,b)=>b.created_at.localeCompare(a.created_at));

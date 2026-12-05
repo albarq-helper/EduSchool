@@ -36,8 +36,9 @@ async function render(){
     ${SET.cover_url?`<div class="pals" aria-hidden="true"><img src="${esc(SET.cover_url)}" alt=""></div>`:""}
   </section>
   <section class="stats">
-    <div class="stat t-blue"><div class="ib">${I("layers",22)}</div><div><b>${MAP.words.length}</b><span>Terms</span></div></div>
-    <div class="stat t-sun"><div class="ib">${I("circle-help",22)}</div><div><b>${MAP.questions.length}</b><span>Questions</span></div></div>
+    ${LES.length?`<div class="stat t-blue"><div class="ib">${I("presentation",22)}</div><div><b>${LES.length}</b><span>Lessons</span></div></div>`:""}
+    ${MAP.words.length||!LES.length?`<div class="stat t-blue"><div class="ib">${I("layers",22)}</div><div><b>${MAP.words.length}</b><span>Terms</span></div></div>`:""}
+    ${MAP.questions.length||!LES.length?`<div class="stat t-sun"><div class="ib">${I("circle-help",22)}</div><div><b>${MAP.questions.length}</b><span>Questions</span></div></div>`:""}
     <div class="stat t-teal"><div class="ib">${I("list-checks",22)}</div><div><b>${units.length}</b><span>Units</span></div></div>
     <div class="stat t-coral"><div class="ib">${I("calendar-days",22)}</div><div><b style="font-size:1.05rem">${new Date(SET.updated_at).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}</b><span>Last updated</span></div></div>
   </section>
