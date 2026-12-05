@@ -32,6 +32,10 @@
 .top select{max-width:16rem}
 #title{font:800 1.25rem var(--f-display);width:100%;padding:8px 10px;border:1.5px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);margin-bottom:10px}
 .pill{font:800 .78rem var(--f-body);padding:3px 10px;border-radius:999px;background:var(--chip);color:var(--ink)}
+.practice{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;padding:8px 10px;border-radius:12px;background:var(--sun-soft,#FFF6D8)}
+.practice b{font-size:.86rem;margin-right:2px}.practice button{font:700 .84rem var(--f-body);border:1.5px solid var(--rule);background:var(--sheet);border-radius:999px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.practice button:hover{border-color:var(--accent)}.practice button.mine{background:var(--good-soft);border-color:var(--good)}
+.exsw{display:flex;gap:6px;align-items:center;font-weight:700;font-size:.86rem;margin:4px 0 8px}
 .pill.sent{background:var(--sky-soft)}.pill.written{background:var(--sun-soft)}.pill.filmed{background:var(--good-soft);color:var(--good)}
 .board{list-style:none;margin:0;padding:6px;min-height:160px;border:2px dashed var(--rule);border-radius:14px;display:flex;flex-direction:column;gap:6px}
 .board.over{border-color:var(--accent);background:var(--accent-soft)}
@@ -218,7 +222,9 @@ li.jbar .h{width:100%;font-weight:700}li.jbar.hint{background:#f4f4f5;color:#3f3
     <section class="panel" aria-label="My story">
       <div class="top"><h2 style="margin:0"><span data-i="sparkles"></span>My story</h2><span class="pill" id="status">Draft</span><span class="pill lvl" id="lvlBadge"></span><span style="flex:1"></span>
         <select id="pick" aria-label="My stories"></select><button class="btn small" id="newBtn" type="button"><span data-i="plus"></span>New</button></div>
+      <div class="practice" id="practice" hidden></div>
       <input id="title" maxlength="120" aria-label="Story title" placeholder="My story title">
+      <label class="exsw" id="exSw" hidden><input type="checkbox" id="exOn"> 📚 Practice story for students <small class="muted">(everyone can open their own copy)</small></label>
       <div class="cast" id="cast"></div>
       <div class="fb" id="fb" hidden></div>
       <div class="hearbar" id="hearbar" hidden></div>
@@ -359,6 +365,7 @@ const clean=w=>String(w).replace(/\s*\(.*\)/,"");
 let STORIES=[], CUR=null, SEL=-1, timer=null, DRAG=null;
 const ME=App.profile||{};
 const blank=()=>({id:null,owner_id:ME.id,title:"",blocks:[],characters:[],status:"draft",story_text:"",video_url:"",level:DEF_LEVEL,sentences:{},feedback:""});
+let EXAMPLES=[];   // 📚 practice stories (stories.example), loaded at start
 
 // ---------- library ----------
 function drawLib(){const q=$("q").value.trim().toLowerCase();const used=new Map();(CUR?.blocks||[]).forEach(b=>{if(b.k==="d"){Talk.words(b).forEach(w=>used.set(w,(used.get(w)||0)+1));return;}if(b.k==="j"){Joiners.words(b).forEach(w=>used.set(w,(used.get(w)||0)+1));return;}const t=b.k==="w"||b.k==="q"||b.k==="c"?b.w:b.k==="t"?clean(b.t||""):"";if(t)used.set(t,(used.get(t)||0)+1);});
@@ -857,10 +864,25 @@ function drawStatus(){const s=CUR?CUR.status:"draft";$("status").className="pill
   const lv=(CUR&&CUR.level)||DEF_LEVEL;$("lvlBadge").textContent=`Level ${lv} · ${LEVELS[lv].n}`;
   $("fb").hidden=!(CUR&&CUR.status==="returned"&&CUR.feedback);if(!$("fb").hidden)$("fb").innerHTML=`<b>✏️ Please fix these, then send again</b>${esc(CUR.feedback)}`;
   $("sendBtn").innerHTML=icon("send",16)+(s==="draft"||s==="returned"?"Send to parent":"Sent ✓ (send again)");drawRead();}
-function drawPick(){$("pick").innerHTML=`<option value="">My stories (${STORIES.length})</option>`+STORIES.map(s=>`<option value="${s.id}" ${CUR&&CUR.id===s.id?"selected":""}>${esc(s.title||"My story")} · ${esc((STATUS[s.status]||"").replace(/ .*/,""))}</option>`).join("");}
+function drawPick(){$("pick").innerHTML=`<option value="">My stories (${STORIES.length})</option>`+STORIES.map(s=>`<option value="${s.id}" ${CUR&&CUR.id===s.id?"selected":""}>${esc(s.title||"My story")} · ${esc((STATUS[s.status]||"").replace(/ .*/,""))}</option>`).join("")
+  +(EXAMPLES.length?`<optgroup label="📚 Practice stories">${EXAMPLES.map(x=>`<option value="ex:${x.id}">📚 ${esc(x.title)}</option>`).join("")}</optgroup>`:"");drawPractice();}
+// ---------- 📚 practice stories: finished stories anyone can open as their own copy ----------
+const myCopy=x=>STORIES.find(s=>s.from_example===x.id||(s.title||"")===x.title&&s.owner_id===ME.id&&!s.example);
+function drawPractice(){const el=$("practice");if(!el)return;el.hidden=!EXAMPLES.length;
+  el.innerHTML=`<b>📚 Practise with a finished story:</b>`+EXAMPLES.map(x=>`<button type="button" data-ex="${x.id}" class="${myCopy(x)?"mine":""}" title="${myCopy(x)?"Open your copy":"Open your own copy to explore and change"}">${myCopy(x)?"✓ ":""}${esc(x.title)}</button>`).join("");
+  const sw=$("exSw");if(sw){sw.hidden=!(ME.role==="teacher"&&CUR&&CUR.id&&CUR.owner_id===ME.id);$("exOn").checked=!!(CUR&&CUR.example);}}
+async function practise(id){const x=EXAMPLES.find(e=>e.id===id);if(!x)return;
+  if(x.owner_id===ME.id){const own=STORIES.find(s=>s.id===x.id);if(own){openStory(own);return;}}
+  const have=myCopy(x);if(have){openStory(have);App.status("This is your copy of "+x.title,true);return;}
+  const copy=Object.assign(blank(),{title:x.title,blocks:JSON.parse(JSON.stringify(x.blocks||[])),characters:JSON.parse(JSON.stringify(x.characters||[])),level:x.level||DEF_LEVEL,sentences:JSON.parse(JSON.stringify(x.sentences||{}))});
+  openStory(copy);if(await save())App.status("📚 Your own copy of "+x.title+" — explore it, change it, make it yours!",true);}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ex]");if(b)practise(b.dataset.ex);});
 function openStory(s){CUR=s||blank();CUR.level=CUR.level||DEF_LEVEL;CUR.sentences=CUR.sentences&&typeof CUR.sentences==="object"?CUR.sentences:{};SEL=-1;$("title").value=CUR.title||"";CUR.characters=Array.isArray(CUR.characters)?CUR.characters:[];CASTEDIT=null;WANT_SPEAKER=null;
   drawCast();drawBoard();drawStatus();drawPick();$("saved").textContent="";try{localStorage.setItem("storyCur",CUR.id||"");}catch(e){}}
-$("pick").onchange=()=>{const s=STORIES.find(x=>x.id===$("pick").value);if(s)openStory(s);};
+$("pick").onchange=()=>{const v=$("pick").value;if(v.startsWith("ex:")){practise(v.slice(3));return;}const s=STORIES.find(x=>x.id===v);if(s)openStory(s);};
+$("exOn").onchange=async e=>{if(!CUR||!CUR.id)return;const on=e.target.checked;const r=await C.from("stories").update({example:on}).eq("id",CUR.id).select("id").single();
+  if(r.error){App.status(r.error.message,false);e.target.checked=!on;return;}CUR.example=on;
+  if(on&&!EXAMPLES.some(x=>x.id===CUR.id))EXAMPLES.push(CUR);if(!on)EXAMPLES=EXAMPLES.filter(x=>x.id!==CUR.id);drawPick();App.status(on?"📚 Students can now practise with this story":"No longer a practice story",true);};
 $("newBtn").onclick=()=>openStory(blank());
 $("sendBtn").onclick=async()=>{if(!CUR||!CUR.blocks.some(b=>b.k==="w")){App.status("Add some words to your story first!",false);return;}
   const bad=planChecks().filter(c=>!c[0]);if(bad.length){App.status("Not ready yet: "+bad.map(c=>c[1]).join(" · "),false);$("checks").scrollIntoView({behavior:"smooth",block:"center"});return;}
@@ -1065,7 +1087,9 @@ $("board").addEventListener("pointermove",e=>{if(LP&&Math.hypot(e.clientX-LP.x,e
 $("infoClose").onclick=()=>$("infoDlg").close();
 $("infoDlg").addEventListener("click",e=>{if(e.target===$("infoDlg"))$("infoDlg").close();});
 // ---------- start ----------
-(async()=>{const r=await C.from("stories").select("id,owner_id,title,blocks,characters,status,story_text,video_url,level,sentences,feedback,updated_at").eq("set_id",SET.id).eq("owner_id",ME.id).order("updated_at",{ascending:false});
+(async()=>{const [r,ex]=await Promise.all([C.from("stories").select("id,owner_id,title,blocks,characters,status,story_text,video_url,level,sentences,feedback,updated_at,example").eq("set_id",SET.id).eq("owner_id",ME.id).order("updated_at",{ascending:false}),
+    C.from("stories").select("id,owner_id,title,blocks,characters,level,sentences,example").eq("example",true).order("example_order").order("title")]);
+  EXAMPLES=(ex.data||[]).map(s=>Object.assign(s,{blocks:Array.isArray(s.blocks)?s.blocks:[]}));
   if(r.error){$("saved").textContent="Stories can't be saved yet: "+r.error.message;}
   STORIES=(r.data||[]).map(s=>Object.assign(s,{blocks:Array.isArray(s.blocks)?s.blocks:[]}));
   if(STORIES[0]&&STORIES[0].level)DEF_LEVEL=STORIES[0].level;
