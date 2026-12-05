@@ -135,9 +135,9 @@
     let s = `<svg class="m-svg m-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Number line" style="max-width:640px"><line x1="${x0 - 14}" y1="${y}" x2="${W - x0 + 14}" y2="${y}" stroke="#3B4A63" stroke-width="2.5"/>`;
     for (let i = 0; i <= 10; i++) { const x = x0 + i * dx, big = i === 0 || i === 10, mid = opt.mid && i === 5;
       s += `<line x1="${x}" y1="${y - (big || mid ? 12 : 7)}" x2="${x}" y2="${y + (big || mid ? 12 : 7)}" stroke="${mid ? "#D64545" : "#3B4A63"}" stroke-width="${big || mid ? 2.5 : 1.5}"/>`;
-      if (opt.labels !== false && (opt.labels === "all" || big || mid)) s += `<text x="${x}" y="${y + 30}" text-anchor="middle" font-size="${big ? 14 : 12}" font-weight="800" fill="${mid ? "#D64545" : "#3B4A63"}">${fmtZ(lo + i * step, dp)}</text>`; }
+      if (opt.labels !== false && (opt.labels === "all" || big || mid)) s += `<text x="${x}" y="${y + 30}" text-anchor="middle" font-size="${(opt.fmt ? 10 : 12) + (big ? 2 : 0)}" font-weight="800" fill="${mid ? "#D64545" : "#3B4A63"}">${opt.fmt ? opt.fmt(lo + i * step) : fmtZ(lo + i * step, dp)}</text>`; }
     if (opt.mid) s += `<text x="${x0 + 5 * dx}" y="${y + 46}" text-anchor="middle" font-size="11" font-weight="800" fill="#D64545">halfway</text>`;
-    (marks || []).forEach(m => { const x = x0 + (m.v - lo) / step * dx; s += `<text x="${x}" y="${y - 34}" text-anchor="middle" font-size="13" font-weight="800" fill="${m.c || "#D64545"}">${esc(m.label == null ? fmt(m.v) : m.label)}</text><path d="M${x} ${y - 28} V${y - 6} M${x - 5} ${y - 12} L${x} ${y - 5} L${x + 5} ${y - 12}" stroke="${m.c || "#D64545"}" stroke-width="2.5" fill="none"/>`; });
+    (marks || []).forEach(m => { const x = x0 + (m.v - lo) / step * dx; s += `<text x="${x}" y="${y - 34}" text-anchor="middle" font-size="13" font-weight="800" fill="${m.c || "#D64545"}">${esc(m.label == null ? (opt.fmt || fmt)(m.v) : m.label)}</text><path d="M${x} ${y - 28} V${y - 6} M${x - 5} ${y - 12} L${x} ${y - 5} L${x + 5} ${y - 12}" stroke="${m.c || "#D64545"}" stroke-width="2.5" fill="none"/>`; });
     return s + `</svg>`; }
   Object.assign(Q, {
     cmp() { const { a, b, sa, sb } = cmpPair(); return { skill: "cmp", kind: "mc", q: `<p>Which sign goes in the box?</p><p class="m-num" style="font-size:2rem">${sa} <span style="display:inline-block;width:46px;height:46px;border:3px solid var(--rule);border-radius:10px;vertical-align:middle"></span> ${sb}</p>`, a: cmpSign(a, b), opts: [">", "<", "="], why: cmpWhy(a, b, sa, sb) }; },
@@ -157,7 +157,7 @@
   const decider = (n, v) => Math.floor((n % v) / (v / 10));
   function rndR(v, big) { for (;;) { let n = big ? R(10000, 9999999) : R(1000, 99999); if (Math.random() < .25) n = n - (n % v) + v / 2 + (v > 10 ? R(0, v / 10 - 1) : 0); if (n % v) return n; } }
   const roundWhy = (n, v) => { const d = decider(n, v), r = roundTo(n, v); return `To round to ${RP[v].t}, look at the next digit to the right: <b>${d}</b>. ${d >= 5 ? "5 or more → round <b>up</b>" : "4 or less → round <b>down</b> (keep the digit)"}. ${fmt(n)} ≈ <b>${fmtZ(r, RP[v].dp)}</b>.`; };
-  const branchHTML = (n, rows) => `<div class="m-br"><span class="bx">${fmt(n)}</span><svg viewBox="0 0 60 150" width="60" height="150" aria-hidden="true"><path d="M2 75 L56 18 M2 75 L56 75 M2 75 L56 132" stroke="#C0392B" stroke-width="2.5" fill="none"/><path d="M50 14 L57 17 L52 23 M50 71 L57 75 L50 79 M52 127 L57 132 L50 135" stroke="#C0392B" stroke-width="2.5" fill="none"/></svg><div class="rows">${rows.map(r => `<div>${r}</div>`).join("")}</div></div>`;
+  const branchHTML = (n, rows) => `<div class="m-br"><span class="bx">${typeof n === "string" ? n : fmt(n)}</span><svg viewBox="0 0 60 150" width="60" height="150" aria-hidden="true"><path d="M2 75 L56 18 M2 75 L56 75 M2 75 L56 132" stroke="#C0392B" stroke-width="2.5" fill="none"/><path d="M50 14 L57 17 L52 23 M50 71 L57 75 L50 79 M52 127 L57 132 L50 135" stroke="#C0392B" stroke-width="2.5" fill="none"/></svg><div class="rows">${rows.map(r => `<div>${r}</div>`).join("")}</div></div>`;
   const RWORD = [[`A pencil is <b>X cm</b> long. Round its length to the nearest whole centimetre.`, 1000], [`Sara ran <b>X km</b>. Round the distance to one decimal place.`, 100], [`A bottle holds <b>X litres</b> of juice. Round it to two decimal places.`, 10],
     [`A parcel weighs <b>X kg</b>. About how many kilograms is that, to the nearest whole kilogram?`, 1000], [`Omar's long jump was <b>X m</b>. Round it to the nearest tenth of a metre.`, 100], [`A recipe needs <b>X kg</b> of flour. Round it to the nearest hundredth.`, 10], [`The temperature was <b>X °C</b>. Round it to the nearest whole degree.`, 1000]];
   Object.assign(Q, {
@@ -173,16 +173,16 @@
 
   // ---- the lesson list (more lessons come here) ----
   const UNITS = [
-    { id: "u2", t: "Unit 2 · Decimals to thousandths", lessons: [
-      { id: "dpv", t: "Decimal place value", e: "🔵", sub: "disks · 10×10 grid · digit arrows", ready: true, mix: ["disks", "grid", "expand", "digit", "place", "count", "gridFrac"] },
-      { id: "dwords", t: "Decimals in words & fractions", e: "🔤", sub: "four and eight tenths · 43/1000", ready: false },
-      { id: "dcompare", t: "Comparing & ordering decimals", e: "⚖️", sub: "number line · > < =", ready: false },
-      { id: "dround", t: "Rounding decimals", e: "🎯", sub: "branch diagrams · word problems", ready: false }] },
     { id: "u1", t: "Unit 1 · Whole numbers to millions", lessons: [
       { id: "wpv", t: "Place value to millions", e: "🧮", sub: "abacus · disks · expanded form", ready: false },
       { id: "pow", t: "Powers of 10", e: "🔟", sub: "10³ · 25 × 10³", ready: false },
       { id: "wcompare", t: "Comparing, ordering & patterns", e: "🎟️", sub: "bar model · ticket sequences", ready: false },
-      { id: "wround", t: "Rounding whole numbers", e: "🌍", sub: "nearest hundred … million", ready: false }] }];
+      { id: "wround", t: "Rounding whole numbers", e: "🌍", sub: "nearest hundred … million", ready: false }] },
+    { id: "u2", t: "Unit 2 · Decimals to thousandths", lessons: [
+      { id: "dpv", t: "Decimal place value", e: "🔵", sub: "disks · 10×10 grid · digit arrows", ready: true, mix: ["disks", "grid", "expand", "digit", "place", "count", "gridFrac"] },
+      { id: "dwords", t: "Decimals in words & fractions", e: "🔤", sub: "four and eight tenths · 43/1000", ready: false },
+      { id: "dcompare", t: "Comparing & ordering decimals", e: "⚖️", sub: "number line · > < =", ready: false },
+      { id: "dround", t: "Rounding decimals", e: "🎯", sub: "branch diagrams · word problems", ready: false }] }];
 
   window.MathKit = { written, P, PK, fmt, fmtZ, parse, digits, words, parts, lastPlace, rndW, fracHTML, asFrac, expanded, disksSVG, gridSVG, arrowsHTML, numberHL, lineSVG, branchHTML, rnd, rndR, roundTo, decider, roundWhy, RP, cmpSign, cmpWhy, family, Q, SKILLS, UNITS, R, pick, shuffle, esc };
 })();

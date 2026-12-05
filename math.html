@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205m"></script>
-<script src="js/math.js?v=20261205b"></script><script src="js/math-lessons.js?v=20261205b"></script>
+<script src="js/math.js?v=20261205c"></script><script src="js/math-lessons.js?v=20261205c"></script><script src="js/math-whole.js?v=20261205c"></script>
 <style>
 .m-head h1{margin:0}.m-head p{margin:4px 0 0;color:var(--muted);max-width:68ch}
 .m-unit{margin:18px 0 8px;font:800 1.15rem var(--f-display)}
@@ -57,6 +57,10 @@ table.m-t{width:100%;border-collapse:collapse}table.m-t th,table.m-t td{padding:
 table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv th{font:800 .72rem var(--f-body);padding:4px 10px;color:var(--muted)}table.m-pv td{padding:4px 14px;text-align:center;border-bottom:1px solid var(--rule)}
 .m-br{display:flex;align-items:center;flex-wrap:wrap;gap:0}.m-br .bx{background:#262E57;color:#fff;font:800 1.3rem var(--f-display);padding:12px 18px;border-radius:10px}.m-br .rows{display:grid;height:150px;align-content:space-between;font:700 .98rem var(--f-body)}.m-br .rows>div{display:flex;align-items:center;gap:6px}
 .m-line{max-width:640px}
+.m-abtn{display:grid;grid-template-columns:repeat(7,62px);gap:0;margin-left:15px}.m-abtn span{display:flex;gap:3px;justify-content:center}.m-abtn button{font:800 1rem var(--f-body);width:28px;height:28px;border-radius:50%;border:2px solid var(--c);background:#fff;color:var(--c);cursor:pointer;padding:0}
+.m-tix{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:800 1.05rem var(--f-display)}.m-tix span{background:#FFF6DA;border:2px dashed #D9A514;border-radius:10px;padding:6px 10px}.m-tix span.q{background:#FBE7E5;border-color:#D64545;min-width:70px;text-align:center}.m-tix b{color:var(--muted)}
+.m-bars2{display:grid;gap:8px;max-width:620px}.m-bar2{border:2.5px solid var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);border-radius:8px;padding:8px 10px;font:800 .9rem var(--f-body);color:var(--c);white-space:nowrap;overflow:visible}
+
 </style>
 </head><body>
 <div class="wrap" style="max-width:1100px">
@@ -72,7 +76,7 @@ table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv 
   const lessonOf = id => { for (const u of K.UNITS) { const l = u.lessons.find(x => x.id === id); if (l) return Object.assign({ unit: u }, l); } return null; };
   const ALLSK = Object.assign({}, ...Object.values(LS).map(m => m.skills));
   async function saveRow(r) { try { await C.from("math_answers").insert(Object.assign({ lesson: LID }, r)); } catch (e) {} }
-  const ansText = qq => String(qq.show || (typeof qq.a === "number" ? K.fmt(qq.a) : Array.isArray(qq.a) ? qq.a.map(K.fmt).join(" + ") : qq.a));
+  const ansText = qq => { const f = qq.fmt || K.fmt; return String(qq.show || (typeof qq.a === "number" ? f(qq.a) : Array.isArray(qq.a) ? qq.a.map(f).join(" + ") : qq.a)); };
   const plainQ = qq => qq.q.replace(/<svg[\s\S]*?<\/svg>/g, "[picture]").replace(/<input[^>]*>/g, "___").replace(/<\/(p|div)>/g, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 290);
 
   // ================= the lesson list =================
@@ -112,8 +116,8 @@ table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv 
     const chk = () => { if (over) return;
       if (qq.kind === "build") { if (!picked.length) return hint("Tap the tiles to build your answer."); const ans = picked.map(i => qq.tiles[i]).join(" "); const ok = ans === qq.a; $("bTray").classList.add(ok ? "ok" : "no"); return finish(ok, ans); }
       if (qq.kind === "type") { const raw = $("qIn").value; if (qq.check) { if (!raw.trim()) return hint("Type your answer."); const ok = !!qq.check(raw); $("qIn").classList.add(ok ? "ok" : "no"); return finish(ok, raw); }
-        const v = K.parse(raw); if (v == null) return hint("Type a number, like 0.34"); const ok = v === qq.a; $("qIn").classList.add(ok ? "ok" : "no"); return finish(ok, raw); }
-      const ins = [...host.querySelectorAll("[data-part]")], vs = ins.map(i => K.parse(i.value)); if (vs.some(v => v == null)) return hint("Fill in every box with a number.");
+        const v = (qq.parse || K.parse)(raw); if (v == null) return hint(qq.parse ? "Type a number, like 4,576,264" : "Type a number, like 0.34"); const ok = v === qq.a; $("qIn").classList.add(ok ? "ok" : "no"); return finish(ok, raw); }
+      const ins = [...host.querySelectorAll("[data-part]")], vs = ins.map(i => (qq.parse || K.parse)(i.value)); if (vs.some(v => v == null)) return hint("Fill in every box with a number.");
       ins.forEach((i, k) => i.classList.add(vs[k] === qq.a[k] ? "ok" : "no")); finish(vs.every((v, k) => v === qq.a[k]), ins.map(i => i.value).join(" · ")); };
     $("qOk").onclick = chk; host.addEventListener("keydown", e => { if (e.key === "Enter" && !over && e.target.tagName === "INPUT") chk(); });
     const f = host.querySelector("input"); if (f) setTimeout(() => f.focus(), 50);
