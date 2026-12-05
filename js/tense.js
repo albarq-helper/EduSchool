@@ -1,4 +1,4 @@
-// Helper Academy — ⏳ verb time line: every form of a verb, sorted from long ago to the future.
+// EduNova — ⏳ verb time line: every form of a verb, sorted from long ago to the future.
 // Tense.forms(word)  -> {base, s, past, pp, ing, irregular} (works for "Scampering", "Withdrew", "Give up", "Lie (lie down)")
 // Tense.say(word, key, person) -> "was lying"
 // Tense.mount(el, {word, tense, person, onPick(key, person, text)})  -> the time line slider

@@ -1,4 +1,4 @@
-// Helper Academy — Feeling meter (jQuery): slide along a scale of words, from one pole to the other.
+// EduNova — Feeling meter (jQuery): slide along a scale of words, from one pole to the other.
 // A big face changes with the strength, the words at that level pop up, and each can be heard or added.
 // Meter.mount(el, {title, left, right, two, levels:[{rank, items:[wordIndex]}], start, onAdd(i), onSay(i), addLabel, words})
 //   words: optional list of {w, d, emoji} to use instead of window.WORDS (e.g. word partners: light rain … pouring rain)

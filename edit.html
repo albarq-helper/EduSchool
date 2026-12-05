@@ -1,9 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Edit study set · Helper Academy</title><link rel="icon" href="assets/icons/brilliant.png">
+<title>Edit study set · EduNova</title><link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml"><link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E3A6B">
+<meta name="description" content="EduNova — Discover. Learn. Grow. Interactive lessons, practice, games and exams for every subject and grade."><meta property="og:site_name" content="EduNova"><meta property="og:image" content="https://edunova-academy.github.io/EduSchool/assets/brand/og-image.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Naskh+Arabic:wght@600&display=swap">
-<link rel="stylesheet" href="css/app.css">
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205p"></script><script src="js/sets.js?v=20261205s"></script>
+<link rel="stylesheet" href="css/app.css?v=20261205n">
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205n"></script><script src="js/sets.js?v=20261205s"></script>
 <style>
 .groupsbox{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:var(--paper);display:grid;gap:8px}
 .tagf .ttype{gap:6px}.tbtn{font:700 .82rem var(--f-body);padding:5px 10px;border-radius:999px;border:1.5px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
@@ -286,7 +287,7 @@ App.requireUser({role:"teacher"}).then(async p=>{ME=p;LK=await App.lookups();
     SET=got.set;UNITS=(SET.units&&SET.units.length?SET.units:[{u:1,name:""}]).map(u=>({u:+u.u,name:u.name||""}));
     got.items.forEach(x=>{if(!UNITS.some(u=>u.u===x.unit))UNITS.push({u:x.unit,name:""});});UNITS.sort((a,b)=>(a.u===0)-(b.u===0)||a.u-b.u);
     ROWS=got.items.map(x=>({...x,choices:Array.isArray(x.choices)?x.choices.slice():[],answer:x.answer??0}));ORIG=new Set(ROWS.map(r=>r.id));
-    $("h").textContent="Edit study set";$("back").href="set.html?id="+SET.id;document.title="Edit: "+SET.title+" · Helper Academy";}
+    $("h").textContent="Edit study set";$("back").href="set.html?id="+SET.id;document.title="Edit: "+SET.title+" · EduNova";}
   if(SET){const [a,b]=await Promise.all([App.client.from("set_texts").select("*").eq("set_id",SET.id).order("position",{ascending:true}),App.client.from("set_songs").select("*").eq("set_id",SET.id).order("position",{ascending:true})]);
     TEXTS=(a.data||[]).map(x=>({...x}));SONGS=(b.data||[]).map(x=>({...x,lines:Array.isArray(x.lines)?x.lines:[]}));ORIG_T=new Set(TEXTS.map(x=>x.id));ORIG_S=new Set(SONGS.map(x=>x.id));
     [...TEXTS,...SONGS].forEach(x=>{if(!UNITS.some(u=>u.u===x.unit))UNITS.push({u:x.unit,name:""});});UNITS.sort((a,b)=>(a.u===0)-(b.u===0)||a.u-b.u);}

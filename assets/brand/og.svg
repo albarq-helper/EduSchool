@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#27508F"/><stop offset="1" stop-color="#14284D"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1040" cy="120" r="260" fill="#fff" opacity=".05"/><circle cx="1100" cy="560" r="180" fill="#fff" opacity=".05"/>
+  <g transform="translate(110 175) scale(2.8)" fill="none" stroke="#fff" stroke-linecap="round">
+    <circle cx="50" cy="50" r="7.5" fill="#fff" stroke="none"/><circle cx="50" cy="50" r="17" stroke-width="6"/>
+    <path d="M73.5 30.5 A31 31 0 1 0 79.5 58" stroke-width="6"/><circle cx="78" cy="38" r="6.5" fill="#fff" stroke="none"/>
+  </g>
+  <text x="450" y="290" font-family="DejaVu Sans" font-size="104" font-weight="700" fill="#fff">EduNova</text>
+  <text x="450" y="370" font-family="DejaVu Sans" font-size="54" fill="#C9D8F2">إيدونوفا</text>
+  <text x="450" y="450" font-family="DejaVu Sans" font-size="40" font-style="italic" fill="#FFD27A">Discover. Learn. Grow.</text>
+</svg>

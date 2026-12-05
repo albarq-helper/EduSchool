@@ -1,9 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Thinking Lab · Helper Academy</title><link rel="icon" href="assets/icons/brilliant.png">
+<title>Thinking Lab · EduNova</title><link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml"><link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E3A6B">
+<meta name="description" content="EduNova — Discover. Learn. Grow. Interactive lessons, practice, games and exams for every subject and grade."><meta property="og:site_name" content="EduNova"><meta property="og:image" content="https://edunova-academy.github.io/EduSchool/assets/brand/og-image.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
-<link rel="stylesheet" href="css/app.css">
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205p"></script>
+<link rel="stylesheet" href="css/app.css?v=20261205n">
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205n"></script>
 <script src="js/lang.js?v=20261205a"></script><script src="js/thinkdata.js?v=20261202b"></script><script src="js/thinkscenes.js?v=20261202a"></script><script src="js/thinkgames.js?v=20261202b"></script>
 <style>
 .tl-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
@@ -174,7 +175,7 @@ dialog.tl-dlg::backdrop{background:rgba(20,24,40,.55)}
   function points() { return (S.reasons.length ? 2 : 0) + (S.own.trim().length >= 15 ? 1 : 0) + (S.otherOk ? 3 : 0) + (S.ideaOk ? 2 : 0) + (S.egg ? 1 : 0) + (S.eggGood ? 1 : 0); }
   function result() {
     const x = S.x, st = STATS[x.id] || {}, tot = Object.values(st).reduce((a, b) => a + b, 0);
-    const others = tot ? `<div class="tl-others">${x.opts.map(o => { const n = st[o.k] || 0, p = Math.round(n / tot * 100); return `<div><span>${esc(o.t)}${o.k === S.choice ? " ← you" : ""}</span><i><b style="width:${p}%"></b></i><span>${p}%</span></div>`; }).join("")}<span class="tl-hint">${tot} thinker${tot === 1 ? "" : "s"} on Helper Academy so far</span></div>` : "";
+    const others = tot ? `<div class="tl-others">${x.opts.map(o => { const n = st[o.k] || 0, p = Math.round(n / tot * 100); return `<div><span>${esc(o.t)}${o.k === S.choice ? " ← you" : ""}</span><i><b style="width:${p}%"></b></i><span>${p}%</span></div>`; }).join("")}<span class="tl-hint">${tot} thinker${tot === 1 ? "" : "s"} on EduNova so far</span></div>` : "";
     let pair = "";
     if (x.id === "footbridge" && MINE.trolley) { const pulled = MINE.trolley.choice === "pull", push = S.choice === "yes";
       pair = `<p class="tl-said">🔗 In the Trolley Problem you said <b>${pulled ? "pull the lever" : "don't touch it"}</b>; here you said <b>${push ? "push" : "don't push"}</b>. ${pulled && !push ? "Like most people! The numbers are the same — so what is different? (Hint: look at your answer in step 3.)" : pulled && push ? "You are consistent: you judge by the result both times." : !pulled && !push ? "You are consistent: you don't want to cause harm either way." : "Interesting: most people do the opposite! What makes pushing better for you?"}</p>`; }

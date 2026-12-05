@@ -1,4 +1,4 @@
-// Helper Academy — Montage player: plays a story's scene clips one after another as one movie,
+// EduNova — Montage player: plays a story's scene clips one after another as one movie,
 // with an opening title card, the story text as subtitles, scene dots and a closing card.
 // Montage.mount(el, {title, by, shots:[{scene, video_url}], captions:[text per scene],
 //   music:{film: mp3 for the whole movie, scenes:{n: mp3}}, trans:[["Fade to black"|"Dissolve"|"Cut"] per scene]})

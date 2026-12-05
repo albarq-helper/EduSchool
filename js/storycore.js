@@ -1,4 +1,4 @@
-// Helper Academy — shared Story builder rules (levels, scenes, AI prompts, parsing).
+// EduNova — shared Story builder rules (levels, scenes, AI prompts, parsing).
 // Used by story.html (the student's builder) and studio.html (the parent's Director's Studio).
 (function () {
   const LEVELS = [null,

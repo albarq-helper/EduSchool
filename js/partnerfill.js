@@ -1,4 +1,4 @@
-// Helper Academy — word partners filled once by AI and kept in the dictionary.
+// EduNova — word partners filled once by AI and kept in the dictionary.
 // A word is asked about only once: word_partner_checks remembers it, and the partners go into word_partners for everyone.
 // Only the parent account can ask the AI (the "ai" Edge Function checks this and counts the calls), so on Reem's account
 // this does nothing and she simply sees what is already saved.

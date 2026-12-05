@@ -1,9 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Study set · Helper Academy</title><link rel="icon" href="assets/icons/brilliant.png">
+<title>Study set · EduNova</title><link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml"><link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E3A6B">
+<meta name="description" content="EduNova — Discover. Learn. Grow. Interactive lessons, practice, games and exams for every subject and grade."><meta property="og:site_name" content="EduNova"><meta property="og:image" content="https://edunova-academy.github.io/EduSchool/assets/brand/og-image.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Naskh+Arabic:wght@600&display=swap">
-<link rel="stylesheet" href="css/app.css">
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205p"></script><script src="js/sets.js?v=20261205s"></script>
+<link rel="stylesheet" href="css/app.css?v=20261205n">
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205n"></script><script src="js/sets.js?v=20261205s"></script>
 </head><body>
 <div class="wrap" id="page"><p class="muted">Loading…</p></div>
 <script>
@@ -15,7 +16,7 @@ async function render(){
   const got=await Sets.load(ID);
   Sets.watchClips();
   if(!got){$("page").innerHTML=`<div class="card"><h1>Set not available</h1><p>This study set doesn't exist any more, or it hasn't been shared with you.</p><a class="btn" href="library.html">${I("library")}Open the library</a></div>`;return;}
-  SET=got.set; MAP=Sets.mapItems(SET,got.items); MAP.hasSongs=got.hasSongs; MAP.lessonCount=SET.lesson_count||0; MAP.set=SET; MAP.lessons=got.lessons||[]; document.title=SET.title+" · Helper Academy";
+  SET=got.set; MAP=Sets.mapItems(SET,got.items); MAP.hasSongs=got.hasSongs; MAP.lessonCount=SET.lesson_count||0; MAP.set=SET; MAP.lessons=got.lessons||[]; document.title=SET.title+" · EduNova";
   try{localStorage.setItem("lastSet",SET.id);}catch(e){}
   const owner=SET.owner_id===ME.id||ME.is_admin, teacher=ME.role==="teacher", inst=LK.inst(SET.institution_id);
   const named=new Map((SET.units||[]).map(u=>[Number(u.u),u.name||""]));

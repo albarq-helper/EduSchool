@@ -31,7 +31,7 @@
     const css = `#appbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;align-items:center;gap:4px;flex-wrap:wrap;
       padding:8px 16px;background:var(--sheet,#fff);border-bottom:1px solid var(--rule,#DCE1EA);font:14px var(--f-body,system-ui)}
       #appbar .brand{display:flex;align-items:center;gap:8px;font:800 1rem var(--f-display,system-ui);color:var(--ink,#1B2333);margin-right:10px;text-decoration:none}
-      #appbar .brand i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--accent,#2347C5);color:#fff;font-style:normal}
+      #appbar .brand img{width:32px;height:32px;border-radius:9px;box-shadow:0 2px 6px rgba(30,58,107,.25)}#appbar .brand span{display:flex;flex-direction:column;line-height:1.05;letter-spacing:-.01em}#appbar .brand small{font:700 .58rem var(--f-body,system-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5E6A80)}@media (max-width:600px){#appbar .brand small{display:none}}
       #appbar a.nav{display:contents}
       #appbar nav{display:flex;gap:2px;flex-wrap:wrap}
       #appbar nav a{display:inline-flex;align-items:center;gap:6px;font:700 .9rem var(--f-body,system-ui);color:var(--muted,#5E6A80);text-decoration:none;padding:7px 10px;border-radius:9px}
@@ -44,7 +44,7 @@
       #appbar button{display:inline-flex;align-items:center;gap:6px;font:700 .85rem var(--f-body,system-ui);color:var(--muted,#5E6A80);background:none;border:1px solid var(--rule,#DCE1EA);border-radius:9px;cursor:pointer;padding:6px 10px}
       @media (max-width:760px){#appbar nav a span{display:none}#appbar .nm{display:none}}`;
     document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
-    document.body.insertAdjacentHTML("afterbegin", `<div id="appbar" role="banner"><a class="brand" href="${home}"><i>${I("book-open-check")}</i>Helper Academy</a>
+    document.body.insertAdjacentHTML("afterbegin", `<div id="appbar" role="banner"><a class="brand" href="${home}" aria-label="EduNova home"><img src="assets/brand/icon.svg" alt="" width="32" height="32"><span>EduNova<small>Discover · Learn · Grow</small></span></a>
       <nav aria-label="Main">${link(home, "house", "Home")}${link("library.html", "library", "Library")}${link("characters.html", "drama", "Characters")}${link("levels.html", "chart-column", "My level")}${link("read.html", "book-open", "Read")}${link("write.html", "pencil", "Write")}${link("think.html", "lightbulb", "Think")}${link("social.html", "users", "Social")}${link("topics.html", "layout-grid", "Topics")}${profile.role === "teacher" ? link("mysets.html", "layers", "My sets") + link("quotes.html", "users", "Who said it") + link("effects.html", "sparkles", "Effects") : ""}${profile.is_admin ? link("admin.html", "shield-check", "Admin") : ""}</nav>
       <span class="me"><span class="av" aria-hidden="true">${esc(initials)}</span><span class="nm">${esc(name)}</span>${profile.role === "teacher" ? '<span class="role">Teacher</span>' : ""}
       <button type="button" id="signOut">${I("log-out")}<span>Sign out</span></button></span></div>`);

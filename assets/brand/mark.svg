@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-linecap="round">
+  <!-- EduNova mark: a learner at the centre, a ring of knowledge, and an orbit that keeps growing -->
+  <circle cx="50" cy="50" r="7.5" fill="#fff" stroke="none"/>
+  <circle cx="50" cy="50" r="17" stroke-width="6"/>
+  <path d="M73.5 30.5 A31 31 0 1 0 79.5 58" stroke-width="6"/>
+  <circle cx="78" cy="38" r="6.5" fill="#fff" stroke="none"/>
+</svg>

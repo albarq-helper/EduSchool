@@ -1,21 +1,22 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Helper Academy</title><link rel="icon" href="assets/icons/brilliant.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
-<link rel="stylesheet" href="css/app.css">
+<title>EduNova — Discover. Learn. Grow.</title><meta property="og:title" content="EduNova — إيدونوفا · Discover. Learn. Grow."><meta property="og:description" content="Modern, scientific and international learning: interactive lessons, practice, games and exams for every subject and grade."><meta property="og:url" content="https://edunova-academy.github.io/EduSchool/"><meta property="og:type" content="website"><link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml"><link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E3A6B">
+<meta name="description" content="EduNova — Discover. Learn. Grow. Interactive lessons, practice, games and exams for every subject and grade."><meta property="og:site_name" content="EduNova"><meta property="og:image" content="https://edunova-academy.github.io/EduSchool/assets/brand/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Naskh+Arabic:wght@600&display=swap">
+<link rel="stylesheet" href="css/app.css?v=20261205n">
 <style>
 .split{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
 @media (max-width:860px){.split{grid-template-columns:1fr}.side{display:none!important}}
-.side{background:var(--ink);color:#fff;padding:40px 44px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;position:relative;overflow:hidden}
+.side{background:radial-gradient(circle at 85% 12%,rgba(255,255,255,.08) 0 180px,transparent 181px),linear-gradient(150deg,#27508F,#14284D);color:#fff;padding:40px 44px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;position:relative;overflow:hidden}
 .side .logo{display:flex;align-items:center;gap:10px;font:800 1.15rem var(--f-display)}
-.side .logo i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--sun);color:#1B2333;font-style:normal}
+.side .logo img{width:48px;height:48px;border-radius:13px;box-shadow:0 6px 16px rgba(0,0,0,.3)}.side .logo span{display:flex;flex-direction:column;line-height:1.1}.side .logo small{font:600 1rem var(--f-ar);color:#C9D8F2}.side .tag{font:800 italic 1.05rem var(--f-display);color:#FFD27A;margin:0 0 6px;letter-spacing:.02em}
 .side h2{font-size:clamp(1.8rem,3.2vw,2.6rem);line-height:1.1;color:#fff}
 .side p{color:#C9D1E3;max-width:44ch;margin:10px 0 0}
 .collage{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:420px}
 .collage figure{margin:0;background:#fff;border-radius:16px;overflow:hidden;aspect-ratio:1;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .collage figure:nth-child(odd){transform:translateY(10px)} .collage img{width:100%;height:100%;object-fit:cover}
 .feats{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.feats li{display:flex;gap:10px;align-items:center;color:#E3E8F3} .feats .ico{color:var(--sun)}
+.feats li{display:flex;gap:10px;align-items:center;color:#E3E8F3} .feats .ico,.feats [data-i]{color:#FFD27A}
 .main{display:flex;align-items:center;justify-content:center;padding:32px 16px}
 .auth{width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px}
 .tabs{display:flex;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--sheet)}
@@ -28,16 +29,17 @@
 .roles label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
 .field{position:relative} .field .ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)} .field input{width:100%;padding-left:38px}
 .mobile-head{display:none} @media (max-width:860px){.mobile-head{display:flex;gap:10px;align-items:center}}
-.mobile-head img{width:48px;height:48px;border-radius:12px;background:#fff}
+.mobile-head img{width:52px;height:52px;border-radius:14px;box-shadow:0 4px 12px rgba(30,58,107,.3)}
 </style>
 <script src="js/icons.js?v=20261128e"></script>
-<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/app.js?v=20261205p"></script>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/app.js?v=20261205n"></script>
 </head><body>
 <div class="split">
   <aside class="side">
-    <div class="logo"><i data-i="book-open-check"></i>Helper Academy</div>
+    <div class="logo"><img src="assets/brand/icon.svg" alt=""><span>EduNova<small>إيدونوفا</small></span></div>
     <div>
-      <h2>Learn any subject with pictures, sound and play.</h2>
+      <p class="tag">Discover. Learn. Grow.</p>
+      <h2>Modern, scientific and international learning, for every subject.</h2>
       <p>For schools and universities, from kindergarten to postgraduate, on any curriculum: Ministry of Education, American, British, IB and more. Teachers build study sets and quizzes for any subject; students practise with flashcards, exams, games and spelling.</p>
     </div>
     <div class="collage" aria-hidden="true">
@@ -54,7 +56,7 @@
     </ul>
   </aside>
   <main class="main"><div class="auth">
-    <div class="mobile-head"><img src="assets/anims/brilliant.gif" alt=""><div><span class="eyebrow">Every subject · every grade</span><h1 style="font-size:1.6rem">Helper Academy</h1></div></div>
+    <div class="mobile-head"><img src="assets/brand/icon.svg" alt=""><div><span class="eyebrow">Discover · Learn · Grow</span><h1 style="font-size:1.6rem">EduNova <span style="font:600 1rem var(--f-ar);color:var(--muted)">إيدونوفا</span></h1></div></div>
     <div><h1 id="formTitle" style="font-size:1.9rem">Welcome back</h1><p class="muted" style="margin:4px 0 0" id="formSub">Sign in to continue learning.</p></div>
     <div class="tabs" role="tablist">
       <button type="button" role="tab" id="tabIn" aria-selected="true">Sign in</button>

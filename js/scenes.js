@@ -1,4 +1,4 @@
-/* Helper Academy: small drawn, animated scenes for phrasal verbs (people drawn in SVG + props).
+/* EduNova: small drawn, animated scenes for phrasal verbs (people drawn in SVG + props).
    Scenes.get(phraseLower, meaningText) -> '<svg>…</svg>' (a scene for that phrase, else one for its particle). 240 x 150, feet on y = 128. */
 (function () {
   const CSS = `.sc{width:100%;height:100%;display:block}.sc text{dominant-baseline:central;text-anchor:middle}

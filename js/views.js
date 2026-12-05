@@ -1,4 +1,4 @@
-// Helper Academy — picture views of words, built from the data (no fixed lists):
+// EduNova — picture views of words, built from the data (no fixed lists):
 //   Views.wheel(el, o): a feelings-wheel style sunburst. Centre = families (sections, word types, themes or ≈ groups),
 //                       middle ring = ≈ similar groups inside each family, outer ring = the words. Tap to zoom.
 //   Views.venn(el, o):  2–3 overlapping circles (any section, ≈ group, ⇄ side, type or theme); tap a region to see its words.
