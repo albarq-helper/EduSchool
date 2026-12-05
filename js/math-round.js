@@ -78,6 +78,7 @@
       return { skill: "round", kind: "type", q: `<p>Round <b class="m-big" style="display:inline">${s}</b> to the nearest <b>${PN[k]}</b>.</p>`, a: K.parse(r.res), show: r.res,
         why: `The ${k ? PN[k] + "s" : "ones"} digit is ${(p.w + p.f)[r.idx]}, the next digit is <b>${r.dec}</b> → ${r.up ? "up" : "stay"}. ${s} ≈ <b>${r.res}</b>.`, demo: () => stepsRow(s, k) }; } };
   if (L.dround.learn) L.dround.learn.unshift(step);
+  K.Q.roundLong = step.make;   // long decimals (10.3456 → nearest tenth) for Practice and Tests
 
   // ---------- 2. Show me: the machine on top ----------
   const show0 = L.dround.show;
