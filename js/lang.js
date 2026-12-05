@@ -107,7 +107,21 @@
   }
 
   // 🎤 say it: the browser listens, we compare what it heard with the word and tell the student how close it was
-  const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim();
+  // compare what was heard with the word: no accents, no Arabic marks, the same letter for alef/hamza forms, ة/ه and ى/ي (speech engines write them differently)
+  const norm = s => String(s).toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/ß/g, "ss").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+    .replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim();
+  // one translation can hold several answers: "عليل / مريض", "fantástico (imaginario)", "a, b" → each is a right answer
+  const variants = term => { const h = head(term), out = new Set([h]);
+    const noBr = h.replace(/\s*[(（][^)）]*[)）]\s*/g, " ").trim(); if (noBr) out.add(noBr);
+    noBr.split(/\s*(?:\/|,|،|;|؛|\||\bor\b|\bou\b| أو )\s*/).map(x => x.trim()).filter(x => x.length).forEach(x => out.add(x));
+    return [...out].filter(x => norm(x)); };
+  // best score of one heard phrase against one answer: whole phrase, any run of words of the same length, or the answer said inside a longer phrase
+  const scoreOne = (heard, target) => { const a = norm(heard), b = norm(target); if (!a || !b) return 0;
+    if (a === b) return 100; if (b.length >= 2 && (a.includes(b) || (b.includes(a) && a.length >= Math.max(2, b.length * .8)))) return 95;
+    let best = sim(a, b); const aw = a.split(" "), n = Math.max(1, b.split(" ").length);
+    for (let k = n - 1; k <= n + 1; k++) if (k > 0) for (let i = 0; i + k <= aw.length; i++) best = Math.max(best, sim(aw.slice(i, i + k).join(" "), b));
+    return best; };
   function lev(a, b) { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]); for (let j = 1; j <= n; j++) d[0][j] = j;
     for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[m][n]; }
   const sim = (a, b) => { a = norm(a); b = norm(b); if (!a || !b) return 0; return Math.round(100 * (1 - lev(a, b) / Math.max(a.length, b.length))); };
@@ -124,7 +138,7 @@
     const L = ALL.find(x => x.code === code), t = v && v.trs && v.trs[code]; if (!L || !t || !t.term) return false;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { tt("🎤 This browser can't listen yet. Please open the site in Chrome.", 6000); if (q) done({ error: "unsupported" }); return false; }
-    const target = head(t.term), esc = x => String(x).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    const targets = variants(t.term), target = targets.length > 1 ? targets.filter(x => !/[(（/,،;]/.test(x)).join(" / ") || head(t.term) : head(t.term), esc = x => String(x).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
     try { if (audio) audio.pause(); speechSynthesis.cancel(); } catch (e) {}
     const r = new SR(); r.lang = L.tts_lang; r.maxAlternatives = 5; r.interimResults = false; r.continuous = false;
     tt(`🎤 Say it now: <b lang="${code}" dir="${L.dir}">${esc(target)}</b>`);
@@ -136,7 +150,7 @@
       got = true;
       const alts = [...e.results[0]].map(a => a.transcript.trim()).filter(Boolean);
       let best = 0, heard = alts[0] || "";
-      alts.forEach(a => { const sc = Math.max(sim(a, target), ...a.split(/\s+/).map(w => sim(w, target))); if (sc > best) { best = sc; heard = a; } });
+      alts.forEach(a => targets.forEach(tg => { const sc = scoreOne(a, tg); if (sc > best) { best = sc; heard = a; } }));
       const head_ = best >= 85 ? "🌟 Great! That sounded right." : best >= 60 ? "🙂 Almost! Listen once more and try again." : "💪 Not yet. Listen first, then try again.";
       if (q) { done({ score: best, heard, ok: best >= 65 }); return; }
       wire(tt(`<div style="font-size:17px">${head_}</div><div style="opacity:.85;font-weight:500;margin-top:4px">I heard: <span lang="${code}" dir="${L.dir}">${esc(heard)}</span> · ${best}%</div>${buttons()}`));
