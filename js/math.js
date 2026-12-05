@@ -192,7 +192,7 @@
 (function () {
   const K = window.MathKit, esc = K.esc;
   const COLS = [["M", 1e9, "#1F6B4A", "millions"], ["HTh", 1e8, "#E8833A", "hundred thousands"], ["TTh", 1e7, "#D9A514", "ten thousands"], ["Th", 1e6, "#8E3B8E", "thousands"], ["H", 1e5, "#D64545", "hundreds"], ["T", 1e4, "#2F6FD6", "tens"], ["O", 1e3, "#2FA36B", "ones"],
-    ["t", 100, "#2F6FD6", "tenths"], ["h", 10, "#D64545", "hundredths"], ["th", 1, "#8E3B8E", "thousandths"]];
+    ["t", 100, "#2F6FD6", "tenths", "0.1"], ["h", 10, "#D64545", "hundredths", "0.01"], ["th", 1, "#8E3B8E", "thousandths", "0.001"]];
   // "2,275,195" → 2275195000 · "2.222" → 2222 · "3,42" → 3420 (a lone comma is a decimal point) — numbers kept in thousandths
   function parseAny(s) { s = String(s || "").trim().replace(/\s+/g, ""); if (!s) return null;
     if (/^\d{1,3}(,\d{3})+(\.\d{1,3})?$/.test(s)) s = s.replace(/,/g, ""); else s = s.replace(",", ".");
@@ -216,7 +216,7 @@
       const first = cols.findIndex(([, v]) => Math.floor(A.n / v) % 10 !== Math.floor(B.n / v) % 10);
       const row = X => `<tr>${cols.map(([k, v, c], i) => { const d = Math.floor(X.n / v) % 10, lead = v > 1000 && X.n < v, pad = v < 1000 && COLS.findIndex(z => z[0] === k) - 6 > X.dp;
           return `${k === "t" ? `<td style="font-weight:800">.</td>` : ""}<td style="color:${lead ? "transparent" : pad ? "#B6BFCC" : c};${i === first ? "background:#FFF6DA;outline:3px solid #E0B84A" : ""}">${lead ? "" : d}${pad ? "<sup style='font-size:.5em'>+</sup>" : ""}</td>`; }).join("")}</tr>`;
-      return `<table class="m-pv"><tr>${cols.map(([k, , c]) => `${k === "t" ? "<th></th>" : ""}<th style="color:${c}">${k}</th>`).join("")}</tr>${row(A)}${row(B)}</table>
+      return `<table class="m-pv"><tr>${cols.map(([k, , c, nm, lab]) => `${k === "t" ? "<th></th>" : ""}<th style="color:${c}" title="${nm}">${lab || k}</th>`).join("")}</tr>${row(A)}${row(B)}</table>
         <p class="m-num" style="font-size:1.9rem">${esc(show(A.n, A.dp))} ${esc(K.cmpSign(A.n, B.n))} ${esc(show(B.n, B.dp))}</p><p class="m-fb ok">${why(A, B)}</p>${dp && A.dp !== B.dp ? `<p class="m-hint">Grey zeros with + were added so both numbers have the same places after the point.</p>` : ""}`; }
   K.lineUpHTML = (sa, sb) => { const A = parseAny(sa), B = parseAny(sb); return A && B ? render(A, B) : ""; };
   K.parseAny = parseAny;
