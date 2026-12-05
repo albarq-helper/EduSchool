@@ -486,7 +486,7 @@
     { href: "studio.html", icon: "drama", label: "Director's Studio", cls: "a-coral", desc: "Parents: turn your student's stories into a script, a storyboard and a movie.", show: m => m.words.length >= 2 && !!(window.App && App.profile && App.profile.role === "teacher") }];
   const actsFor = m => ACTS.filter(a => a.show(m));
   function setBar(set, words, questions) {
-    const here = location.pathname.split("/").pop();
+    const here = (location.pathname.split("/").pop() || "index").replace(/(\.html)?$/, ".html");
     const I = n => (window.icon ? window.icon(n, 16) : "");
     const m = { words, questions, hasSongs: !!window.HAS_SONGS, lessonCount: set.lesson_count || 0, set };
     const lessonExam = here === "lessons.html" && new URLSearchParams(location.search).has("exam");
@@ -534,7 +534,7 @@
     window.HAS_PICS = words.filter(w => w.real).length >= 6;
     document.documentElement.lang = set.language || "en";
     window.HAS_SONGS = got.hasSongs; window.SET_LESSONS = got.lessons;
-    const here = location.pathname.split("/").pop();
+    const here = (location.pathname.split("/").pop() || "index").replace(/(\.html)?$/, ".html");
     if (here === "exam.html" && set.lesson_count && words.length < 4) { location.replace(`lessons.html?set=${set.id}&exam=1`); return; }
     setBar(set, words, questions);
     const eb = document.getElementById("setEyebrow");

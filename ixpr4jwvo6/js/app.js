@@ -24,7 +24,7 @@
     if (document.getElementById("appbar")) return;
     const I = (n) => (window.icon ? window.icon(n, 18) : "");
     const home = profile.role === "teacher" ? "teacher.html" : "student.html";
-    const here = location.pathname.split("/").pop() || "index.html";
+    const here = (location.pathname.split("/").pop() || "index").replace(/(\.html)?$/, ".html");
     const name = profile.full_name || user.email;
     const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
     const link = (href, ic, label) => `<a href="${href}" class="${here === href ? "on" : ""}" ${here === href ? 'aria-current="page"' : ""}>${I(ic)}<span>${label}</span></a>`;
