@@ -57,6 +57,9 @@ table.m-t{width:100%;border-collapse:collapse}table.m-t th,table.m-t td{padding:
 table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv th{font:800 .72rem var(--f-body);padding:4px 10px;color:var(--muted)}table.m-pv td{padding:4px 14px;text-align:center;border-bottom:1px solid var(--rule)}
 .m-br{display:flex;align-items:center;flex-wrap:wrap;gap:0}.m-br .bx{background:#262E57;color:#fff;font:800 1.3rem var(--f-display);padding:12px 18px;border-radius:10px}.m-br .rows{display:grid;height:150px;align-content:space-between;font:700 .98rem var(--f-body)}.m-br .rows>div{display:flex;align-items:center;gap:6px}
 .m-line{max-width:640px}
+.m-chip{display:inline-flex;gap:6px;align-items:center;border:2px solid var(--rule);border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer;background:var(--sheet)}.m-opt.pick{border-color:#2F6FD6;background:#EAF1FD}
+.m-prog{display:block;height:8px;border-radius:999px;background:var(--chip,#EEF1F6);overflow:hidden}.m-prog b{display:block;height:100%;background:#2F6FD6}.m-rv{margin:6px 0}.m-rv .m-svg{max-width:300px}.m-rv .m-opts,.m-rv .m-tiles{display:none}
+
 .m-abtn{display:grid;grid-template-columns:repeat(7,1fr);gap:0;padding:0 3.23%}.m-abtn span{display:flex;gap:3px;justify-content:center}.m-abtn button{font:800 1rem var(--f-body);width:28px;height:28px;border-radius:50%;border:2px solid var(--c);background:#fff;color:var(--c);cursor:pointer;padding:0}
 .m-tix{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:800 1.05rem var(--f-display)}.m-tix span{background:#FFF6DA;border:2px dashed #D9A514;border-radius:10px;padding:6px 10px}.m-tix span.q{background:#FBE7E5;border-color:#D64545;min-width:70px;text-align:center}.m-tix b{color:var(--muted)}
 .m-bars2{display:grid;gap:8px;max-width:620px}.m-bar2{border:2.5px solid var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);border-radius:8px;padding:8px 10px;font:800 .9rem var(--f-body);color:var(--c);white-space:nowrap;overflow:visible}
@@ -79,10 +82,76 @@ table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv 
   const ansText = qq => { const f = qq.fmt || K.fmt; return String(qq.show || (typeof qq.a === "number" ? f(qq.a) : Array.isArray(qq.a) ? qq.a.map(f).join(" + ") : qq.a)); };
   const plainQ = qq => qq.q.replace(/<svg[\s\S]*?<\/svg>/g, "[picture]").replace(/<input[^>]*>/g, "___").replace(/<\/(p|div)>/g, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 290);
 
+  let TIMER = null, RUN = 0;
+  const every = (fn, ms) => { clearInterval(TIMER); TIMER = setInterval(fn, ms); };
+  // ================= 📝 Math exam: a whole unit (or both), like the English Mastery exam =================
+  const PARTC = new Set(["wmystery", "wpop", "wbar", "wrword", "rword", "wseq", "wmore", "branch", "wbranch"]);
+  const PART = { A: { t: "Part A · Multiple choice", pts: 1 }, B: { t: "Part B · Short answer", pts: 2 }, C: { t: "Part C · Problem solving", pts: 3 } };
+  const grade = p => p >= 95 ? "A+" : p >= 90 ? "A" : p >= 80 ? "B" : p >= 70 ? "C" : p >= 60 ? "D" : "Keep practising";
+  function pools(unitIds) { // every question maker of the chosen units, sorted into Part A / B / C and by lesson
+    const out = []; K.UNITS.filter(u => unitIds.includes(u.id)).forEach(u => u.lessons.forEach(l => { const M_ = LS[l.id]; if (!M_) return;
+      [...new Set([...M_.mix, ...M_.test])].forEach(k => { const s = K.Q[k](); out.push({ k, lesson: l.id, skill: s.skill, part: PARTC.has(k) ? "C" : s.kind === "mc" ? "A" : "B" }); }); })); return out; }
+  function buildExam(unitIds, len, onlyKinds) {
+    let P_ = pools(unitIds); if (onlyKinds) P_ = P_.filter(p => onlyKinds.has(p.k)); if (!P_.length) return [];
+    const plan = len === "full" ? { A: 12, B: 12, C: 6 } : len === 20 ? { A: 9, B: 8, C: 3 } : { A: 5, B: 4, C: 1 };
+    if (unitIds.length > 1 && len === "full") Object.keys(plan).forEach(k => plan[k] = Math.round(plan[k] * 4 / 3));
+    const qs = [];
+    for (const part of ["A", "B", "C"]) { let pool = P_.filter(p => p.part === part); if (!pool.length) continue; const byL = {}; pool.forEach(p => (byL[p.lesson] = byL[p.lesson] || []).push(p));
+      const ls = K.shuffle(Object.keys(byL)); for (let i = 0; i < plan[part]; i++) { const p = K.pick(byL[ls[i % ls.length]]); qs.push(Object.assign({ part, lesson: p.lesson, k: p.k }, K.Q[p.k]())); } }
+    if (onlyKinds && qs.length < 5) while (qs.length < Math.min(10, P_.length * 2)) { const p = K.pick(P_); qs.push(Object.assign({ part: p.part, lesson: p.lesson, k: p.k }, K.Q[p.k]())); }
+    return qs; }
+  async function exam() {
+    const UN = { u1: "Unit 1 · Whole numbers", u2: "Unit 2 · Decimals" };
+    $("hd").innerHTML = `<div style="font:700 .9rem var(--f-body);color:var(--muted)"><a href="math.html" style="color:#2F6FD6">🔢 Math</a> › Exam</div><h1>📝 Math exam</h1><p>A whole unit in one exam, like the school's comprehensive assessment: <b>Part A</b> multiple choice (1 point each), <b>Part B</b> short answers (2 points), <b>Part C</b> problem solving (3 points). You see your answers and the explanations at the end.</p>`;
+    $("main").innerHTML = `<div class="m-box"><h2>Exam settings</h2>
+      <div class="m-row"><b style="min-width:70px">Units</b>${[["u1", UN.u1], ["u2", UN.u2], ["all", "Both units"]].map(([v, t], i) => `<label class="m-chip"><input type="radio" name="xu" value="${v}" ${i === 2 ? "checked" : ""}> ${t}</label>`).join("")}</div>
+      <div class="m-row"><b style="min-width:70px">Length</b>${[["10", "10 questions"], ["20", "20 questions"], ["full", "Full exam"]].map(([v, t], i) => `<label class="m-chip"><input type="radio" name="xl" value="${v}" ${i === 2 ? "checked" : ""}> ${t}</label>`).join("")}</div>
+      <div class="m-row"><b style="min-width:70px">Timer</b><label class="m-chip"><input type="checkbox" id="xT"> ⏱️ Timed (about 35 seconds a question, like the Wayground quiz)</label></div>
+      <div class="m-row"><button class="btn primary" type="button" id="xGo">📝 Start a new exam</button><button class="btn" type="button" id="xMis">🔁 My mistakes only</button></div><p class="m-hint" id="xMsg"></p></div><div id="xHist"></div>`;
+    const sel = () => { const u = document.querySelector("[name=xu]:checked").value, l = document.querySelector("[name=xl]:checked").value; return { units: u === "all" ? ["u1", "u2"] : [u], len: l === "full" ? "full" : +l, label: (u === "all" ? "Both units" : UN[u]) + " · " + (l === "full" ? "full exam" : l + " questions") }; };
+    $("xGo").onclick = () => { const s = sel(); run(buildExam(s.units, s.len), s.label, $("xT").checked); };
+    $("xMis").onclick = async () => { const s = sel(); $("xMsg").textContent = "Finding your mistakes…";
+      const { data } = await C.from("math_answers").select("skill,ok,created_at").eq("user_id", P.id).neq("mode", "play").order("created_at", { ascending: false }).limit(400);
+      const seen = {}, wrong = new Set(); (data || []).forEach(r => { if (seen[r.skill]) return; seen[r.skill] = 1; }); (data || []).filter(r => !r.ok).forEach(r => wrong.add(r.skill));
+      const kinds = new Set(pools(s.units).filter(p => wrong.has(p.skill)).map(p => p.k));
+      if (!kinds.size) { $("xMsg").textContent = "No mistakes saved for these units yet. 🎉 Take a new exam or practise first."; return; }
+      run(buildExam(s.units, s.len, kinds), s.label + " · my mistakes", $("xT").checked); };
+    examHistory($("xHist"));
+  }
+  function run(QS, label, timed) {
+    const tid = (crypto.randomUUID && crypto.randomUUID()) || null, res = [], run_ = ++RUN; let i = 0, left = timed ? Math.round(QS.length * 35) : 0;
+    const total = QS.reduce((a, q) => a + PART[q.part].pts, 0);
+    const end = () => { clearInterval(TIMER); RUN++; while (res.length < QS.length) { const qq = QS[res.length]; res.push({ qq, ans: "", ok: false }); }
+      const got = res.reduce((a, r) => a + (r.ok ? PART[r.qq.part].pts : 0), 0), pct = Math.round(got / total * 100);
+      const byPart = ["A", "B", "C"].filter(p => res.some(r => r.qq.part === p)).map(p => { const rs = res.filter(r => r.qq.part === p); return `<span>${PART[p].t.split(" · ")[0]}: ${rs.filter(r => r.ok).length} / ${rs.length}</span>`; }).join("");
+      const sk = {}; res.forEach(r => { const s = sk[r.qq.skill] = sk[r.qq.skill] || [0, 0]; s[1]++; if (r.ok) s[0]++; });
+      $("main").innerHTML = `<div class="m-box"><h2>📝 ${esc(label)}</h2><p class="m-num">${got} / ${total} points · ${pct}%</p><p class="m-big">Grade: ${grade(pct)} ${pct >= 90 ? "🏆" : pct >= 70 ? "🌟" : "💪"}</p><div class="m-score">${byPart}</div>
+        <h3>By skill</h3><div class="m-bars">${Object.entries(sk).map(([k, [o, n]]) => { const p = Math.round(o / n * 100); return `<div class="m-bar"><span>${esc(ALLSK[k] || k)}</span><i><b style="width:${p}%;background:${p >= 80 ? "#2FA36B" : p >= 50 ? "#E0B84A" : "#D64545"}"></b></i><span>${o}/${n}</span></div>`; }).join("")}</div>
+        <div class="m-row">${res.some(r => !r.ok) ? `<button class="btn primary" type="button" id="xRe">🔁 Retake my mistakes from this exam</button>` : ""}<button class="btn" type="button" id="xNew">📝 Back to exams</button></div>
+        <h3>Review</h3>${res.map((r, k) => `<div class="m-step" style="margin-top:8px;${r.ok ? "" : "border-left:5px solid #D64545"}"><p style="margin:0;font-weight:800">${k + 1}. ${r.ok ? "✅" : "❌"} <span class="m-hint" style="display:inline">${PART[r.qq.part].t} · ${PART[r.qq.part].pts} pt${PART[r.qq.part].pts > 1 ? "s" : ""}</span></p><div class="m-rv">${r.qq.q.replace(/<input[^>]*>/g, "___")}</div><p style="margin:0">Your answer: <b>${esc(r.ans || "—")}</b>${r.ok ? "" : ` · Right answer: <b>${esc(ansText(r.qq))}</b>`}</p><p class="m-hint" style="margin:0">${r.qq.why}</p></div>`).join("")}</div>`;
+      const re = $("xRe"); if (re) re.onclick = () => run(res.filter(r => !r.ok).map(r => Object.assign({ part: r.qq.part, lesson: r.qq.lesson, k: r.qq.k }, K.Q[r.qq.k]())), label + " · retake", timed);
+      $("xNew").onclick = exam; scrollTo(0, 0); };
+    const nextQ = () => { if (run_ !== RUN) return; if (i >= QS.length) return end(); const qq = QS[i], newPart = !i || QS[i - 1].part !== qq.part;
+      $("main").innerHTML = `<div class="m-box"><div class="m-row" style="justify-content:space-between"><h2>${PART[qq.part].t}</h2><span class="m-row"><span class="m-hint" style="margin:0">Question ${i + 1} of ${QS.length} · ${PART[qq.part].pts} point${PART[qq.part].pts > 1 ? "s" : ""}</span>${left ? `<span class="m-timer" id="xClock"></span>` : ""}</span></div>
+        <i class="m-prog"><b style="width:${Math.round(i / QS.length * 100)}%"></b></i>${newPart && i ? `<p class="m-fb ok">➡️ Now ${PART[qq.part].t}.</p>` : ""}<div id="qq"></div><div class="m-row"><button class="btn primary" type="button" id="qNext" hidden>${i < QS.length - 1 ? "Next question ▸" : "Finish the exam"}</button></div></div>`;
+      ask($("qq"), qq, (good, ans, sec) => { res.push({ qq, ans: String(ans), ok: good });
+        saveRow({ lesson: qq.lesson, exam: label.slice(0, 60), skill: qq.skill, mode: "exam", question: plainQ(qq), answer: String(ans).slice(0, 120), correct: ansText(qq).slice(0, 120), ok: good, points: good ? PART[qq.part].pts : 0, seconds: sec, test_id: tid });
+        const b = $("qNext"); b.hidden = false; b.disabled = false; b.onclick = () => { i++; nextQ(); }; b.focus(); }, true); };
+    if (!QS.length) { $("xMsg").textContent = "No questions found."; return; }
+    if (left) every(() => { left--; const c = $("xClock"); if (c) c.textContent = `⏱️ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; if (left <= 0) end(); }, 1000);
+    scrollTo(0, 0); nextQ(); }
+  async function examHistory(host) {
+    const { data } = await C.from("math_answers").select("user_id,test_id,exam,ok,points,created_at").eq("mode", "exam").order("created_at", { ascending: false }).limit(2000);
+    if (!data || !data.length) return; const ex = {}; data.forEach(r => { const t = ex[r.test_id] = ex[r.test_id] || { user: r.user_id, exam: r.exam, at: r.created_at, got: 0, n: 0, ok: 0 }; t.n++; t.got += r.points; if (r.ok) t.ok++; if (r.created_at < t.at) t.at = r.created_at; });
+    const ids = [...new Set(Object.values(ex).map(e => e.user))], { data: ps } = await C.from("profiles").select("id,full_name").in("id", ids), nm = id => id === P.id ? "Me" : ((ps || []).find(p => p.id === id) || {}).full_name || "Student";
+    host.innerHTML = `<div class="m-box" style="margin-top:12px"><h2>📚 Exam history</h2><table class="m-t"><tr><th>When</th>${ids.length > 1 || ids[0] !== P.id ? "<th>Who</th>" : ""}<th>Exam</th><th>Answered</th><th>Points</th></tr>${Object.values(ex).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 40).map(e => `<tr><td>${new Date(e.at).toLocaleString()}</td>${ids.length > 1 || ids[0] !== P.id ? `<td>${esc(nm(e.user))}</td>` : ""}<td>${esc(e.exam)}</td><td>${e.ok} / ${e.n} right</td><td><b>${e.got}</b></td></tr>`).join("")}</table></div>`; }
+
+  if (q.get("exam")) { exam(); return; }
+
   // ================= the lesson list =================
   if (!LID) {
     $("hd").innerHTML = `<span class="eyebrow">Mathematics · Grade 5</span><h1>🔢 Math</h1><p>Every lesson has the same six tabs: 🎬 Show me, 📘 Examples, 🎮 Play, ✏️ Practice, 🏁 Test and 📊 Progress. The pictures are the ones from the school booklet.</p>`;
-    $("main").innerHTML = K.UNITS.map(u => `<h2 class="m-unit">${esc(u.t)}</h2><div class="m-ls">${u.lessons.map(l => LS[l.id] ? `<a class="m-card" href="?l=${l.id}"><span class="em">${l.e}</span><b>${esc(l.t)}</b><small>${esc(l.sub)}</small></a>` : `<div class="m-card soon"><span class="st">coming next</span><span class="em">${l.e}</span><b>${esc(l.t)}</b><small>${esc(l.sub)}</small></div>`).join("")}</div>`).join("");
+    $("main").innerHTML = `<a class="m-card" href="?exam=1" style="margin-bottom:6px;background:#EAF1FD;border-color:#2F6FD6"><span class="em">📝</span><b>Math exam</b><small>A whole unit (or both) in one exam: Part A, B and C, like the school's comprehensive assessment. Score, grade and review.</small></a>` + K.UNITS.map(u => `<h2 class="m-unit">${esc(u.t)}</h2><div class="m-ls">${u.lessons.map(l => LS[l.id] ? `<a class="m-card" href="?l=${l.id}"><span class="em">${l.e}</span><b>${esc(l.t)}</b><small>${esc(l.sub)}</small></a>` : `<div class="m-card soon"><span class="st">coming next</span><span class="em">${l.e}</span><b>${esc(l.t)}</b><small>${esc(l.sub)}</small></div>`).join("")}</div>`).join("");
     if (P.role === "teacher") students($("main"));
     return;
   }
@@ -90,13 +159,11 @@ table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv 
   $("hd").innerHTML = `<div style="font:700 .9rem var(--f-body);color:var(--muted)"><a href="math.html" style="color:#2F6FD6">🔢 Math</a> › ${esc(L.unit.t)}</div><h1>${L.e} ${esc(L.t)}</h1>`;
   const TABS = [["show", "🎬 Show me"], ["ex", "📘 Examples"], ["play", "🎮 Play"], ["practice", "✏️ Practice"], ["test", "🏁 Test"], ["prog", "📊 Progress"]];
   $("main").innerHTML = `<div class="m-tabs" role="tablist">${TABS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}">${t}</button>`).join("")}</div><div id="tab"></div>`;
-  let TIMER = null, RUN = 0;
-  const every = (fn, ms) => { clearInterval(TIMER); TIMER = setInterval(fn, ms); };
   function tab(k) { clearInterval(TIMER); RUN++; document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === k)); history.replaceState(null, "", `?l=${LID}&t=${k}`); ({ show, ex, play, practice, test, prog })[k](); }
   $("main").querySelector(".m-tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) tab(b.dataset.tab); };
 
   // ================= one question card: type · mc · multi · build =================
-  function ask(host, qq, done) {
+  function ask(host, qq, done, quiet) {
     const t0 = Date.now(); let over = false;
     const ctl = qq.kind === "mc" ? `<div class="m-opts">${qq.opts.map(o => `<button class="m-opt" type="button" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`
       : qq.kind === "build" ? `<div class="m-tray" id="bTray"><span class="m-hint">Tap the tiles below…</span></div><div class="m-tiles" id="bBank">${qq.tiles.map((t, i) => `<button type="button" class="m-tl" data-i="${i}">${esc(t)}</button>`).join("")}</div><div class="m-row"><button class="btn primary" type="button" id="qOk">Check</button><button class="btn small" type="button" id="bUndo">↩ Undo</button></div>`
@@ -104,10 +171,11 @@ table.m-pv{border-collapse:collapse;font:800 1.6rem var(--f-display)}table.m-pv 
       : `<div class="m-row"><button class="btn primary" type="button" id="qOk">Check</button></div>`;
     host.innerHTML = `${qq.q}${ctl}<div id="qFb"></div>`;
     const finish = (ok, ans) => { if (over) return; over = true; host.querySelectorAll("input,button").forEach(x => x.disabled = true);
+      if (quiet) { host.querySelectorAll(".ok,.no").forEach(x => x.classList.remove("ok", "no")); $("qFb").innerHTML = `<p class="m-hint">✔️ Answer saved.</p>`; return done(ok, ans, Math.round((Date.now() - t0) / 1000)); }
       $("qFb").innerHTML = `<p class="m-fb ${ok ? "ok" : "no"}">${ok ? "✅ Correct!" : `❌ Not quite. The answer is <b>${esc(ansText(qq))}</b>.`} ${qq.why}</p>`;
       done(ok, ans, Math.round((Date.now() - t0) / 1000)); };
     const hint = t => { $("qFb").innerHTML = `<p class="m-hint">${t}</p>`; };
-    if (qq.kind === "mc") { host.querySelector(".m-opts").onclick = e => { const b = e.target.closest("[data-o]"); if (!b || over) return; const ok = b.dataset.o === qq.a; b.classList.add(ok ? "ok" : "no"); if (!ok) host.querySelectorAll(".m-opt").forEach(x => { if (x.dataset.o === qq.a) x.classList.add("ok"); }); finish(ok, b.dataset.o); }; return; }
+    if (qq.kind === "mc") { host.querySelector(".m-opts").onclick = e => { const b = e.target.closest("[data-o]"); if (!b || over) return; const ok = b.dataset.o === qq.a; b.classList.add(ok ? "ok" : "no"); if (!ok) host.querySelectorAll(".m-opt").forEach(x => { if (x.dataset.o === qq.a) x.classList.add("ok"); }); finish(ok, b.dataset.o); if (quiet) b.classList.add("pick"); }; return; }
     let picked = [];
     if (qq.kind === "build") { const drawT = () => { $("bTray").innerHTML = picked.length ? picked.map((i, k) => `<button type="button" class="m-tl on" data-k="${k}">${esc(qq.tiles[i])}</button>`).join("") : `<span class="m-hint">Tap the tiles below…</span>`; host.querySelectorAll("#bBank [data-i]").forEach(b => b.style.visibility = picked.includes(+b.dataset.i) ? "hidden" : ""); };
       $("bBank").onclick = e => { const b = e.target.closest("[data-i]"); if (!b || over) return; picked.push(+b.dataset.i); drawT(); };
