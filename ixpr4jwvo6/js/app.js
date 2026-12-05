@@ -45,12 +45,39 @@
       @media (max-width:760px){#appbar nav a span{display:none}#appbar .nm{display:none}}`;
     document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
     document.body.insertAdjacentHTML("afterbegin", `<div id="appbar" role="banner"><a class="brand" href="${home}" aria-label="EduNova home"><img src="assets/brand/icon.svg" alt="" width="32" height="32"><span>EduNova<small>Discover · Learn · Grow</small></span></a>
-      <nav aria-label="Main">${link(home, "house", "Home")}${link("library.html", "library", "Library")}${link("characters.html", "drama", "Characters")}${link("levels.html", "chart-column", "My level")}${link("read.html", "book-open", "Read")}${link("write.html", "pencil", "Write")}${link("think.html", "lightbulb", "Think")}${link("social.html", "users", "Social")}${link("topics.html", "layout-grid", "Topics")}${profile.role === "teacher" ? link("mysets.html", "layers", "My sets") + link("quotes.html", "users", "Who said it") + link("effects.html", "sparkles", "Effects") : ""}${profile.is_admin ? link("admin.html", "shield-check", "Admin") : ""}</nav>
+      <nav aria-label="Main">${link(home, "house", "Home")}${link("library.html", "library", "Library")}${link("characters.html", "drama", "Characters")}${link("levels.html", "chart-column", "My level")}${link("read.html", "book-open", "Read")}${link("write.html", "pencil", "Write")}${link("think.html", "lightbulb", "Think")}${link("social.html", "users", "Social")}${link("topics.html", "layout-grid", "Topics")}${profile.role === "teacher" ? link("mysets.html", "layers", "My sets") + link("quotes.html", "users", "Who said it") + link("effects.html", "sparkles", "Effects") + link("activity.html", "activity", "Activity") : ""}${profile.is_admin ? link("admin.html", "shield-check", "Admin") : ""}</nav>
       <span class="me"><a class="mel${here === "profile.html" ? " on" : ""}" href="profile.html" title="My profile and password"><span class="av" aria-hidden="true">${esc(initials)}</span><span class="nm">${esc(name)}</span></a>${profile.role === "teacher" ? '<span class="role">Teacher</span>' : ""}
       <button type="button" id="signOut">${I("log-out")}<span>Sign out</span></button></span></div>`);
     document.getElementById("signOut").onclick = async () => { await client.auth.signOut(); location.href = "index.html"; };
   }
 
+
+  // Activity log: one row per page opened (page, set, device, IP via the server), kept up to date with the time spent.
+  function deviceInfo() {
+    const ua = navigator.userAgent || "", touch = navigator.maxTouchPoints > 1;
+    const os = /iPad/.test(ua) || (/Macintosh/.test(ua) && touch) ? "iPad" : /iPhone/.test(ua) ? "iPhone" : /Android/.test(ua) ? (/Mobile/.test(ua) ? "Android phone" : "Android tablet")
+      : /Windows/.test(ua) ? "Windows" : /Macintosh/.test(ua) ? "Mac" : /CrOS/.test(ua) ? "Chromebook" : /Linux/.test(ua) ? "Linux" : "Other";
+    const browser = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /FxiOS|Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "Other";
+    let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    return { os, browser, screen: `${screen.width}×${screen.height}`, window: `${innerWidth}×${innerHeight}`, lang: navigator.language || "", tz,
+      touch, standalone: !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches) };
+  }
+  async function track() {
+    try {
+      let sid = sessionStorage.getItem("en_sid"); if (!sid) { sid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); sessionStorage.setItem("en_sid", sid); }
+      const page = (location.pathname.split("/").pop() || "index").replace(/(\.html)?$/, ".html");
+      const q = new URLSearchParams(location.search), setId = q.get("set") || q.get("id");
+      const { data: id } = await client.rpc("log_visit", { p_page: page, p_query: location.search.slice(0, 500), p_title: document.title.slice(0, 200),
+        p_set: /^[0-9a-f-]{36}$/i.test(setId || "") ? setId : null, p_session: sid, p_device: deviceInfo() });
+      if (!id) return;
+      let active = 0, last = Date.now(); const visible = () => document.visibilityState === "visible";
+      const tick = () => { const n = Date.now(); if (visible()) active += Math.min(n - last, 60000); last = n; };
+      const send = () => { tick(); client.rpc("touch_visit", { p_id: id, p_seconds: Math.round(active / 1000) }).then(() => {}, () => {}); };
+      setInterval(send, 30000);
+      document.addEventListener("visibilitychange", () => { if (visible()) last = Date.now(); else send(); });
+      addEventListener("pagehide", send);
+    } catch (e) {}
+  }
   // Call on every protected page. Resolves with the profile, or redirects to the sign-in page.
   async function requireUser(opts = {}) {
     if (!client) { setupNotice(); throw new Error("not configured"); }
@@ -58,6 +85,7 @@
     if (!p) { location.replace("index.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search)); throw new Error("signed out"); }
     if (opts.role && p.role !== opts.role) { location.replace(p.role === "teacher" ? "teacher.html" : "student.html"); throw new Error("wrong role"); }
     if (opts.bar !== false) topBar();
+    if (!window.__MOCK_SUPABASE__) track();
     return p;
   }
 

@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Student activity · EduNova</title><link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml"><link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E3A6B">
+<meta name="description" content="EduNova — Discover. Learn. Grow. Interactive lessons, practice, games and exams for every subject and grade."><meta property="og:site_name" content="EduNova"><meta property="og:image" content="https://edunova-academy.github.io/EduSchool/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/app.css?v=20261205n">
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205q"></script>
+<style>
+.ac{max-width:1180px;margin:0 auto;display:grid;gap:18px}
+.ac .topb{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}
+.ac .topb .ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ac h2{margin:0;font:800 1.1rem var(--f-display,system-ui);display:flex;align-items:center;gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.tile{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.tile b{display:block;font:800 1.6rem var(--f-display,system-ui);color:var(--ink);line-height:1.1}
+.tile span{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tile small{display:block;color:var(--muted);margin-top:2px}
+.live{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#1E7F4F}.live::before{content:"";width:10px;height:10px;border-radius:50%;background:#22A55B;box-shadow:0 0 0 4px #22A55B33}
+.days{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:10px;overflow-x:auto}
+.days div{flex:1 0 26px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.72rem;color:var(--muted);height:100%;justify-content:flex-end}
+.days i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--accent,#2350B0);min-height:2px}
+.days em{font-style:normal;font-weight:700;color:var(--ink)}
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
+.tbl th{text-align:left;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px;border-bottom:1px solid var(--rule);white-space:nowrap}
+.tbl td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.tbl tr.day td{background:var(--paper,#F3F6FB);font-weight:800;color:var(--ink)}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--accent-soft,#E6ECFB);color:var(--accent,#2350B0);font-weight:700;font-size:.78rem;white-space:nowrap}
+.muted2{color:var(--muted);font-size:.82rem}
+.good{color:#1E7F4F;font-weight:800}.mid{color:#A86A00;font-weight:800}.low{color:#B8322A;font-weight:800}
+</style>
+</head><body>
+<div class="wrap ac">
+  <div class="topb">
+    <div><span class="eyebrow">Parent / teacher</span><h1 style="margin:2px 0 0">Student activity</h1><p class="muted" style="margin:4px 0 0">Every page your student opens, how long they stay, what they score, and from which device and network.</p></div>
+    <div class="ctl"><select id="stu" aria-label="Student"></select>
+      <select id="range" aria-label="Period"><option value="1">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="3650">All time</option></select>
+      <button class="btn" id="refresh" type="button"><i data-i="activity"></i>Refresh</button></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="card"><h2><i data-i="clock"></i>Time spent per day</h2><div class="days" id="days"></div></div>
+  <div class="card"><h2><i data-i="trophy"></i>Results</h2><div class="scroll"><table class="tbl" id="res"></table></div></div>
+  <div class="card"><h2><i data-i="monitor"></i>Devices and networks</h2><div class="scroll"><table class="tbl" id="dev"></table></div></div>
+  <div class="card"><h2><i data-i="eye"></i>Visit log</h2><div class="scroll"><table class="tbl" id="log"></table></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id), E=s=>App.esc(s);
+document.querySelectorAll("[data-i]").forEach(el=>el.insertAdjacentHTML("afterbegin",icon(el.dataset.i,18)));
+const PAGES={"student.html":"Home","teacher.html":"Teacher home","library.html":"Library","set.html":"Set overview","lessons.html":"Lessons","list.html":"Word list","cards.html":"Flashcards","exam.html":"Exam","games.html":"Games","table.html":"Around the table","home.html":"Verb home","spelling.html":"Spelling","quiz.html":"Quiz","songs.html":"Songs & dialogs","story.html":"Story builder","studio.html":"Director's Studio","characters.html":"Characters","levels.html":"My level","placement.html":"Placement test","read.html":"Read","books.html":"Books","write.html":"Write","think.html":"Think","social.html":"Social","topics.html":"Topics","quotes.html":"Who said it","effects.html":"Effects","profile.html":"Profile","body.html":"Body lab","act.html":"Act","egg.html":"Egg","twb.html":"Words","math.html":"Math"};
+const actName=a=>({"lesson-test":"Lesson test","lesson-exam":"Lesson exam","lesson-practice":"Lesson practice"}[a]||String(a||"").replace(/[-_]/g," ").replace(/^./,c=>c.toUpperCase()));
+const dur=s=>{s=Math.round(s||0);if(s<60)return s+" s";const m=Math.floor(s/60),h=Math.floor(m/60);return h?`${h} h ${m%60} min`:`${m} min`;};
+const tm=d=>new Date(d).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
+const dayName=k=>new Date(k+"T12:00:00").toLocaleDateString([], {weekday:"short",day:"numeric",month:"short"});
+const ago=d=>{const s=(Date.now()-new Date(d))/1000;if(s<90)return"just now";if(s<3600)return Math.round(s/60)+" min ago";if(s<86400)return Math.round(s/3600)+" h ago";return Math.round(s/86400)+" days ago";};
+const devName=v=>{const d=v.device||{};return [d.os,d.browser].filter(Boolean).join(" · ")||"Unknown";};
+let C, STU=[], SETS={};
+App.requireUser({role:"teacher"}).then(async me=>{
+  C=App.client;
+  const {data:cls}=await C.from("classes").select("id").eq("teacher_id",me.id);
+  const ids=(cls||[]).map(c=>c.id);
+  const {data:mem}=ids.length?await C.from("class_members").select("student_id, profiles(full_name)").in("class_id",ids):{data:[]};
+  const seen=new Set(); STU=(mem||[]).filter(m=>!seen.has(m.student_id)&&seen.add(m.student_id)).map(m=>({id:m.student_id,name:m.profiles?.full_name||"Student"}));
+  if(!STU.length){$("tiles").innerHTML=`<div class="card" style="grid-column:1/-1">No students in your classes yet.</div>`;return;}
+  $("stu").innerHTML=STU.map(s=>`<option value="${s.id}">${E(s.name)}</option>`).join("");
+  const want=new URLSearchParams(location.search).get("student"); if(want&&STU.some(s=>s.id===want)) $("stu").value=want;
+  $("stu").onchange=$("range").onchange=$("refresh").onclick=load; load(); setInterval(load,60000);
+});
+async function load(){
+  const sid=$("stu").value, days=+$("range").value;
+  const since=new Date(); since.setHours(0,0,0,0); since.setDate(since.getDate()-(days-1));
+  const [{data:L},{data:A}]=await Promise.all([
+    C.from("activity_log").select("*").eq("user_id",sid).gte("at",since.toISOString()).order("at",{ascending:false}).limit(3000),
+    C.from("attempts").select("id,activity,detail,score,total,created_at,set_id").eq("student_id",sid).gte("created_at",since.toISOString()).order("created_at",{ascending:false}).limit(500)]);
+  const log=L||[], att=A||[];
+  const need=[...new Set([...log,...att].map(r=>r.set_id).filter(id=>id&&!SETS[id]))];
+  if(need.length){const {data}=await C.from("study_sets").select("id,title").in("id",need);(data||[]).forEach(s=>SETS[s.id]=s.title);}
+  const {data:lastRow}=await C.from("activity_log").select("last_seen,page,title,set_id,device").eq("user_id",sid).order("last_seen",{ascending:false}).limit(1);
+  const last=(lastRow||[])[0];
+  // tiles
+  const total=log.reduce((a,r)=>a+(r.seconds||0),0), act=new Set(log.map(r=>dayKey(r.at))).size, sessions=new Set(log.map(r=>r.session_id)).size;
+  const devs=new Set(log.map(r=>devName(r)+"|"+(r.device?.screen||""))).size, ips=new Set(log.map(r=>r.ip).filter(Boolean)).size;
+  const scored=att.filter(a=>a.total>0), avg=scored.length?Math.round(100*scored.reduce((s,a)=>s+a.score/a.total,0)/scored.length):null;
+  const online=last&&(Date.now()-new Date(last.last_seen))<120000;
+  const whereNow=last?(PAGES[last.page]||last.page)+(last.set_id&&SETS[last.set_id]?" · "+SETS[last.set_id]:""):"";
+  $("tiles").innerHTML=[
+    ["Status", online?`<span class="live">Online now</span>`:(last?ago(last.last_seen):"Never"), last?(online?"On ":"Last on ")+E(whereNow):""],
+    ["Time spent", dur(total), `${act} active day${act===1?"":"s"}`],
+    ["Pages opened", log.length, `${sessions} session${sessions===1?"":"s"}`],
+    ["Activities done", att.length, avg!=null?`Average score ${avg}%`:"No scores yet"],
+    ["Devices", devs, `${ips} network${ips===1?"":"s"} (IP)`]].map(t=>`<div class="tile"><span>${t[0]}</span><b>${t[1]}</b><small>${t[2]}</small></div>`).join("");
+  // days chart
+  const per={}; log.forEach(r=>{const k=dayKey(r.at);per[k]=(per[k]||0)+(r.seconds||0);});
+  const keys=[]; const n=Math.min(days,31); for(let i=n-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);keys.push(dayKey(d));}
+  const mx=Math.max(60,...keys.map(k=>per[k]||0));
+  $("days").innerHTML=keys.map(k=>`<div title="${dayName(k)}: ${dur(per[k]||0)}"><em>${per[k]?Math.round(per[k]/60):""}</em><i style="height:${Math.round(100*(per[k]||0)/mx)}%"></i>${new Date(k+"T12:00:00").toLocaleDateString([], n>8?{day:"numeric"}:{weekday:"short"})}</div>`).join("")+`<span class="muted2" style="align-self:flex-start;white-space:nowrap">minutes</span>`;
+  // results
+  const cls=p=>p>=80?"good":p>=50?"mid":"low";
+  $("res").innerHTML=att.length?`<tr><th>When</th><th>Activity</th><th>Set</th><th>Score</th></tr>`+att.slice(0,100).map(a=>{const p=a.total?Math.round(100*a.score/a.total):null;
+    return `<tr><td>${dayName(dayKey(a.created_at))} ${tm(a.created_at)}</td><td>${E(actName(a.activity))}${a.detail?`<div class="muted2">${E(a.detail)}</div>`:""}</td><td>${E(SETS[a.set_id]||"")}</td><td>${p==null?"—":`<span class="${cls(p)}">${a.score}/${a.total} (${p}%)</span>`}</td></tr>`;}).join(""):`<tr><td class="muted">No finished activities in this period.</td></tr>`;
+  // devices
+  const D={}; log.forEach(r=>{const k=devName(r)+"|"+(r.device?.screen||"")+"|"+(r.ip||"");const o=D[k]=D[k]||{r,n:0,s:0,first:r.at,last:r.last_seen};o.n++;o.s+=r.seconds||0;if(r.at<o.first)o.first=r.at;if(r.last_seen>o.last)o.last=r.last_seen;});
+  $("dev").innerHTML=log.length?`<tr><th>Device</th><th>Screen</th><th>IP address</th><th>Location</th><th>Visits</th><th>Time</th><th>First seen</th><th>Last seen</th></tr>`+Object.values(D).sort((a,b)=>b.last.localeCompare(a.last)).map(o=>{const d=o.r.device||{};
+    return `<tr><td><b>${E(devName(o.r))}</b>${d.standalone?` <span class="pill">App</span>`:""}<div class="muted2">${E(d.lang||"")}${d.tz?" · "+E(d.tz):""}</div></td><td>${E(d.screen||"")}</td><td><code>${E(o.r.ip||"—")}</code></td><td>${E([o.r.city,o.r.country].filter(Boolean).join(", ")||"—")}</td><td>${o.n}</td><td>${dur(o.s)}</td><td>${dayName(dayKey(o.first))} ${tm(o.first)}</td><td>${ago(o.last)}</td></tr>`;}).join(""):`<tr><td class="muted">No visits in this period.</td></tr>`;
+  // log
+  let cur="", rows="";
+  log.slice(0,500).forEach(r=>{const k=dayKey(r.at); if(k!==cur){cur=k;rows+=`<tr class="day"><td colspan="5">${dayName(k)}</td></tr>`;}
+    rows+=`<tr><td>${tm(r.at)}</td><td><b>${E(PAGES[r.page]||r.page)}</b>${r.set_id&&SETS[r.set_id]?`<div class="muted2">${E(SETS[r.set_id])}</div>`:""}</td><td>${dur(r.seconds)}</td><td>${E(devName(r))}</td><td><code>${E(r.ip||"—")}</code>${r.country?` <span class="muted2">${E(r.country)}</span>`:""}</td></tr>`;});
+  $("log").innerHTML=log.length?`<tr><th>Time</th><th>Page</th><th>Stayed</th><th>Device</th><th>IP</th></tr>`+rows:`<tr><td class="muted">No visits in this period. Visits are recorded from today on.</td></tr>`;
+}
+</script></body></html>
