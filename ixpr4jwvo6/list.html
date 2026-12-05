@@ -1,0 +1,505 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Word list · EduNova</title><link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml"><link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E3A6B">
+<meta name="description" content="EduNova — Discover. Learn. Grow. Interactive lessons, practice, games and exams for every subject and grade."><meta property="og:site_name" content="EduNova"><meta property="og:image" content="https://edunova-academy.github.io/EduSchool/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Naskh+Arabic:wght@600&display=swap">
+<link rel="stylesheet" href="css/app.css?v=20261205n">
+<style>
+:root{--s1:#2347C5;--s2:#C2410C;--s3:#0F766E;--s4:#7C3AED}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--s1:#8FA8FF;--s2:#FF9F6B;--s3:#4FD1C0;--s4:#C4A5FF}}
+:root[data-theme="dark"]{--s1:#8FA8FF;--s2:#FF9F6B;--s3:#4FD1C0;--s4:#C4A5FF}
+.tools{display:flex;flex-direction:column;gap:10px}
+.tools .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools .q{position:relative;flex:1 1 260px}.tools .q .ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}.tools .q input{width:100%;padding-left:36px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--paper)}
+.seg button{border:0;background:transparent;font:700 .9rem var(--f-body);color:var(--muted);padding:9px 14px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.seg button{white-space:nowrap}
+@media (max-width:600px){.seg button{padding:8px 9px;font-size:.84rem}#modes svg{display:none}}
+.seg button[aria-pressed="true"]{background:var(--sheet);color:var(--ink);box-shadow:inset 0 0 0 2px var(--accent);border-radius:11px}
+.toggles{display:flex;gap:6px;flex-wrap:wrap}
+.toggles label{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:.86rem;padding:6px 10px;border:1px solid var(--rule);border-radius:999px;cursor:pointer;background:var(--paper)}
+.toggles label:has(input:checked){background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.toggles input{accent-color:var(--accent)}
+.score{font-weight:700;font-variant-numeric:tabular-nums}
+.syl{font:800 1em var(--f-display);letter-spacing:.01em}
+.c0{color:var(--s1)}.c1{color:var(--s2)}.c2{color:var(--s3)}.c3{color:var(--s4)}
+.syl .dot{color:var(--muted)!important;font-weight:400;margin:0 1px}
+/* shown as the whole word (one colour, no gaps); hover (or tap) opens it into coloured syllables */
+.c0{--to:var(--s1)}.c1{--to:var(--s2)}.c2{--to:var(--s3)}.c3{--to:var(--s4)}
+.syl.anim{display:inline-block;cursor:pointer;transition:transform .25s}
+.syl.anim>span:not(.dot){color:var(--ink);transition:color .45s}
+.syl.anim>.dot{display:inline-block;overflow:hidden;vertical-align:bottom;max-width:0;opacity:0;margin:0;transition:max-width .45s,opacity .45s,margin .45s}
+.syl.anim:is(:hover,:focus-visible,.open)>span:not(.dot){color:var(--to)}
+.syl.anim:is(:hover,:focus-visible,.open)>.dot{max-width:1em;opacity:1;margin:0 2px}
+.syl.anim:is(:hover,:focus-visible,.open){animation:sylPop .5s .15s}
+@keyframes sylPop{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.syl.anim,.syl.anim>span{animation:none!important;transition:none!important}}
+.pills{display:flex;gap:4px;flex-wrap:wrap}
+.pills span{font:700 .78rem var(--f-body);padding:2px 8px;border-radius:999px;border:1.5px solid currentColor}
+
+.pic{background:#fff;border:1px solid var(--rule);border-radius:14px;object-fit:contain;display:block}
+.covered{display:flex;align-items:center;justify-content:center;gap:6px;background:repeating-linear-gradient(45deg,var(--paper),var(--paper) 8px,var(--sheet) 8px,var(--sheet) 16px);border:1.5px dashed var(--rule);border-radius:12px;color:var(--muted);font-weight:700;font-size:.85rem;cursor:pointer}
+.boxes{display:inline-flex;gap:3px;flex-wrap:wrap}.boxes i{width:14px;height:20px;border-bottom:2.5px solid var(--muted);display:inline-block}.boxes i.sp{border:0;width:8px}
+.ans{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ans input{flex:1 1 160px;min-width:0;font:700 1.05rem var(--f-display)}
+.ans textarea{min-height:56px;flex:1 1 220px}
+.res{font-weight:700;font-size:.9rem}.res.ok{color:var(--good)}.res.no{color:var(--bad)}
+input.ok,textarea.ok{border-color:var(--good)!important;background:var(--good-soft)!important}input.no{border-color:var(--bad)!important;background:var(--bad-soft)!important}
+.syn{margin:2px 0 4px;font-size:.9rem}.synw{display:inline-block;margin:0 4px 2px 0;padding:0 8px;border-radius:999px;background:#eef1ff;color:#2f3fbf;font-weight:700}.near{color:var(--muted);font-weight:700;margin-inline-start:2px}.near.ff{color:#8a4b00}.cogs{margin-top:4px}.cog{font-size:.9rem;color:var(--ink)}.cog.ff{color:#8a4b00}.cog small{color:var(--muted);font-weight:600}.sim{display:inline-block;border-radius:999px;padding:0 7px;font:800 .75rem var(--f-body);background:#eef1ff;color:#2f3fbf}.sim[data-s=hi]{background:#e3f6e8;color:#177a3a}.sim[data-s=lo]{background:#fff1dd;color:#9a5b00}.lgf{font-size:.95rem}.rom{color:var(--muted);font-style:italic}.lgh{border:0;background:var(--chip,#eee);border-radius:999px;cursor:pointer;font-size:.85rem;padding:1px 7px;margin-inline-start:4px;vertical-align:middle}.trs{display:flex;flex-direction:column;gap:2px}.mean{line-height:1.45}.ex{color:var(--muted);font-size:.93rem}.tr{font-family:var(--f-ar);font-size:1.12rem;align-self:flex-start;unicode-bidi:plaintext;text-align:start}
+.utag{font:700 .75rem var(--f-body);padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+/* Detail */
+.v-detail{display:flex;flex-direction:column;gap:12px}
+.d{display:grid;grid-template-columns:150px 1fr auto;gap:18px;align-items:start;background:var(--sheet);border:1px solid var(--rule);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.d .pic,.d .covered{width:150px;height:120px}
+.d .w{font-size:1.6rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.d .body{display:flex;flex-direction:column;gap:8px;min-width:0}
+.d .side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.gopp .d{grid-template-columns:90px 1fr;gap:12px}.gopp .d .pic,.gopp .d .covered,.gopp .d .vwrap video{width:90px;height:80px}.gopp .d .side{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}.gopp .d .w{font-size:1.3rem}
+@media (max-width:640px){.d{grid-template-columns:90px 1fr}.d .pic,.d .covered{width:90px;height:80px}.d .vwrap video,.d .vwrap .pic{width:90px!important;height:80px!important}.d .vwrap .vbadge{font-size:10px;padding:2px 6px}.d .side{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}.d .w{font-size:1.3rem}}
+/* Grid */
+.v-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.g{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+.g .pic,.g .covered{width:100%;height:140px}
+.g .w{font-size:1.25rem;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.g .mean{font-size:.92rem}
+/* List */
+.v-list table{width:100%}.v-list td{vertical-align:middle}
+.v-list .pic,.v-list .covered{width:48px;height:48px;border-radius:10px}
+.v-list .w{font-size:1.1rem}
+/* Blocks */
+.v-blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.b{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;cursor:pointer;box-shadow:var(--shadow)}
+.b:hover{border-color:var(--accent)}
+.b .pic,.b .covered{width:100%;aspect-ratio:1;height:auto}
+.b .w{font-size:1.1rem}
+.covers{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.cv-btn{display:inline-flex;align-items:center;gap:5px;font:700 .8rem var(--f-body);padding:5px 10px;border-radius:999px;border:1px dashed var(--rule);background:var(--paper);color:var(--muted);cursor:pointer}
+.cv-btn:hover{border-color:var(--accent);color:var(--accent)}
+.cv-btn[aria-pressed="true"]{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.say{display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;font-size:.9rem}
+.say .lab{font:700 .72rem var(--f-body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.say .resp{font:700 1rem var(--f-display);letter-spacing:.02em}
+.say .resp .stress{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.say .hint{background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:2px 8px;font-size:.84rem}
+.say .hint b{color:var(--warn)}
+.mine{font-size:.92rem;border-left:3px solid var(--rule);padding-left:8px}
+.b .bw{cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+.b .say{justify-content:center}
+.vwrap{position:relative;display:block}.vwrap video{cursor:pointer;background:#fff}.vbadge{position:absolute;left:6px;bottom:6px;background:rgba(27,35,51,.82);color:#fff;font:700 .72rem var(--f-body);padding:3px 8px;border-radius:999px;display:inline-flex;gap:4px;align-items:center;pointer-events:none}.vwrap.playing .vbadge{display:none}
+.d .vwrap,.g .vwrap,.b .vwrap{width:100%}.d .vwrap video{width:150px;height:120px}
+.empty-l{padding:30px;text-align:center;color:var(--muted)}
+@media print{#appbar,#setbar,.tools,.no-print,button.round{display:none!important}.d,.g,.b{box-shadow:none;break-inside:avoid}body{background:#fff}}
+.wgroups{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px;font:700 .78rem var(--f-body)}
+.wgroups .wgl{color:var(--muted);margin-right:2px}
+.wgroups .wg{display:inline-flex;align-items:center;border:1.5px solid var(--rule);border-radius:999px;background:var(--paper);overflow:hidden}
+.wgroups .wg button{border:0;background:transparent;font:700 .78rem var(--f-body);color:var(--ink);padding:3px 8px;cursor:pointer}
+.wgroups .wg button:hover{background:var(--sheet);color:var(--accent)}
+.wgroups .wg a{padding:3px 7px;border-left:1px solid var(--rule);color:var(--muted);text-decoration:none}
+.wgroups .wg a:hover{color:var(--accent);background:var(--sheet)}
+@keyframes wglow{0%,100%{box-shadow:0 0 0 0 transparent}30%{box-shadow:0 0 0 4px var(--accent)}}
+[data-i].hl{animation:wglow 1.2s ease 2;outline:3px solid var(--accent);outline-offset:2px;border-radius:12px}
+@media print{.wgroups{display:none}}
+.idiom{margin-top:8px;border:1.5px dashed var(--rule);border-radius:12px;padding:8px 12px;display:grid;gap:5px;background:var(--paper);font-size:.95rem}
+.idiom .ir{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.idiom .il{font:800 .72rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);min-width:7.5em}
+.idiom .ar{font-size:1.05rem}
+.idiom .sep{color:var(--muted)}
+.partners{margin-top:8px;display:grid;gap:4px;font-size:.92rem}
+.partners .ph{font:800 .72rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.partners .pr{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.partners .pk{font:700 .78rem var(--f-body);color:var(--muted);min-width:9.5em}
+.g .partners .pk{min-width:0;width:100%}
+.partners .pk small{font-weight:600;opacity:.8}
+.partners .pc{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--rule);border-radius:999px;padding:2px 9px;background:var(--sheet);color:var(--ink)}
+.partners .pc b{color:var(--accent)}
+.partners .arr{color:var(--muted);font-weight:800}.partners .pmeter{margin:6px 0}
+.partners a.pc,.partners button.pc{cursor:pointer;text-decoration:none;font:inherit}
+.partners .pcx{border-color:#f59e0b;background:#fffbeb}.partners .prx .pk{color:#b45309}
+.mdq{background:var(--accent-soft);border-radius:12px;padding:8px 10px;display:grid;gap:6px}.mdq p{margin:0}.mdq .pc{justify-self:start;margin-right:6px}
+.mdline{font-size:1rem}.mdok{color:#15803d;font-weight:800}.mdno{color:#b91c1c;font-weight:800}
+.partners a.pc:hover,.partners button.pc:hover{border-color:var(--accent)}
+@media print{.partners .pc{border:0;padding:0 4px}}
+.explore{margin-top:8px}
+.exbar{display:flex;flex-wrap:wrap;gap:6px}
+.exb{display:inline-flex;align-items:center;gap:5px;font:700 .82rem var(--f-body);padding:5px 11px;border-radius:999px;border:1.5px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.exb .n{font-size:.72rem;background:var(--sheet);border-radius:999px;padding:0 6px;color:var(--muted)}
+.exb .chev{color:var(--muted);font-size:.75rem}
+.exb[aria-expanded="true"]{border-color:var(--accent);color:var(--accent);background:var(--sheet)}
+.exbody{margin-top:8px;padding:10px 12px;border:1.5px solid var(--rule);border-radius:12px;background:var(--sheet)}
+.exbody .partners,.exbody .wgroups{margin-top:0}
+.says{display:grid;gap:8px}.say1{display:grid;gap:2px;text-decoration:none;color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:8px 10px;background:var(--paper)}
+.say1:hover{border-color:var(--accent)}.say1 b{font-style:italic}.say1 small{color:var(--muted);font-weight:700}.say1 span{font-size:.9rem}.say1 .lesson{color:var(--good)}
+.agepill{background:#fde2e2;color:#9b1c1c;border-color:#f5b5b5}
+.sense{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;font-size:.85rem}.sense a{color:var(--accent);font-weight:800}
+.sk{font:800 .75rem var(--f-body);border-radius:999px;padding:2px 9px}.sk-main{background:#dcfce7;color:#166534}.sk-exaggeration{background:#fef3c7;color:#92400e}.sk-figurative{background:#ede9fe;color:#5b21b6}
+.mchk{margin:6px 0;font-size:.85rem;background:var(--paper);border:1px dashed var(--rule);border-radius:10px;padding:5px 10px}.mchk summary{cursor:pointer;font-weight:800}.mchk p{margin:4px 0}
+.diffs{display:grid;gap:8px}.dcard{background:var(--sheet);border:1.5px solid var(--rule);border-left:5px solid #f97316;border-radius:12px;padding:8px 12px;display:grid;gap:5px}
+.dcard .dt{font:800 1rem var(--f-display)}.dcard p{margin:0;font-size:.92rem}.dparts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px}
+.dp{display:grid;gap:2px;background:var(--paper);border-radius:10px;padding:6px 8px;font-size:.88rem}.dp.me{background:#fff7ed;border:1px solid #fdba74}.dp b{font-size:.95rem}.dp .ar,.dar{font-size:.88rem;color:var(--muted)}
+.dx{color:#9a3412}.dn{color:var(--muted);font-size:.82rem!important}.linkb{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--accent);cursor:pointer}
+</style>
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205n"></script><script src="js/sets.js?v=20261205s"></script><script src="js/lang.js?v=20261205a"></script><script src="js/syn.js?v=20261128f"></script><script src="js/weather.js?v=20261205a"></script><script src="js/fx.js?v=20261129d"></script><script src="js/speak.js?v=20261128e"></script><script src="js/eggs.js?v=20261128e"></script><script src="js/vendor/jquery.min.js"></script><script src="js/meter.js?v=20261129e"></script><script src="js/tense.js?v=20261130s"></script><script src="js/views.js?v=20261128e"></script>
+<style>
+.pmx-wrap{margin-top:16px}.pmx-wrap h3{margin:0 0 4px;font:800 1.3rem var(--f-display)}.pmx-wrap .hint{margin:0 0 12px}
+.pmx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mcard{--k:0;background:linear-gradient(160deg,var(--c1),var(--c2));border-radius:22px;padding:12px 14px 14px;box-shadow:0 6px 18px #0002;border:3px solid #fff8;display:grid;gap:8px;transition:box-shadow .3s}
+.mcard.open{grid-column:1/-1}.mcard:hover{box-shadow:0 10px 24px #0003}
+.mc-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.mc-name{font:900 1.25rem var(--f-display);color:#1f2937}.mc-sub{font:700 .78rem var(--f-body);color:#1f2937aa}
+.mc-stage{height:150px;border-radius:16px;background:#ffffff66;display:grid;grid-template-rows:1fr auto;place-items:center;padding:6px 6px 8px;overflow:hidden}.mc-word{font:900 1.35rem var(--f-display);color:#1f2937;background:#fffc;border-radius:999px;padding:1px 14px;min-height:1.6em}.mc-word.pop{animation:mcpop .6s cubic-bezier(.2,1.6,.4,1)}
+.mc-big{font-size:3.6rem;line-height:1;display:block}.mc-big.pop{animation:mcpop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes mcpop{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.25) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.mc-rail{display:flex;justify-content:space-between;align-items:center;background:#ffffff80;border-radius:999px;padding:4px 10px}
+.mc-dot{border:0;background:none;cursor:pointer;padding:0;font-size:1.15rem;opacity:.45;filter:grayscale(.6);transition:transform .35s,opacity .35s,filter .35s}.mc-dot.on{opacity:1;filter:none;transform:scale(1.55) translateY(-1px)}
+.mc-ends{display:flex;justify-content:space-between;align-items:center;font:800 .8rem var(--f-body);color:#1f2937}.mc-arrow{opacity:.5}
+.mc-btns{display:flex;gap:6px;flex-wrap:wrap}.mc-btn{border:2px solid #fff;background:#fffc;border-radius:999px;padding:6px 12px;font:800 .85rem var(--f-body);cursor:pointer;color:#1e3a8a;transition:transform .15s}.mc-btn:hover{transform:translateY(-2px) scale(1.04)}.mc-btn.on{background:#1e40af;color:#fff}
+.mcard .pmeter{margin-top:6px;background:#fffd;border-radius:16px;padding:6px}
+@media (prefers-reduced-motion:reduce){.mc-big.pop{animation:none}}
+</style>
+</head><body>
+<div class="wrap" style="max-width:1180px">
+  <div class="head2">
+    <div><span class="eyebrow" id="setEyebrow">&nbsp;</span><h1>Word list</h1>
+      <p class="muted" style="margin:4px 0 0">All the words together: picture, syllables, sound and meaning. Cover a part to practise.</p></div>
+    <button class="btn small no-print" id="print" type="button"><i data-i="file-up"></i>Print</button>
+  </div>
+
+  <section class="card tools no-print">
+    <div class="r">
+      <label class="q"><i data-i="search"></i><input id="q" type="search" placeholder="Filter words or meanings…" aria-label="Filter words"></label>
+      <div id="unitMount" aria-label="Units"></div>
+      <div class="seg" role="group" aria-label="View" id="views">
+        <button type="button" data-v="detail" aria-pressed="true">Detail</button><button type="button" data-v="grid" aria-pressed="false">Grid</button><button type="button" data-v="list" aria-pressed="false">List</button><button type="button" data-v="blocks" aria-pressed="false">Blocks</button><button type="button" data-v="wheel" aria-pressed="false" title="A wheel of the words, by family">🎡 Wheel</button><button type="button" data-v="venn" aria-pressed="false" title="Overlapping circles: which words belong to two groups">⭕ Venn</button>
+      </div>
+    </div>
+    <div class="r"><div id="groupMount" style="width:100%"></div></div>
+    <div class="r">
+      <div class="toggles" id="toggles" aria-label="Show">
+        <label><input type="checkbox" data-t="pic" checked>Picture</label>
+        <label><input type="checkbox" data-t="syl" checked>Syllables</label>
+        <label><input type="checkbox" data-t="say" checked>Say it</label>
+        <label><input type="checkbox" data-t="mean" checked>Meaning</label>
+        <label><input type="checkbox" data-t="ex" checked>Example</label>
+        <label><input type="checkbox" data-t="tr" checked>Translation</label>
+      </div>
+      <button class="btn small" id="shuffle" type="button"><i data-i="shuffle"></i>Shuffle</button>
+    </div>
+    <div class="r"><div id="langMount" style="width:100%"></div></div>
+    <div class="r muted" style="font-size:.88rem"><span>Tip: under each word, press <b>Cover word</b> to practise spelling it, or <b>Cover meaning</b> to practise explaining it.</span></div>
+    <div class="r" id="practiceBar" hidden>
+      <span class="score" id="score"></span>
+      <button class="btn small primary" id="checkAll" type="button"><i data-i="check"></i>Check all covered words</button>
+      <button class="btn small" id="reset" type="button"><i data-i="eye"></i>Uncover all</button>
+    </div>
+  </section>
+
+  <div id="count" class="muted"></div>
+  <div id="out"></div>
+</div>
+<script type="text/x-app">
+const $=id=>document.getElementById(id), esc=App.esc, D=window.WORDS, U=window.UNITS_LIST;
+document.querySelectorAll("[data-i]").forEach(el=>el.insertAdjacentHTML("afterbegin",icon(el.dataset.i,16)));
+const store={get(k,d){try{const v=localStorage.getItem("wl_"+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem("wl_"+k,JSON.stringify(v));}catch(e){}}};
+const uname=x=>x.u?(x.name?`Unit ${x.u} · ${x.name}`:`Unit ${x.u}`):(x.name||"General");
+const UP=Sets.unitPicker($("unitMount"),()=>render());
+const METER_AT={};   // where each Feeling meter was left, so re-drawing keeps it
+const GP=Sets.groupPicker($("groupMount"),()=>render(),{view:"both",follow:true});
+Sets.loadCompanions().then(n=>{if(n)render();}).catch(()=>{});
+// 🌍 languages: the student's own choice (which to show, which to hear); the translations come from word_translations
+const gotLang=()=>{const lb=document.querySelector('[data-t="tr"]');if(lb)lb.closest("label").hidden=!D.some(v=>v.ar||(v.trs&&Object.keys(v.trs).length));};
+if(window.Syn){Syn.attach(D).then(()=>render()).catch(e=>console.warn("syn",e));}
+if(window.Lang){Lang.load().then(()=>{Lang.picker($("langMount"),()=>Lang.attach(D).then(()=>{gotLang();render();}));return Lang.attach(D);}).then(()=>{gotLang();render();}).catch(e=>console.warn("lang",e));}
+Sets.loadPartners(D).then(m=>{PARTNERS=m;if(m.size)render();}).catch(e=>console.warn("partners",e));
+// 🧩 real word parts + 💡 memory tricks (from the dictionary)
+let TRK={};(async()=>{try{const ws=[...new Set(D.map(v=>v.w))];for(let k=0;k<ws.length;k+=150){const {data}=await App.client.from("words").select("headword,word_parts,origin_note,memory_trick").eq("lang","en").in("headword",ws.slice(k,k+150)).neq("memory_trick","");
+  (data||[]).forEach(x=>{if(x.word_parts||x.memory_trick!=="-")TRK[x.headword.toLowerCase()]=x;});}if(Object.keys(TRK).length)render();}catch(e){}})();   // whole-scale words for the Feeling meters
+let VIEW=store.get("view","detail"), SHOW=Object.assign({pic:true,syl:true,say:true,mean:true,ex:true,tr:true},store.get("show",{}));
+let ORDER=D.map((v,i)=>i), ST={};   // ST[i] = {cw, cm, typed, ok, mtyped, mrev, self}
+const S=i=>ST[i]||(ST[i]={});
+document.querySelectorAll("#toggles input").forEach(c=>c.checked=SHOW[c.dataset.t]!==false);
+if(!D.some(v=>v.ar))document.querySelector('[data-t="tr"]').closest("label").hidden=true;
+if(!D.some(v=>v.pron))document.querySelector('[data-t="say"]').closest("label").hidden=true;
+
+// ---- syllables: split the word as written, using the stored syllable pattern ----
+function parts(v){const syl=(v.syl||"").split("-").filter(Boolean),w=v.w;
+  if(syl.length<2)return [w];
+  const out=[];let k=0;
+  for(const p of syl){let s="",n=0;while(k<w.length&&n<p.length){const c=w[k];s+=c;if(/[\p{L}\p{N}']/u.test(c))n++;k++;}out.push(s);}
+  if(k<w.length)out[out.length-1]+=w.slice(k);
+  return out.join("").toLowerCase()===w.toLowerCase()&&out.every(Boolean)?out:[w];}
+const sylHTML=v=>{const p=parts(v);return `<span class="syl${SHOW.syl&&p.length>1?" anim":""}"${SHOW.syl&&p.length>1?' tabindex="0" title="Hover or tap to see the syllables"':""} aria-label="${esc(v.w)}">${SHOW.syl&&p.length>1?p.map((s,k)=>`<span class="c${k%4}">${esc(s)}</span>`).join('<span class="dot">·</span>'):`<span>${esc(v.w)}</span>`}</span>`;};
+const pillsHTML=v=>{const p=parts(v);return SHOW.syl&&p.length>1?`<div class="pills" aria-label="${p.length} syllables">${p.map((s,k)=>`<span class="c${k%4}">${esc(s.replace(/-$/,""))}</span>`).join("")}<span style="border:0;color:var(--muted)">${p.length} syllables</span></div>`:"";};
+// ---- "say it": respelling (stressed part in capitals) + sounds-like hints ----
+function sayHTML(v,i){if(!SHOW.say||!v.pron||(i!==undefined&&wordHidden(i)))return "";
+  const segs=v.pron.split("-").map((s,k)=>`<span class="c${k%4}${s===s.toUpperCase()&&/[A-Z]/.test(s)&&v.pron.includes("-")?" stress":""}">${esc(s)}</span>`).join('<span class="dot">·</span>');
+  const hints=(v.hint||"").split("|").map(h=>h.trim()).filter(Boolean);
+  return `<div class="say"><span class="lab">Say it</span><span class="resp">${segs}</span>${hints.map(h=>{const sl=h.split("~"),rh=h.split("≈");
+    if(sl.length===2)return `<span class="hint"><b>${esc(sl[0].trim())}</b> sounds like <i>${esc(sl[1].trim())}</i></span>`;
+    if(rh.length===2)return `<span class="hint"><b>${esc(rh[0].trim())}</b> rhymes with <i>${esc(rh[1].trim())}</i></span>`;
+    return `<span class="hint">${esc(h)}</span>`;}).join("")}</div>`;}
+// ---- audio ----
+const AU={};
+function hear(i){const v=D[i];if(v.au&&v.au!=="tts"){try{const a=AU[i]||(AU[i]=new Audio(v.au));a.currentTime=0;a.play();return;}catch(e){}}Sets.speak(v.w);}
+const hearBtn=(i,v)=>`<button class="round" type="button" data-hear="${i}" aria-label="Hear ${S(i).cw?"the word":esc(v.w)}">${icon("volume-2",18)}</button>`;
+// ---- per-word cover buttons ----
+const coverBtns=i=>{const s=S(i);return `<div class="covers no-print">
+  <button type="button" class="cv-btn" data-cw="${i}" aria-pressed="${!!s.cw}">${icon(s.cw?"eye":"eye-off",14)}${s.cw?"Show word":"Cover word"}</button>
+  ${SHOW.mean||s.cm?`<button type="button" class="cv-btn" data-cm="${i}" aria-pressed="${!!s.cm}">${icon(s.cm?"eye":"eye-off",14)}${s.cm?"Show meaning":"Cover meaning"}</button>`:""}</div>`;};
+// ---- pieces ----
+const picHTML=(i,v)=>!SHOW.pic?"":v.vid?`<div class="vwrap">${Sets.media(v,{cls:"pic",alt:S(i).cw?"":v.w,attrs:` data-clip data-i="${i}"`})}<span class="vbadge">${icon("volume-2",12)} Tap to hear</span></div>`:`<img class="pic" src="${esc(v.img)}" alt="${S(i).cw?"":esc(v.w)}" loading="lazy">`;
+const exHTML=(i,v)=>{if(!SHOW.ex||!v.s||/^\[[^\]]*\]$/.test(v.s))return "";
+  const t=S(i).cw&&S(i).ok===undefined?esc(v.s).replace(/\[([^\]]*)\]/,(m,x)=>"_".repeat(Math.max(4,x.length))):esc(v.s).replace(/\[([^\]]*)\]/,"<b>$1</b>");return `<div class="ex">${t}</div>`;};
+// idioms: the word-for-word meaning, the Arabic saying with the same idea, and the real meaning in Arabic
+const idiomHTML=(i,v)=>{if(!(v.lit||v.eq||v.author)||(S(i).cm&&!S(i).mrev))return "";const rows=[];
+  if(v.author)rows.push(`<div class="ir"><span class="il">✍️ Said by</span><span>${esc(v.author)}</span></div>`);
+  if(v.author&&SHOW.tr&&v.ar)rows.push(`<div class="ir"><span class="il">🌍 In Arabic</span><span class="ar" dir="rtl" lang="ar">${esc(v.ar)}</span></div>`);
+  if(v.author&&SHOW.tr&&v.eq&&v.eq!==v.ar.replace(/[.،]$/,""))rows.push(`<div class="ir"><span class="il">🗣️ We say</span><span class="ar" dir="rtl" lang="ar">${esc(v.eq)}</span></div>`);
+  if(v.author)return `<div class="idiom">${rows.join("")}</div>`;
+  if(SHOW.mean&&(v.lit||v.litAr))rows.push(`<div class="ir"><span class="il">🔤 Word for word</span><span>${esc(v.lit)}</span>${SHOW.tr&&v.litAr?`<span class="sep">·</span><span class="ar" dir="rtl" lang="ar">${esc(v.litAr)}</span>`:""}</div>`);
+  if(SHOW.tr&&v.eq)rows.push(`<div class="ir"><span class="il">🌍 We say</span><span class="ar" dir="rtl" lang="ar">${esc(v.eq)}</span></div>`);
+  if(SHOW.tr&&v.ar)rows.push(`<div class="ir"><span class="il">💡 It means</span><span class="ar" dir="rtl" lang="ar">${esc(v.ar)}</span></div>`);
+  return rows.length?`<div class="idiom">${rows.join("")}</div>`:"";};
+const trickHTML=(i,v)=>{const x=TRK[String(v.w).toLowerCase()];if(!x||!SHOW.mean||wordHidden(i)||(S(i).cm&&!S(i).mrev))return "";const rows=[];
+  if(x.word_parts)rows.push(`<div class="ir"><span class="il">🧩 Real parts</span><span><b>${esc(x.word_parts)}</b>${x.origin_note?` · ${esc(x.origin_note)}`:""}</span></div>`);
+  if(x.memory_trick&&x.memory_trick!=="-")rows.push(`<div class="ir"><span class="il">💡 Memory trick</span><span>${esc(x.memory_trick)}</span></div>`);
+  return rows.length?`<div class="idiom trick">${rows.join("")}</div>`:"";};
+const trLines=(i,v)=>{const L=window.Lang?Lang.lines(v):[];return L.map(l=>`<div class="tr" lang="${l.code}" dir="${l.dir}"><span class="lgf" aria-hidden="true">${l.flag}</span> ${esc(l.term)}${l.rom?` <small class="rom">${esc(l.rom)}</small>`:""}${l.near?` <small class="near${l.ff?" ff":""}"${l.ff&&l.note?` title="${esc(l.note)}"`:""}>${l.ff?"⚠️ ≠":l.rel?"related:":"≈"} ${esc(l.near)}</small>`:""}${l.hear?` <button type="button" class="lgh" data-hearlang="${l.code}|${i}" aria-label="Hear it in ${esc(l.native)}" title="Hear it in ${esc(l.native)}">🔊</button>`:""} <button type="button" class="lgh lgm" data-mic="${l.code}|${i}" aria-label="Say it in ${esc(l.native)}" title="Say it and I will listen">🎤</button></div>`).join("");};
+const cogHTML=(i,v)=>{const L=window.Lang?Lang.cogLines(v):[];if(!L.length)return "";return `<div class="cogs">${L.map(c=>c.kind==="false_friend"?`<div class="cog ff" title="${esc(c.note)}">⚠️ <b lang="${c.code}">${esc(c.term)}</b> ≠ <b>${esc(c.en)}</b> <small>${esc(c.note)}</small></div>`:`<div class="cog">🧩 <span class="lgf" aria-hidden="true">${c.flag}</span> <b lang="${c.code}">${esc(c.term)}</b> ≈ <b>${esc(c.en)}</b>${c.hear?`<button type="button" class="lgh" data-hearlang="${c.code}|${i}" aria-label="Hear it">🔊</button>`:""}<button type="button" class="lgh lgm" data-mic="${c.code}|${i}" aria-label="Say it" title="Say it and I will listen">🎤</button></div>`).join("")}</div>`;};
+const trHTML=(i,v)=>{if(!SHOW.tr||v.lit||v.eq||v.author||(S(i).cm&&!S(i).mrev))return "";const x=trLines(i,v);return (x||(v.ar?`<div class="tr" dir="auto">${esc(v.ar)}</div>`:""));};
+const wordHidden=i=>S(i).cw&&S(i).ok===undefined;
+function wordHTML(i,v){
+  if(!wordHidden(i))return sylHTML(v);
+  return `<span class="boxes" aria-label="${v.w.length} letters">${[...v.w].map(c=>c===" "?'<i class="sp"></i>':"<i></i>").join("")}</span>`;}
+function spellHTML(i,v){const s=S(i);if(!s.cw)return "";
+  return `<div class="ans"><input type="text" data-spell="${i}" value="${esc(s.typed||"")}" placeholder="Type the word" autocomplete="off" autocapitalize="off" spellcheck="false" class="${s.ok===true?"ok":s.ok===false?"no":""}" aria-label="Spell the word">
+    ${s.ok===undefined?`<button class="btn small" type="button" data-check="${i}">Check</button><button class="btn small" type="button" data-giveup="${i}">Show</button>`:`<button class="btn small" type="button" data-again="${i}">${icon("rotate-ccw",14)}Try again</button>`}
+    ${s.ok===true?`<span class="res ok">${icon("check",15)} Correct</span>`:s.ok===false?`<span class="res no">${icon("x",15)} It's “${esc(v.w)}”</span>`:""}</div>`;}
+// 🎯 which meaning this is: the main one, or an everyday / figurative use that comes from it; parents also see the video check
+const SK={main:["📌","Main meaning"],exaggeration:["🎈","Everyday exaggeration"],figurative:["🪄","Figurative use"]};
+function senseHTML(v){const k=SK[v.sk];if(!k&&!(v.others||[]).length)return "";
+  return `<div class="sense">${k?`<span class="sk sk-${v.sk}">${k[0]} ${k[1]}</span>`:""}${v.main?`<span class="muted">from <a href="#" data-goword="${esc(v.main)}">${esc(v.main)}</a></span>`:""}${(v.others||[]).length?`<span class="muted">also used as: ${v.others.map(o=>`<a href="#" data-goword="${esc(o)}">${esc(o)}</a>`).join(", ")}</span>`:""}</div>`;}
+const PARENT=()=>!!(App.profile&&(App.profile.role==="teacher"||App.profile.is_admin));
+function mediaCheckHTML(v){if(!PARENT()||v.mc==="ok"||(!v.mc&&!v.mp))return "";const L={ok:"✅ Video fits",partial:"🟠 Video only partly shows the meaning",wrong:"🔴 Video doesn't show the meaning"};
+  return `<details class="mchk mc-${v.mc||"none"}"><summary>${v.mc?L[v.mc]:"🎬 No video yet"}</summary>${v.mn?`<p>${esc(v.mn)}</p>`:""}${v.mp?`<p class="muted"><b>Prompt for a new clip:</b> ${esc(v.mp)}</p><button type="button" class="btn small" data-copyprompt="${esc(v.mp)}">📋 Copy prompt</button>`:""}</details>`;}
+const synHTML=v=>v.syn&&v.syn.length?`<div class="syn"><span class="muted">Same meaning:</span> ${v.syn.map(x=>`<span class="synw">${esc(x)}</span>`).join("")}</div>`:"";
+function meanHTML(i,v){const s=S(i);
+  if(!s.cm)return SHOW.mean?`<div class="mean">${esc(v.d)}</div>${synHTML(v)}${senseHTML(v)}${mediaCheckHTML(v)}`:"";
+  if(!s.mrev)return `<div class="ans"><textarea data-mean="${i}" placeholder="Write what it means, in your own words" aria-label="Write the meaning">${esc(s.mtyped||"")}</textarea><button class="btn small" type="button" data-mshow="${i}">${icon("eye",14)}Check meaning</button></div>`;
+  return `${s.mtyped?`<div class="mine"><span class="muted">You wrote:</span> ${esc(s.mtyped)}</div>`:""}<div class="mean"><b>Meaning:</b> ${esc(v.d)}</div>${synHTML(v)}${senseHTML(v)}
+    <div class="ans">${s.self===undefined?`<span class="muted" style="font-size:.88rem">Did you get it?</span><button class="btn small" type="button" data-self="${i}" data-val="1">${icon("check",14)}I got it</button><button class="btn small" type="button" data-self="${i}" data-val="0">${icon("x",14)}Not yet</button>`
+      :s.self?`<span class="res ok">${icon("check",15)} Got it</span>`:`<span class="res no">${icon("rotate-ccw",15)} Practise again</span>`}</div>`;}
+const agePill=v=>v.minAge?`<span class="utag agepill" title="Only shown to students aged ${v.minAge} or older">${v.minAge}+</span>`:"";
+const unitTag=v=>agePill(v)+unitTag0(v);
+const unitTag0=v=>{if(v.companion)return `<span class="utag" title="Not in this set: shown so you can see the whole scale">Extra word</span>`;const x=U.find(u=>u.u===v.u);return `<span class="utag">${esc(x?uname(x):"")}</span>`;};
+
+// ---- groups this word belongs to: Feeling meters, opposites, themes (similar words) ----
+function groupURL(k,t,w){const q=new URLSearchParams(location.search);q.set("g",k+"|"+t);q.set("w",w);return location.pathname+"?"+q.toString();}
+function groupsHTML(i,v){if(wordHidden(i))return "";
+  const gs=Sets.wordGroups(v).filter(g=>GP.has(g.kind,g.tag));if(!gs.length)return "";
+  return `<div class="wgroups no-print">${gs.map(g=>`<span class="wg"><button type="button" data-gk="${g.kind}" data-gt="${esc(g.tag)}" data-gi="${i}" title="${g.kind==="scale"?"Show it on the meter":g.kind==="opp"?"Show it with its opposites":"Show the similar words"}">${esc(g.label)}</button><a href="${esc(groupURL(g.kind,g.tag,v.w))}" target="_blank" rel="noopener" title="Open in a new tab" aria-label="Open ${esc(g.label)} in a new tab">↗</a></span>`).join("")}</div>`;}
+// jump to a group on this page, with the meter set to the word and its card highlighted
+function jumpTo(kind,tag,i){const v=D[i];
+  if(kind==="scale"){const x=Sets.scaleOfWord(v,tag);if(x)METER_AT[tag]=x.r;}
+  $("q").value="";
+  GP.set(kind,tag);
+  requestAnimationFrame(()=>{const el=$("out").querySelector(`[data-i="${i}"]`);
+    if(!el){const sec=$("out").querySelector(".gsec");if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});return;}
+    el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("hl");void el.offsetWidth;el.classList.add("hl");setTimeout(()=>el.classList.remove("hl"),2600);});}
+function showWord(i){const v=D[i];if(!v)return;if(!visible().includes(i)){$("q").value="";if(!visible().includes(i))GP.set("all","");}
+  requestAnimationFrame(()=>{let el=$("out").querySelector(`[data-i="${i}"]`);if(!el){$("q").value=v.w;render();el=$("out").querySelector(`[data-i="${i}"]`);}
+    if(!el)return;el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("hl");void el.offsetWidth;el.classList.add("hl");setTimeout(()=>el.classList.remove("hl"),2600);});}
+function wordIndex(w){const t=String(w||"").toLowerCase();let k=D.findIndex(v=>!v.companion&&String(v.w).toLowerCase()===t);if(k<0)k=D.findIndex(v=>String(v.w).toLowerCase()===t);return k;}
+// ---- word partners: the words that go with this word (heavy rain, rain heavily, make a mistake…) ----
+var PARTNERS=PARTNERS||new Map();   // var: the loader above may finish before this line runs
+const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+function boldPartner(phrase,partner){let h=esc(phrase);String(partner||"").split(" … ").filter(Boolean).forEach(x=>{h=h.replace(new RegExp("("+reEsc(esc(x))+")","i"),"<b>$1</b>");});return h;}
+function partnerChip(x,mode){const inner=mode==="word"?`<b>${esc(x.link?x.link.w:x.partner)}</b>`:x.kind==="idiom"?`💬 <b>${esc(x.phrase)}</b>`:x.kind==="saying"?`📜 “${esc(x.phrase)}”`:boldPartner(x.phrase,x.partner);
+  if(!x.link)return `<span class="pc">${inner}</span>`;
+  if(!x.link.set){const k=wordIndex(x.link.w);return k>=0?`<button type="button" class="pc" data-pw="${k}" title="Go to ${esc(x.link.w)}">${inner} ↓</button>`:`<span class="pc">${inner}</span>`;}
+  const q=new URLSearchParams({set:x.link.set,w:x.link.w});return `<a class="pc" href="list.html?${q}" target="_blank" rel="noopener" title="Open ${esc(x.link.w)} in a new tab">${inner} ↗</a>`;}
+function partnersHTML(i,v){if(wordHidden(i)||!v.wid)return "";const P=PARTNERS.get(v.wid);if(!P||!(P.own.some(x=>x.kind!=="saying")||P.also.length))return "";
+  const SC=Sets.partnerScales(P.own),onMeter=new Set(SC.filter(s=>s.items.length>1).flatMap(s=>s.items.map(x=>x.phrase)));
+  const KL={adjective:"adjectives",adverb:"adverbs",idiom:"idioms",verb:"verbs",noun:"nouns",preposition:"little words"};
+  const meters=SC.filter(s=>s.items.length>1).map((s,n)=>`<div class="pr"><span class="pk">🎚️ ${esc(s.g.split(" · ").slice(0,/how long/.test(s.g)?2:1).join(" · "))} · ${KL[s.kind]||s.kind}</span>${s.items.map(x=>`<span class="pc">${x.kind==="idiom"?"💬 "+esc(x.phrase):boldPartner(x.phrase,x.partner)}</span>`).join('<span class="arr">→</span>')}<button type="button" class="pc pmb" data-pm="${i}|${n}">🎚️ Open meter</button></div><div class="pmeter" id="pm-${i}-${n}" hidden></div>`).join("");
+  // 🧭 rule groups (Make or do?): partners tagged "🧭 group" are shown by the rule, exceptions marked ⚠️
+  const ruleOf=x=>(x.tags||[]).find(t=>t.startsWith("🧭 ")),inRule=new Set(P.own.filter(ruleOf).map(x=>x.phrase));
+  const rg=[...new Set(P.own.filter(ruleOf).map(x=>ruleOf(x).slice(2).trim()))];
+  const rules=rg.map(g=>{const xs=P.own.filter(x=>ruleOf(x)&&ruleOf(x).slice(2).trim()===g),ex=/exception/i.test(g);
+    return `<div class="pr${ex?" prx":""}"><span class="pk">🧭 ${esc(g)}</span>${xs.map(x=>{const w=(x.tags||[]).find(t=>t.startsWith("⚠️"));return partnerChip(x).replace('class="pc"',`class="pc${w?" pcx":""}"${w?` title="${esc(w)}"`:""}`);}).join("")}</div>`;}).join("");
+  const rows=meters+rules+(MD_RULE[v.w]?mdQuizHTML(i,v):"")+Sets.PARTNER_KINDS.filter(([k])=>k!=="saying").map(([k,lab,hint])=>{const xs=P.own.filter(x=>x.kind===k&&!onMeter.has(x.phrase)&&!inRule.has(x.phrase));return xs.length?`<div class="pr"><span class="pk">${lab}${hint?` <small>${hint}</small>`:""}</span>${xs.map(x=>partnerChip(x)).join("")}</div>`:"";}).join("");
+  const also=P.also.length?(v.author?`<div class="pr"><span class="pk">📖 Words in this saying</span>${P.also.map(x=>partnerChip(x,"word")).join("")}</div>`:`<div class="pr"><span class="pk">🔁 Also used in</span>${P.also.map(x=>partnerChip(x)).join("")}</div>`):"";
+  return `<div class="partners">${rows}${also}</div>`;}
+// ---- 🎯 Choose the right little word: the rule (English + Arabic) and a quick 5-question check ----
+//   Make / Do · In / On / At · By / On / In (travel) · A / An / The / nothing. Questions come from the partners tagged 🧭; articles use sentences.
+const R_IOA={en:"⏰ AT a clock time, ON a day or date, IN a month, year or part of the day (at 7, on Monday, in July, in the morning; ⚠️ at night). 📍 AT a point or a place where something happens, ON a surface, IN inside a space (at the door, on the table, in the box).",ar:"‏AT للوقت الدقيق وللنقطة أو المكان الذي يحدث فيه شيء، ON للأيام والتواريخ وللسطح، IN للشهور والسنوات وأجزاء اليوم ولداخل المكان. ⚠️ نقول at night."};
+const R_BY={en:"🚗 BY + vehicle, with no a or the, tells HOW you travel: by car, by bus, by plane. ⚠️ Walking is ON foot. When you mean one real car or bus: IN a car, ON the bus (big vehicles you can stand in, and bikes).",ar:"‏BY + وسيلة النقل بدون a أو the لبيان طريقة السفر: by car. ⚠️ المشي: on foot. وعند الحديث عن سيارة أو حافلة بعينها: in a car (الصغيرة)، on the bus (الكبيرة والدراجة)."};
+const R_TO={en:"➡️ TO shows where you are going: go to school, go to bed, go to the park. ⚠️ But: go home, come home (no to).",ar:"‏TO تدل على الاتجاه: go to school. ⚠️ لكن نقول go home بدون to."};
+const R_ART={en:"🔤 A before a consonant SOUND, AN before a vowel SOUND (it's the sound: a university, an hour). 👉 THE when we both know which one, or there is only one (the sun). 🚫 Nothing in fixed phrases: at home, by car, in bed, go to school.",ar:"‏A قبل صوت ساكن و AN قبل صوت متحرك (العبرة بالصوت: a university, an hour). THE عندما نعرف المقصود أو لا يوجد إلا واحد (the sun). وبدون أداة في عبارات ثابتة: at home, by car."};
+const CHO={Make:{set:["Make","Do"],rule:{en:"MAKE = something new comes out: make a cake, make a decision, make a noise. ⚠️ Exception: make your bed.",ar:""},title:"Make or do?"},
+  Do:{set:["Make","Do"],rule:{en:"DO = activities, jobs and chores: do the dishes, do your homework, do your best.",ar:""},title:"Make or do?"},
+  In:{set:["In","On","At"],skip:/^🧭 (🚗|🏥)/,rule:R_IOA,title:"In, on or at?"},On:{set:["In","On","At"],skip:/^🧭 (🚗|🏥)/,rule:R_IOA,title:"In, on or at?"},At:{set:["In","On","At"],skip:/^🧭 (🚗|🏥)/,rule:R_IOA,title:"In, on or at?"},
+  By:{set:["By","On","In"],only:/^🧭 🚗/,rule:R_BY,title:"By, on or in?"},To:{rule:R_TO},
+  A:{art:1,rule:R_ART,title:"A, an, the or nothing?"},An:{art:1,rule:R_ART,title:"A, an, the or nothing?"},The:{art:1,rule:R_ART,title:"A, an, the or nothing?"}};
+const ARTQ=[["I saw ___ elephant at the zoo.","an","elephant starts with a vowel sound"],["She is ___ honest girl.","an","the h is silent: 'onest'"],["My brother goes to ___ university.","a","university starts with a 'yoo' sound"],
+  ["___ sun is very hot today.","the","there is only one sun"],["We went to Jeddah by ___ car.","–","by + vehicle has no article"],["I stayed at ___ home all day.","–","at home has no article"],
+  ["Can you open ___ door, please?","the","we both know which door"],["I have ___ idea!","an","idea starts with a vowel sound"],["Dinner is in ___ hour.","an","the h is silent"],
+  ["My mom is ___ doctor.","a","one of many doctors"],["Let's go to ___ park after school.","the","places in town take the"],["I go to ___ bed at nine.","–","go to bed has no article"],
+  ["___ moon is bright tonight.","the","there is only one moon"],["She wants ___ new bike.","a","new starts with a consonant sound"],["We have ___ breakfast at seven.","–","meals have no article"],
+  ["He plays ___ football after school.","–","sports have no article"],["Can I have ___ orange?","an","orange starts with a vowel sound"],["This is ___ uniform for my school.","a","uniform starts with a 'yoo' sound"],
+  ["We saw ___ owl in the barn at night.","an","owl starts with a vowel sound"]];
+const MD_RULE=Object.fromEntries(Object.entries(CHO).map(([k,v])=>[k,v.rule.en]));   // kept for the card check below
+let MDQ={},MDS={};
+async function mdLoad(w){const C=CHO[w];if(C.art)return ARTQ.map(([s,a,why])=>({art:1,s,v:a,note:why}));const key=C.set.join("|");if(MDQ[key])return MDQ[key];MDQ[key]=[];
+  try{const ws=(await App.client.from("words").select("id,headword").in("headword",C.set).eq("sense","")).data||[];
+    const r=(await App.client.from("word_partners").select("word_id,phrase,tags").in("word_id",ws.map(x=>x.id))).data||[];
+    const vb=Object.fromEntries(ws.map(x=>[x.id,x.headword])),grp=x=>(x.tags||[]).find(t=>t.startsWith("🧭 "));
+    let qs=r.filter(x=>grp(x)&&(!C.only||C.only.test(grp(x)))&&!(C.skip&&C.skip.test(grp(x)))&&x.phrase.split(" ")[0].toLowerCase()===vb[x.word_id].toLowerCase())
+      .map(x=>{const w2=(x.tags||[]).find(t=>/^(⚠️|🇺🇸)/.test(t));return {v:vb[x.word_id],rest:x.phrase.split(" ").slice(1).join(" "),ex:/^⚠️ Exception/.test(w2||"")||/exception/i.test(grp(x)),note:w2?w2.replace(/^⚠️\s*/,""):grp(x).slice(2).trim()};});
+    const seen={};qs.forEach(x=>{const k=x.rest.toLowerCase();seen[k]=(seen[k]||new Set()).add(x.v);});
+    MDQ[key]=qs.filter(x=>seen[x.rest.toLowerCase()].size===1);}catch(e){}return MDQ[key];}
+function mdQuizHTML(i,v){const C=CHO[v.w],st=MDS[i],R=`<p><b>📏 The rule:</b> ${esc(C.rule.en)}</p>${C.rule.ar?`<p dir="rtl" lang="ar" style="font-family:var(--f-ar);margin:4px 0 8px">${esc(C.rule.ar)}</p>`:""}`;
+  if(!C.set&&!C.art)return `<div class="mdq">${R}</div>`;
+  if(!st)return `<div class="mdq">${R}<button type="button" class="pc" data-mdstart="${i}">🎯 ${esc(C.title)} Try 5</button></div>`;
+  if(st.n>=st.qs.length)return `<div class="mdq">${R}<p class="mdok">${st.ok===st.qs.length?"🌟":"👍"} ${st.ok} / ${st.qs.length} right!</p><button type="button" class="pc" data-mdstart="${i}">🔁 Again</button></div>`;
+  const q=st.qs[st.n],opts=C.art?["a","an","the","–"]:C.set.map(x=>x.toLowerCase()),full=q.art?q.s.replace(/___/g,q.v==="–"?"":q.v).replace(/\s{2,}/g," ").replace(/^\s/,"").replace(/^./,c=>c.toUpperCase()):`${q.v.toLowerCase()} ${q.rest}`;
+  const line=q.art?esc(q.s).replace(/___/g,"<b>___</b>"):`<b>___</b> ${esc(q.rest)}`;
+  return `<div class="mdq">${R}<p class="mdline">${st.n+1}/${st.qs.length} · ${line}${st.fb?` <span class="${st.fb.ok?"mdok":"mdno"}">${st.fb.ok?"✓":"✗"} ${esc(full)}${q.note?` (${esc(q.note)})`:""}</span>`:""}</p>
+    ${st.fb?`<button type="button" class="pc" data-mdnext="${i}">Next ▶</button>`:opts.map(o=>`<button type="button" class="pc" data-mdans="${i}|${esc(o)}">${o==="–"?"– (nothing)":esc(o)}</button>`).join("")}</div>`;}
+document.addEventListener("click",async e=>{const s=e.target.closest("[data-mdstart]");if(s){const i=+s.dataset.mdstart,all=await mdLoad(D[i].w);if(!all.length)return;
+    const pool=[...all].sort(()=>Math.random()-.5),ex=pool.find(x=>x.ex),qs=pool.filter(x=>!x.ex).slice(0,ex?4:5);if(ex)qs.splice(Math.floor(Math.random()*5),0,ex);
+    MDS[i]={qs,n:0,ok:0,fb:null};render();return;}
+  const a=e.target.closest("[data-mdans]");if(a){const [i,ans]=a.dataset.mdans.split("|"),st=MDS[i],q=st.qs[st.n],ok=q.v.toLowerCase()===ans.toLowerCase();st.fb={ok};if(ok)st.ok++;render();return;}
+  const n=e.target.closest("[data-mdnext]");if(n){const st=MDS[n.dataset.mdnext];st.n++;st.fb=null;render();}});
+// ---- the card's "explore" row: Word family · Goes with · Sayings, each opens in place (one at a time) ----
+const SAYSET="00000000-0000-4000-8000-000000009007";let SAYS=[];
+App.client.from("set_items").select("term,author,meaning,tags,unit").eq("set_id",SAYSET).then(r=>{SAYS=((r&&r.data)||[]).filter(x=>x.author||(x.tags||[]).some(t=>/^(≈|⇄)\s/.test(t)));if(SAYS.length)render();},()=>{});
+// sayings with the same idea: shared similar-words group (≈) or opposite side (⇄), or the saying uses the word; best first
+function sayingsFor(v){if(Sets.isSaying(v)||!SAYS.length)return [];const out=[];
+  SAYS.forEach(s=>{if(s.term===v.w)return;const m=Sets.ideaScore(v.tags,s.tags);if(m.s)out.push({s:m.lesson&&m.s<2?Object.assign({},s,{lesson:1}):s,n:m.s});});
+  const P=v.wid&&PARTNERS.get(v.wid);((P&&P.own)||[]).filter(x=>x.kind==="saying").forEach(x=>{const s=SAYS.find(y=>y.term===x.phrase);if(!s)return;const o=out.find(y=>y.s===s);if(o)o.n=Math.max(o.n,3);else out.push({s,n:3});});
+  return out.sort((a,b)=>b.n-a.n).map(o=>o.s);}
+function sayingsHTML(v,i){const all=sayingsFor(v);if(!all.length)return "";const xs=S(i).sayAll?all:all.slice(0,3);
+  return `<div class="says">${xs.map(s=>{const q=new URLSearchParams({set:SAYSET,w:s.term});return `<a class="say1" href="list.html?${q}" target="_blank" rel="noopener"><b>“${esc(s.term)}”</b>${s.lesson?`<small class="lesson">💡 The lesson</small>`:""}<small>${esc(s.author||"")}</small><span>${esc(s.meaning||"")}</span></a>`;}).join("")}${all.length>3?`<button type="button" class="exb" data-sayall="${i}">${S(i).sayAll?"Show fewer":`Show ${all.length-3} more`}</button>`:""}</div>`;}
+function exploreHTML(i,v){if(wordHidden(i))return "";
+  const fam=Sets.wordGroups(v).filter(g=>GP.has(g.kind,g.tag)).length;
+  const P=v.wid&&PARTNERS.get(v.wid),par=P?P.own.filter(x=>x.kind!=="saying").length+P.also.length:0;
+  const say=sayingsFor(v).length,open=S(i).ex||"",dif=(v.wid&&DIFFS.get(v.wid)||[]).length;
+  const btns=[["tm","⏳ Time line",Tense.isVerb(v)?12:0],["dif","≠ Not the same",dif],["fam","🧩 Word family",fam],["par",v.author?"🔗 Linked words":"🔗 Goes with",par],["say","📜 Sayings",say]].filter(x=>x[2]);
+  if(!btns.length)return "";
+  const body=open==="tm"?`<div data-tm="${i}"></div>`:open==="dif"?diffsHTML(v):open==="fam"?groupsHTML(i,v):open==="par"?partnersHTML(i,v):open==="say"?sayingsHTML(v,i):"";
+  return `<div class="explore no-print"><div class="exbar">${btns.map(([k,lab,n])=>`<button type="button" class="exb" data-ex="${i}|${k}" aria-expanded="${open===k}">${lab} <span class="n">${n}</span> <span class="chev">${open===k?"▴":"▾"}</span></button>`).join("")}</div>${body?`<div class="exbody">${body}</div>`:""}</div>`;}
+// ---- ≠ Not the same: words people mix up, each with what makes it different ----
+var DIFFS=DIFFS||new Map();
+Sets.loadDiffs(D).then(m=>{DIFFS=m;if(m.size)render();}).catch(e=>console.warn("diffs",e));
+function diffsHTML(v){const L=DIFFS.get(v.wid)||[];const tr=!!SHOW.tr;
+  return `<div class="diffs">${L.map(x=>`<div class="dcard"><div class="dt">≠ ${esc(x.title)}</div><p class="ds">${esc(x.summary||"")}</p>
+    <div class="dparts">${x.parts.map(p=>{const k=wordIndex(p.w),me=p.wid===v.wid;return `<div class="dp${me?" me":""}"><b>${esc(p.emoji||"")} ${k>=0&&!me?`<button type="button" class="linkb" data-pw="${k}">${esc(p.w)}</button>`:esc(p.w)}</b><span>${esc(p.explain||"")}</span>${tr&&p.explain_ar?`<span class="ar" dir="rtl">${esc(p.explain_ar)}</span>`:""}</div>`;}).join("")}</div>
+    ${x.example?`<p class="dx">💡 ${esc(x.example)}</p>`:""}${tr&&x.summary_ar?`<p class="dar" dir="rtl">${esc(x.summary_ar)}</p>`:""}${x.note?`<p class="dn">🎓 ${esc(x.note)}</p>`:""}</div>`).join("")}</div>`;}
+// ---- views ----
+function card(i,view){const v=D[i], hid=wordHidden(i);
+  if(view==="detail")return `<article class="d" data-i="${i}">${SHOW.pic?picHTML(i,v):"<span></span>"}
+    <div class="body"><div class="w">${wordHTML(i,v)}</div>${hid?"":pillsHTML(v)}${sayHTML(v,i)}${spellHTML(i,v)}${meanHTML(i,v)}${trickHTML(i,v)}${idiomHTML(i,v)}${exHTML(i,v)}${trHTML(i,v)}${exploreHTML(i,v)}${coverBtns(i)}</div>
+    <div class="side">${unitTag(v)}${hearBtn(i,v)}</div></article>`;
+  if(view==="grid")return `<article class="g" data-i="${i}">${picHTML(i,v)}<div class="w">${wordHTML(i,v)}${hearBtn(i,v)}</div>${hid?"":pillsHTML(v)}${sayHTML(v,i)}${spellHTML(i,v)}${meanHTML(i,v)}${idiomHTML(i,v)}${trHTML(i,v)}${exploreHTML(i,v)}${coverBtns(i)}</article>`;
+  if(view==="blocks")return `<article class="b" data-i="${i}">${picHTML(i,v)}<div class="w bw" data-hear="${i}" role="button" tabindex="0" aria-label="Hear the word">${wordHTML(i,v)} ${icon("volume-2",15)}</div>${sayHTML(v,i)}${spellHTML(i,v)}${S(i).cm?meanHTML(i,v):""}${exploreHTML(i,v)}${coverBtns(i)}</article>`;
+  return `<tr data-i="${i}">${SHOW.pic?`<td>${picHTML(i,v)}</td>`:""}<td><div class="w">${wordHTML(i,v)}</div>${sayHTML(v,i)}${spellHTML(i,v)}</td><td>${hearBtn(i,v)}</td>
+    <td>${meanHTML(i,v)}${idiomHTML(i,v)}${exploreHTML(i,v)}${coverBtns(i)}</td>${SHOW.tr&&D.some(x=>x.ar||x.trs&&Object.keys(x.trs).length)?`<td class="trs">${S(i).cm&&!S(i).mrev?"":(trLines(i,v)||esc(v.ar))}</td>`:""}<td>${unitTag(v)}</td></tr>`;}
+function visible(){const q=$("q").value.trim().toLowerCase();
+  return ORDER.filter(i=>{const v=D[i];return UP.match(v)&&GP.match(v)&&(!q||(v.w+" "+v.d+" "+v.ar+" "+(v.lit||"")+" "+(v.eq||"")).toLowerCase().includes(q));});}
+const PM_ART={rain:{e:["🌤️","🌦️","🌧️","⛈️","🌊"],w:["light","a drizzle","steady","heavy","pouring"],c:["#e0f2fe","#93c5fd"]},"rain · how long":{e:["💧","🌦️","🌧️","☔","🌊"],w:["briefly","on and off","steadily","all day","relentlessly"],c:["#e0f2fe","#a5b4fc"]},wind:{e:["🌪️","💨","🌬️","🍃"],w:["howling","strong","a breeze","gentle"],c:["#ecfccb","#86efac"]},storm:{e:["🌀","⛈️","🌩️","🌦️"],w:["violent","heavy","stormy","mild"],c:["#e0e7ff","#a78bfa"]},sun:{e:["🌥️","⛅","🌤️","☀️","🥵"],w:["weak","bright","hot","blazing","scorching"],c:["#fef9c3","#fdba74"]},snow:{e:["❄️","🌨️","☃️","🏔️"],w:["a snowflake","light","steady","heavy"],c:["#f0f9ff","#bae6fd"]},noise:{e:["📢","🔊","🔉","🔈","🤫"],w:["deafening","loud","noisy","a murmur","faint"],c:["#fce7f3","#f9a8d4"]},body:{e:["🦷","🥶","😬","🤗","😳","😅","😮","💦"],w:["chattering","shivering","goosebumps","hugging yourself","flushed","sweating","panting","dripping"],c:["#c7d2fe","#fda4af"]},temperature:{e:["🥶","🧣","😌","😎","🥵","🌋"],w:["freezing","chilly","cool","warm","hot","boiling"],c:["#bfdbfe","#fecaca"]}};
+function pmArt(g,emoji){const k=/how long/.test(g)?"rain · how long":g.split(" · ")[0].toLowerCase();return PM_ART[k]||{e:[emoji||"🎚️","✨","🌟"],w:["","",""],c:["#ede9fe","#c4b5fd"]};}
+let PM_T=0,PM_TICK=0;function pmShow(card,k){const el=card.querySelector(".mc-stage"),a=el.dataset.art.split("|"),w=(el.dataset.words||"").split("|"),big=el.querySelector(".mc-big"),wd=el.querySelector(".mc-word");
+  if(big.textContent!==a[k]){big.textContent=a[k];big.classList.remove("pop");void big.offsetWidth;big.classList.add("pop");wd.textContent=w[k]||"";wd.classList.remove("pop");void wd.offsetWidth;wd.classList.add("pop");}
+  card.querySelectorAll(".mc-dot").forEach((d,q)=>d.classList.toggle("on",q===k));card.style.setProperty("--k",k/Math.max(1,a.length-1));}
+function pmAnimate(){clearInterval(PM_T);if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){document.querySelectorAll(".mcard").forEach(c=>pmShow(c,0));return;}
+  document.querySelectorAll(".mcard").forEach(c=>pmShow(c,0));
+  PM_T=setInterval(()=>{const st=document.querySelectorAll(".mc-stage");if(!st.length){clearInterval(PM_T);return;}PM_TICK++;
+    st.forEach(el=>{const c=el.parentElement,n=el.dataset.art.split("|").length,cyc=n*2-2,p=(PM_TICK+(c.dataset.off|0))%cyc;let k=p<n?p:cyc-p;if((+c.dataset.hu||0)>PM_TICK)k=+c.dataset.hk;pmShow(c,k);});},1300);}
+function render(){const L=visible();
+  $("count").textContent=L.length+(L.length===1?" word":" words");
+  if(!L.length){$("out").innerHTML='<div class="card empty-l">No words match.</div>';score();return;}
+  if(VIEW==="wheel"||VIEW==="venn"){$("out").innerHTML='<div class="card" id="vwHost"></div>';Views[VIEW]($("vwHost"),{D,idx:L,units:U,unitsOn:UP.selected()});score();return;}
+  const view=M=>VIEW==="list"?`<div class="card v-list" style="padding:0"><div class="tablewrap"><table><thead><tr>${SHOW.pic?"<th></th>":""}<th>Word</th><th></th><th>Meaning</th>${SHOW.tr&&D.some(x=>x.ar||x.trs&&Object.keys(x.trs).length)?`<th>${window.Lang&&Lang.mine().length>1?"Languages":esc(window.TL_NAME||"Translation")}</th>`:""}<th>Unit</th></tr></thead><tbody>${M.map(i=>card(i,"list")).join("")}</tbody></table></div></div>`
+    :`<div class="v-${VIEW}">${M.map(i=>card(i,VIEW)).join("")}</div>`;
+  // grouped by word type / theme / opposites (or one plain list)
+  const secs=GP.sections(L),vo=GP.view();$("out").innerHTML=Sets.sectionsHTML(secs,view,vo);
+  Sets.mountMeters($("out"),secs,{follow:vo.follow,start:METER_AT,onLevel:(t,r)=>{METER_AT[t]=r;}});
+  // 🌡️ meters of word partners (Temperature, Rain, Sun…) live on their word: list them here too when the Meters view is open
+  if(GP.state().kind==="scale"){const rows=[];ORDER.filter(i=>UP.match(D[i])).forEach(i=>{const v=D[i],P=v.wid&&PARTNERS.get(v.wid);if(!P)return;Sets.partnerScales(P.own).filter(x=>x.items.length>1).forEach((x,n)=>rows.push([i,n,x]));});
+    if(rows.length){const KLX={adjective:["🎨","adjectives"],adverb:["🏃","adverbs"],idiom:["💬","idioms"],verb:["⚡","verbs"],noun:["📦","nouns"],preposition:["🔗","little words"]},by=new Map();rows.forEach(r=>{if(!by.has(r[2].g))by.set(r[2].g,[]);by.get(r[2].g).push(r);});
+      const ART=pmArt;
+      $("out").insertAdjacentHTML("beforeend",`<div class="pmx-wrap"><h3>🎚️ Word-partner meters</h3><p class="hint">Watch the picture change from one condition to the next, then pick a word type to play with the meter.</p><div class="pmx-grid">${[...by].map(([g,rs],qi)=>{const a=ART(g,D[rs[0][0]].emoji),ends=g.replace(/^[^·]*·\s*(how long\s*·\s*)?/,"").split(/\s*(?:→|⇄)\s*/);
+        return `<div class="mcard" data-off="${qi}" style="--c1:${a.c[0]};--c2:${a.c[1]}"><div class="mc-top"><span class="mc-name">${esc(g.split(" · ")[0])}</span><span class="mc-sub">${esc(g.split(" · ").slice(1).join(" · "))}</span></div>
+        <div class="mc-stage" data-art="${esc(a.e.join("|"))}" data-words="${esc(a.w.join("|"))}"><span class="mc-big">${a.e[0]}</span><span class="mc-word">${esc(a.w[0]||"")}</span></div>
+        <div class="mc-rail">${a.e.map((x,k)=>`<button type="button" class="mc-dot${k?"":" on"}" data-dot="${k}" aria-label="${esc(a.w[k]||"")}">${x}</button>`).join("")}</div>
+        <div class="mc-ends"><span>${esc(ends[0]||"")}</span><span class="mc-arrow">➜</span><span>${esc(ends[1]||"")}</span></div>
+        <div class="mc-btns">${rs.map(([i,n,x])=>`<button type="button" class="mc-btn" data-pmx="${i}|${n}">${(KLX[x.kind]||["🎚️",x.kind])[0]} ${(KLX[x.kind]||["",x.kind])[1]}</button>`).join("")}</div>
+        ${rs.map(([i,n])=>`<div class="pmeter" id="pmx-${i}-${n}" hidden></div>`).join("")}</div>`;}).join("")}</div></div>`);pmAnimate();}}
+  score();}
+function rerender(i,focus){const all=$("out").querySelectorAll(`[data-i="${i}"]`),el=all[0];if(!el||all.length>1){render();return;}
+  const t=document.createElement(VIEW==="list"?"tbody":"div");t.innerHTML=card(i,VIEW);const n=t.firstElementChild;el.replaceWith(n);score();
+  if(focus){const f=n.querySelector(focus);if(f)f.focus();}}
+function score(){const L=visible(),cw=L.filter(i=>S(i).cw),cm=L.filter(i=>S(i).cm);
+  $("practiceBar").hidden=!cw.length&&!cm.length;$("checkAll").hidden=!cw.length;
+  const parts=[];
+  if(cw.length){const done=cw.filter(i=>S(i).ok!==undefined);parts.push(`Spelling: ${done.filter(i=>S(i).ok).length} correct of ${done.length} checked (${cw.length} covered)`);}
+  if(cm.length){const done=cm.filter(i=>S(i).self!==undefined);parts.push(`Meanings: ${done.filter(i=>S(i).self).length} got it of ${done.length} marked (${cm.length} covered)`);}
+  $("score").textContent=parts.join(" · ");}
+// ---- events ----
+const norm=s=>String(s).trim().toLowerCase().replace(/[’']/g,"'").replace(/\s+/g," ");
+function check(i){const inp=$("out").querySelector(`[data-spell="${i}"]`);const typed=inp?inp.value:"";if(!typed.trim())return false;
+  Object.assign(S(i),{typed,ok:norm(typed)===norm(D[i].w)});rerender(i);return true;}
+$("out").addEventListener("click",e=>{const g=e.target.closest("[data-goword]");if(g){e.preventDefault();const j=D.findIndex(x=>x.w===g.dataset.goword);if(j>=0)showWord(j);else App.status("That meaning is in another set",false);return;}
+  const cp=e.target.closest("[data-copyprompt]");if(cp){try{navigator.clipboard.writeText(cp.dataset.copyprompt);App.status("Prompt copied",true);}catch(x){}return;}});
+$("out").addEventListener("click",e=>{const b=e.target.closest("[data-gk]");if(!b)return;jumpTo(b.dataset.gk,b.dataset.gt,+b.dataset.gi);});
+$("out").addEventListener("click",e=>{const b=e.target.closest("[data-sayall]");if(!b)return;const st=S(+b.dataset.sayall);st.sayAll=!st.sayAll;render();});
+$("out").addEventListener("click",e=>{const b=e.target.closest("[data-ex]");if(!b)return;const [i,k]=b.dataset.ex.split("|");const st=S(+i);st.ex=st.ex===k?"":k;render();const el=$("out").querySelector(`[data-ex="${i}|${k}"]`);if(el)el.focus({preventScroll:true});});
+$("out").addEventListener("click",e=>{const b=e.target.closest("[data-pw]");if(!b)return;showWord(+b.dataset.pw);});
+$("out").addEventListener("click",e=>{const b=e.target.closest("[data-pm]");if(!b)return;const [i,n]=b.dataset.pm.split("|").map(Number),el=$(`pm-${i}-${n}`);if(!el)return;
+  el.hidden=!el.hidden;b.textContent=el.hidden?"🎚️ Open meter":"✕ Close meter";if(!el.hidden&&!el.dataset.on){el.dataset.on=1;const v=D[i],sc=Sets.partnerScales(PARTNERS.get(v.wid).own).filter(s=>s.items.length>1)[n];Sets.mountPartnerMeter(el,sc,{emoji:v.emoji});}});
+$("out").addEventListener("click",e=>{const d=e.target.closest("[data-dot]");if(!d)return;const c=d.closest(".mcard");c.dataset.hk=d.dataset.dot;c.dataset.hu=PM_TICK+4;pmShow(c,+d.dataset.dot);});
+$("out").addEventListener("click",e=>{const b=e.target.closest("[data-pmx]");if(!b)return;const [i,n]=b.dataset.pmx.split("|").map(Number),el=$(`pmx-${i}-${n}`);if(!el)return;
+  if(el.hidden&&el.closest(".mcard"))el.closest(".mcard").querySelectorAll(".pmeter").forEach(x=>{if(x!==el)x.hidden=true;});el.hidden=!el.hidden;{const c=el.closest(".mcard");if(c){const any=[...c.querySelectorAll(".pmeter")].some(x=>!x.hidden);c.classList.toggle("open",any);c.querySelectorAll(".mc-btn").forEach(x=>x.classList.toggle("on",x===b&&!el.hidden));}}if(!el.hidden&&!el.dataset.on){el.dataset.on=1;const v=D[i],sc=Sets.partnerScales(PARTNERS.get(v.wid).own).filter(x=>x.items.length>1)[n];Sets.mountPartnerMeter(el,sc,{emoji:v.emoji});}});
+$("out").addEventListener("click",e=>{const mc=e.target.closest("[data-mic]");if(mc){const [c,i]=mc.dataset.mic.split("|");Lang.listen(D[+i],c);return;}const hl=e.target.closest("[data-hearlang]");if(hl){const [c,i]=hl.dataset.hearlang.split("|");Lang.say(D[+i],c);return;}
+  const b=e.target.closest("[data-hear],[data-check],[data-giveup],[data-again],[data-mshow],[data-self],[data-cw],[data-cm]");if(!b)return;
+  if(b.dataset.hear!==undefined){hear(+b.dataset.hear);return;}
+  if(b.dataset.cw!==undefined){const i=+b.dataset.cw,s=S(i);if(s.cw){delete s.cw;delete s.typed;delete s.ok;rerender(i);}else{s.cw=true;rerender(i,"[data-spell]");}return;}
+  if(b.dataset.cm!==undefined){const i=+b.dataset.cm,s=S(i);if(s.cm){delete s.cm;delete s.mtyped;delete s.mrev;delete s.self;rerender(i);}else{s.cm=true;rerender(i,"[data-mean]");}return;}
+  if(b.dataset.check!==undefined)check(+b.dataset.check);
+  if(b.dataset.giveup!==undefined){const i=+b.dataset.giveup;Object.assign(S(i),{ok:false,typed:S(i).typed||""});rerender(i);}
+  if(b.dataset.again!==undefined){const i=+b.dataset.again;delete S(i).ok;S(i).typed="";rerender(i,"[data-spell]");}
+  if(b.dataset.mshow!==undefined){const i=+b.dataset.mshow,t=$("out").querySelector(`[data-mean="${i}"]`);Object.assign(S(i),{mtyped:t?t.value.trim():"",mrev:true});rerender(i);}
+  if(b.dataset.self!==undefined){const i=+b.dataset.self;S(i).self=b.dataset.val==="1";rerender(i);}});
+$("out").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.dataset.spell!==undefined){e.preventDefault();const i=+e.target.dataset.spell;if(check(i)){const nx=[...$("out").querySelectorAll("[data-spell]")].find(x=>S(+x.dataset.spell).ok===undefined);if(nx)nx.focus();}}
+  if((e.key==="Enter"||e.key===" ")&&e.target.dataset.hear!==undefined&&e.target.getAttribute("role")==="button"){e.preventDefault();hear(+e.target.dataset.hear);}});
+$("out").addEventListener("click",e=>{const v=e.target.closest("video[data-clip]");if(!v)return;
+  // A tap says the word ONCE and plays the clip once with its own sounds; then it loops silently. A second tap stops it.
+  if(!v.dataset.stick){document.querySelectorAll("video[data-clip]").forEach(o=>{if(o!==v){Sets.stopClip(o);delete o.dataset.stick;o.parentNode.classList.remove("playing");}});
+    Sets.playClip(v,D[+v.dataset.i]);v.dataset.stick=1;v.parentNode.classList.add("playing");}
+  else{Sets.stopClip(v);delete v.dataset.stick;v.parentNode.classList.remove("playing");}});
+// clips already play silently while on screen (Sets.watchClips); no hover preview needed
+$("out").addEventListener("input",e=>{const t=e.target;if(t.dataset.spell!==undefined)S(+t.dataset.spell).typed=t.value;if(t.dataset.mean!==undefined)S(+t.dataset.mean).mtyped=t.value;});
+const press=(grp,attr,val)=>document.querySelectorAll(`#${grp} button`).forEach(b=>b.setAttribute("aria-pressed",b.dataset[attr]===val));
+$("views").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;VIEW=b.dataset.v;store.set("view",VIEW);press("views","v",VIEW);render();};
+$("toggles").onchange=e=>{SHOW[e.target.dataset.t]=e.target.checked;store.set("show",SHOW);render();};
+$("q").oninput=render;
+$("shuffle").onclick=()=>{for(let a=ORDER.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[ORDER[a],ORDER[b]]=[ORDER[b],ORDER[a]];}render();};
+$("reset").onclick=()=>{ST={};render();};
+$("print").onclick=()=>window.print();
+$("checkAll").onclick=()=>{const L=visible().filter(i=>S(i).cw);L.forEach(i=>{const inp=$("out").querySelector(`[data-spell="${i}"]`);const typed=inp?inp.value:S(i).typed||"";Object.assign(S(i),{typed,ok:norm(typed)===norm(D[i].w)});});render();
+  const n=L.length,r=L.filter(i=>S(i).ok).length;if(!n)return;
+  App.saveAttempt({activity:"spell-test",detail:"Word list",units:[...new Set(L.map(i=>D[i].u))],score:r,total:n,answers:L.map(i=>({word:D[i].w,unit:D[i].u,given:S(i).typed,correct:S(i).ok}))})
+    .then(x=>{if(x.error)App.status("Result not saved: "+x.error.message,false);else if(x.id)App.status(`Result saved: ${r} of ${n}`,true);});};
+{const W=Meter.prefs().words;["wheel","venn"].forEach(k=>{const b=document.querySelector(`#views [data-v="${k}"]`);if(b&&!W.includes(k))b.remove();});if((VIEW==="wheel"||VIEW==="venn")&&!W.includes(VIEW))VIEW="detail";}
+Tense.auto(i=>D[i],()=>({tr:!!SHOW.tr&&((window.CURRENT_SET||{}).translation_lang||"")!==""}));
+press("views","v",VIEW);render();
+// opened from a ↗ link: ?g=<kind>|<group>&w=<word>
+(function(){const q=new URLSearchParams(location.search),g=q.get("g");if(!g){const w=q.get("w");if(w){const i=wordIndex(w);if(i>=0)showWord(i);}return;}const k=g.indexOf("|"),kind=g.slice(0,k),tag=g.slice(k+1);
+  const go=()=>{const i=wordIndex(q.get("w"));if(i>=0){jumpTo(kind,tag,i);return true;}if(GP.has(kind,tag))GP.set(kind,tag);return false;};
+  if(!go())Sets.loadCompanions().then(()=>go()).catch(()=>{});})();
+// touch screens have no hover: a tap on the word opens / closes its syllables
+document.addEventListener("click",e=>{const s=e.target.closest(".syl.anim");if(s)s.classList.toggle("open");});
+document.addEventListener("keydown",e=>{const s=e.target.closest&&e.target.closest(".syl.anim");if(s&&(e.key==="Enter"||e.key===" ")){e.preventDefault();s.classList.toggle("open");}});
+</script>
+<script>Sets.boot({min:1})</script>
+</body></html>

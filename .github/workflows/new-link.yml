@@ -1,0 +1,36 @@
+# 🔗 Make a new private link for EduNova.
+# GitHub → Actions → "New private link" → Run workflow.
+# The site folder gets a new random name, so the old link stops working at once. The new link is shown in the run's summary.
+name: New private link
+on: workflow_dispatch
+permissions:
+  contents: write
+  pages: write
+jobs:
+  new-link:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move the site to a new random folder
+        run: |
+          OLD=$(dirname "$(ls */lessons.html | head -1)")
+          NEW=$(tr -dc 'a-z0-9' </dev/urandom | head -c 10)
+          git mv "$OLD" "$NEW"
+          git config user.name "EduNova bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "New private link"
+          git push
+          echo "NEW=$NEW" >> "$GITHUB_ENV"
+      - name: Publish the site
+        run: |
+          curl -s -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
+      - name: Show the new link
+        run: |
+          OWNER="${{ github.repository_owner }}"; REPO="${{ github.event.repository.name }}"
+          LINK="https://${OWNER,,}.github.io/${REPO}/${NEW}/"
+          echo "### 🔗 Your new EduNova link" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "$LINK" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "The old link stops working in about a minute, when GitHub Pages finishes publishing." >> "$GITHUB_STEP_SUMMARY"

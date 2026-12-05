@@ -1,0 +1,255 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thinking Lab · EduNova</title><link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml"><link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E3A6B">
+<meta name="description" content="EduNova — Discover. Learn. Grow. Interactive lessons, practice, games and exams for every subject and grade."><meta property="og:site_name" content="EduNova"><meta property="og:image" content="https://edunova-academy.github.io/EduSchool/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/app.css?v=20261205n">
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205n"></script>
+<script src="js/lang.js?v=20261205a"></script><script src="js/thinkdata.js?v=20261202b"></script><script src="js/thinkscenes.js?v=20261202a"></script><script src="js/thinkgames.js?v=20261202b"></script>
+<style>
+.tl-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.tl-head h1{margin:0}.tl-head p{margin:4px 0 0;color:var(--muted);max-width:64ch}
+.tl-sw{display:flex;gap:6px;flex-wrap:wrap}
+.tl-sw button{border:1.5px solid var(--rule);background:var(--paper);border-radius:999px;padding:6px 12px;font:800 .85rem var(--f-body);cursor:pointer;color:var(--ink)}
+.tl-sw button[aria-pressed="true"]{background:var(--accent-soft,#E6ECFB);border-color:var(--accent);color:var(--accent)}
+.tl-prof{display:grid;grid-template-columns:auto 1fr;gap:14px 20px;align-items:center;background:var(--sheet);border:1.5px solid var(--rule);border-radius:18px;padding:16px;margin-bottom:14px}
+.tl-lvl{font:800 2.6rem var(--f-display);text-align:center;line-height:1}.tl-lvl small{display:block;font:800 .85rem var(--f-body);color:var(--muted);margin-top:6px}
+.tl-bars{display:grid;gap:7px}
+.tl-bar{display:grid;grid-template-columns:150px 1fr 64px;gap:8px;align-items:center;font:700 .88rem var(--f-body)}
+.tl-bar i{display:block;height:12px;border-radius:999px;background:var(--chip,#EEF1F6);overflow:hidden}.tl-bar i b{display:block;height:100%;background:var(--accent)}
+.tl-bar span:last-child{text-align:right;color:var(--muted)}
+@media (max-width:640px){.tl-prof{grid-template-columns:1fr}.tl-bar{grid-template-columns:110px 1fr 54px}}
+.tl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tl-card{all:unset;cursor:pointer;background:var(--sheet);border:1.5px solid var(--rule);border-radius:16px;padding:12px;display:grid;gap:6px;position:relative}
+.tl-card:hover,.tl-card:focus-visible{border-color:var(--accent);box-shadow:0 4px 14px rgba(35,71,197,.12)}
+.tl-card .em{font-size:2.2rem}.tl-card b{font:800 1.05rem var(--f-display)}.tl-card .t{font:700 .82rem var(--f-body);color:var(--muted)}
+.tl-card .st{position:absolute;top:10px;right:10px;font:800 .8rem var(--f-body);padding:2px 8px;border-radius:999px;background:var(--good-soft,#DDF3E6);color:var(--good,#1E7F4F)}
+.tl-card .n{position:absolute;top:10px;left:auto;right:10px}
+dialog.tl-dlg{border:0;border-radius:20px;padding:0;width:min(860px,96vw);max-height:94vh;background:var(--sheet);color:var(--ink)}
+dialog.tl-dlg::backdrop{background:rgba(20,24,40,.55)}
+.tl-in{padding:16px 18px 20px;display:grid;gap:12px;overflow:auto;max-height:94vh}
+.tl-top{display:flex;align-items:center;gap:10px}.tl-top h2{margin:0;font:800 1.35rem var(--f-display)}.tl-top .x{margin-left:auto}
+.tl-svg{width:100%;height:auto;border-radius:14px;display:block}
+.tl-story{font:400 1.08rem/1.55 var(--f-body);margin:0}
+.tl-tr{font:500 1rem/1.7 var(--f-ar,system-ui);background:var(--paper);border-radius:12px;padding:8px 12px;margin:0;display:flex;gap:8px;align-items:flex-start}.tl-tr .say{all:unset;cursor:pointer;margin-inline-start:auto}
+.tl-o .tl-otr,.tl-card .tl-ctr{display:block;font:600 .88rem var(--f-ar,system-ui);color:var(--muted);margin-top:3px}
+.tl-q{font:800 1.2rem var(--f-display);margin:4px 0 0}
+.tl-step{background:var(--paper);border:1.5px solid var(--rule);border-radius:14px;padding:12px;display:grid;gap:10px}
+.tl-step h3{margin:0;font:800 1rem var(--f-body)}
+.tl-opts{display:grid;gap:8px}
+.tl-o{all:unset;cursor:pointer;border:2px solid var(--rule);background:var(--sheet);border-radius:12px;padding:10px 12px;font:700 1rem var(--f-body)}
+.tl-o:hover{border-color:var(--accent)}.tl-o[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft,#E6ECFB)}
+.tl-o.ok{border-color:var(--good);background:var(--good-soft,#DDF3E6)}.tl-o.no{border-color:#C0392B;background:#FBE7E5}
+.tl-o:disabled,.tl-o[aria-disabled="true"]{cursor:default}
+.tl-txt{font:600 1rem var(--f-body);padding:9px 11px;border:1.5px solid var(--rule);border-radius:10px;width:100%;box-sizing:border-box;background:var(--sheet);color:var(--ink)}
+.tl-go{justify-self:start}
+.tl-pts{display:grid;gap:6px;font:700 .95rem var(--f-body)}.tl-pts div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--rule);padding:3px 0}
+.tl-big{font:800 2rem var(--f-display);text-align:center}
+.tl-said{background:#FFF8E6;border-radius:12px;padding:10px 12px;margin:0;font:400 .98rem/1.5 var(--f-body)}
+.tl-others{display:grid;gap:5px}.tl-others div{display:grid;grid-template-columns:1fr 120px 44px;gap:8px;align-items:center;font:700 .88rem var(--f-body)}
+.tl-others i{display:block;height:10px;border-radius:999px;background:var(--chip,#EEF1F6);overflow:hidden}.tl-others i b{display:block;height:100%;background:#8C7AE6}
+.tl-hint{font:700 .85rem var(--f-body);color:var(--muted)}
+/* scene motion */
+.tl-egg{cursor:pointer;opacity:.4;transition:opacity .2s}.tl-egg:hover,.tl-egg:focus{opacity:1;outline:none}.tl-egg:hover text,.tl-egg:focus text{animation:tlwig .5s infinite}
+.tl-egg.found{opacity:1}
+@keyframes tlwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.tl-egg text,.tl-bob,.tl-spin,.tl-roll,.tl-hop,.tl-swim,.tl-knock{transform-box:fill-box;transform-origin:center}
+.tl-bob{animation:tlbob 2.4s ease-in-out infinite}@keyframes tlbob{50%{transform:translateY(-8px)}}
+.tl-fade{animation:tlfade 4s ease-in-out infinite}@keyframes tlfade{50%{opacity:.15}}
+.tl-flicker{animation:tlfl 1.3s infinite}@keyframes tlfl{50%{opacity:.6}}
+.tl-shadow{filter:brightness(0);opacity:.75}
+.tl-spin{animation:tlspin 6s linear infinite}@keyframes tlspin{to{transform:rotate(360deg)}}
+.tl-glow{filter:drop-shadow(0 0 14px #b49cff)}
+.tl-roll{animation:tlroll 3s ease-in-out infinite alternate}@keyframes tlroll{to{transform:translateX(70px)}}
+.tl-hop{animation:tlhop 1.2s infinite}@keyframes tlhop{50%{transform:translateY(-10px)}}
+.tl-swim{animation:tlswim 3s ease-in-out infinite alternate}@keyframes tlswim{to{transform:translateX(14px)}}
+.tl-knock{animation:tlknock 1.6s infinite}@keyframes tlknock{10%,30%{transform:translateX(-6px)}20%,40%{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.tl-svg *{animation:none!important}}
+/* games */
+.tg-box{border:2px dashed #E0B84A;background:#FFFBEA;border-radius:14px;padding:12px;display:grid;gap:8px}
+.tg-box h3{margin:0;font:800 1rem var(--f-body)}
+.tg-row{display:flex;flex-wrap:wrap;gap:8px}.tg-col{display:grid;gap:6px}
+.tg-b{border:2px solid var(--rule);background:var(--sheet);border-radius:12px;padding:9px 13px;font:800 .95rem var(--f-body);cursor:pointer;color:var(--ink)}
+.tg-b:hover{border-color:var(--accent)}.tg-b.on{border-color:var(--accent);background:var(--accent-soft,#E6ECFB)}.tg-b.ok{border-color:var(--good);background:var(--good-soft)}.tg-b.no{border-color:#C0392B;background:#FBE7E5}
+.tg-big{font-size:2.4rem;text-align:center;margin:4px 0}
+.tg-shadowpic{filter:brightness(0);transition:filter .5s}.tg-shadowpic.lit{filter:none}
+.tg-ring .tg-ghost{opacity:.25}
+.tg-ship{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;background:#4AA3DF;padding:10px;border-radius:10px}
+.tg-plank{height:34px;border-radius:5px;border:2px solid #5A3410;background:#A0522D;cursor:pointer}.tg-plank.new{background:#E8C38A}.tg-plank:disabled{cursor:default}
+.tg-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tg-2 ul{margin:4px 0;padding-left:18px;font-size:.92rem}
+.tg-t{border-collapse:collapse;width:100%}.tg-t th,.tg-t td{border:1px solid var(--rule);padding:6px;text-align:center;font-size:.95rem}.tg-t select{font:700 .9rem var(--f-body)}
+.tg-chk{display:flex;gap:8px;align-items:center;font:700 .95rem var(--f-body)}
+.tg-sl{display:grid;grid-template-columns:1fr 160px;gap:8px;align-items:center;font:700 .92rem var(--f-body)}
+.tg-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.tg-cell{font-size:1.5rem;border:1px solid var(--rule);background:var(--sheet);border-radius:8px;cursor:pointer;padding:4px}
+.tg-zh{font-size:1.4rem}
+.tg-track{position:relative;height:70px;background:#E9DFCC;border-radius:10px;overflow:hidden}
+.tg-track .tg-train{position:absolute;left:8px;top:10px;font-size:2rem;transition:all .8s}.tg-track .tg-five{position:absolute;right:10px;top:8px;font-size:1.2rem}.tg-track .tg-one{position:absolute;right:10px;bottom:6px;font-size:1.2rem}
+.tg-track.go-main .tg-train{left:70%}.tg-track.go-side .tg-train{left:70%;top:34px}
+.tl-stu table{width:100%;border-collapse:collapse;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.tl-stu th,.tl-stu td{padding:7px 9px;border-bottom:1px solid var(--rule);text-align:left;font-size:.9rem;vertical-align:top}
+.tl-stu th{font:800 .75rem var(--f-body);color:var(--muted);text-transform:uppercase;background:var(--paper)}
+</style>
+</head><body>
+<div class="wrap" style="max-width:1100px">
+  <div class="tl-head">
+    <div><span class="eyebrow">Think about it</span><h1>🧠 Thinking Lab</h1>
+      <p>20 famous puzzles that philosophers still argue about. There is no right answer — your points come from <b>how you think</b>: good reasons, seeing the other side, spotting the big idea, and finding the hidden 🥚 in every picture.</p></div>
+    <div class="tl-sw" role="group" aria-label="Settings"><button type="button" data-ver="kid">🧒 Kid words</button><button type="button" data-ver="full">🎓 Full words</button></div>
+    <div id="langMount" style="flex:1 1 100%"></div>
+  </div>
+  <div class="tl-prof" id="prof"></div>
+  <div class="tl-grid" id="grid"></div>
+  <section class="tl-stu" id="stu" hidden style="margin-top:22px"><h2 class="sec-title">📋 My students' thinking</h2><div id="stuBody"></div></section>
+</div>
+<dialog class="tl-dlg" id="dlg" aria-labelledby="dlgT"><div class="tl-in" id="dlgIn"></div></dialog>
+<script>
+(async () => {
+  const P = await App.requireUser(), C = App.client, esc = App.esc, X = window.THINK, IDEA = window.THINK_IDEAS;
+  const LV = [[0, "🌱", "Seedling thinker"], [40, "🔎", "Curious thinker"], [80, "🧩", "Puzzle solver"], [120, "⚖️", "Wise judge"], [160, "🦉", "Philosopher"]];
+  let ver = localStorage.getItem("tlVer") || (P.role === "teacher" ? "full" : "kid");
+  // 🌍 translations: the same "My languages" choice as the word lists (Show / 🔊 Hear)
+  const LANGS = () => (window.Lang ? Lang.mine() : []).filter(l => (l.show || l.hear) && window.THINK_TR[l.code]);
+  const tr = (code, id, f, k) => { const e = (THINK_TR[code] || {})[id]; if (!e) return ""; return k ? (e[f] || {})[k] || "" : e[f] || ""; };
+  const trInline = (id, f, k, cls) => LANGS().filter(l => l.show).map(l => { const t = tr(l.code, id, f, k); return t ? `<span class="${cls}" lang="${l.code}" dir="${l.dir}">${l.flag} ${esc(t)}</span>` : ""; }).join("");
+  const trBlock = (id, f) => LANGS().map(l => { const t = tr(l.code, id, f); if (!t) return ""; return `<p class="tl-tr" lang="${l.code}" dir="${l.dir}"><span aria-hidden="true">${l.flag}</span>${l.show ? `<span>${esc(t)}</span>` : ""}${l.hear ? `<button type="button" class="say" data-say="${l.code}|${f}" aria-label="Hear it in ${esc(l.name_en)}">🔊</button>` : ""}</p>`; }).join("");
+  let MINE = {}, STATS = {};
+  const best = {}; // exp → best row (most points) — the profile counts each experiment once
+  async function load() {
+    const [a, s] = await Promise.all([C.from("think_answers").select("*").eq("user_id", P.id).order("created_at", { ascending: true }), C.rpc("think_stats")]);
+    (a.data || []).forEach(r => { MINE[r.exp] = r; if (!best[r.exp] || r.points >= best[r.exp].points) best[r.exp] = r; });
+    STATS = {}; (s.data || []).forEach(r => { (STATS[r.exp] = STATS[r.exp] || {})[r.choice] = Number(r.people); });
+  }
+  function profile() {
+    const rows = Object.values(best), sum = k => rows.reduce((t, r) => t + k(r), 0);
+    const reasons = sum(r => (r.reasons.length ? 2 : 0) + (r.own_words.trim().length >= 15 ? 1 : 0)), other = sum(r => r.other_ok ? 3 : 0), idea = sum(r => r.idea_ok ? 2 : 0), cur = sum(r => (r.egg_found ? 1 : 0) + (r.egg_good ? 1 : 0));
+    const total = reasons + other + idea + cur, lv = [...LV].reverse().find(l => total >= l[0]);
+    const bar = (lab, v, max) => `<div class="tl-bar"><span>${lab}</span><i><b style="width:${Math.round(v / max * 100)}%"></b></i><span>${v}/${max}</span></div>`;
+    document.getElementById("prof").innerHTML = `<div class="tl-lvl">${lv[1]}<small>${lv[2]}</small><small>${total} / 200 points · ${rows.length}/20 done</small></div>
+      <div class="tl-bars">${bar("🧭 Good reasons", reasons, 60)}${bar("⚖️ Seeing both sides", other, 60)}${bar("💡 Finding the big idea", idea, 40)}${bar("🥚 Curiosity", cur, 40)}</div>`;
+  }
+  function grid() {
+    document.getElementById("grid").innerHTML = X.map(x => { const b = best[x.id];
+      return `<button type="button" class="tl-card" data-open="${x.id}"><span class="em">${x.e}</span>${b ? `<span class="st">✓ ${b.points}/10${b.egg_found ? " 🥚" : ""}</span>` : ""}
+        <b>${x.n}. ${esc(x.t)}</b>${trInline(x.id, "t", null, "tl-ctr")}<span class="t">${esc(x.tests)}</span></button>`; }).join("");
+  }
+  function switches() {
+    document.querySelectorAll("[data-ver]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ver === ver));
+  }
+  document.querySelector(".tl-sw").onclick = e => { const v = e.target.closest("[data-ver]");
+    if (v) { ver = v.dataset.ver; localStorage.setItem("tlVer", ver); } switches(); };
+
+  // ───────── one experiment ─────────
+  const dlg = document.getElementById("dlg"), IN = document.getElementById("dlgIn");
+  let S = null;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function open(id) {
+    const x = X.find(e => e.id === id); if (!x) return;
+    S = { x, step: 1, choice: "", reasons: [], own: "", other: null, otherOk: false, idea: null, ideaOk: false, egg: false, eggGood: false, game: {}, t0: Date.now(), saved: false };
+    // the "other side" question: a real reason of another choice, the silly reason, and a reason of your own side (picked later)
+    const ideas = Object.keys(IDEA).filter(k => k !== x.idea);
+    S.ideaOpts = shuffle([x.idea, ...shuffle(ideas).slice(0, 2)]);
+    draw(); if (!dlg.open) dlg.showModal();
+  }
+  function draw() {
+    const x = S.x, story = ver === "kid" ? x.kid : x.full;
+    let body = "";
+    if (S.step >= 1) body += `<div class="tl-step"><h3>1 · Your answer</h3><div class="tl-opts">${x.opts.map(o => `<button type="button" class="tl-o" data-ch="${o.k}" aria-pressed="${S.choice === o.k}" ${S.step > 1 ? "aria-disabled=\"true\"" : ""}>${esc(o.t)}${trInline(x.id, "opts", o.k, "tl-otr")}</button>`).join("")}</div></div>`;
+    if (S.step >= 2) body += `<div class="tl-step"><h3>2 · Why? <span class="tl-hint">(pick one or more, and add your own words for a bonus)</span></h3>
+      <div class="tl-opts">${x.why[S.choice].map((r, i) => `<button type="button" class="tl-o" data-rs="${i}" aria-pressed="${S.reasons.includes(r)}" ${S.step > 2 ? "aria-disabled=\"true\"" : ""}>${esc(r)}</button>`).join("")}</div>
+      <input class="tl-txt" data-own maxlength="600" placeholder="✏️ In my own words…" value="${esc(S.own)}" ${S.step > 2 ? "disabled" : ""}>
+      ${S.step === 2 ? `<button type="button" class="btn primary tl-go" data-next="3" ${S.reasons.length || S.own.trim() ? "" : "disabled"}>Next →</button>` : ""}</div>`;
+    if (S.step >= 3) { const ot = x.opts.find(o => o.k !== S.choice), oth = x.opts.find(o => o.k === S.otherK) || ot;
+      body += `<div class="tl-step"><h3>3 · ⚖️ The other side</h3><p style="margin:0">Someone chose <b>“${esc(oth.t)}”</b>. Which reason would <b>they</b> give?</p>
+      <div class="tl-opts">${S.otherOpts.map((r, i) => { const st = S.step > 3 ? (r === S.otherRight ? "ok" : S.other === i ? "no" : "") : ""; return `<button type="button" class="tl-o ${st}" data-ot="${i}" ${S.step > 3 ? "aria-disabled=\"true\"" : ""}>${esc(r)}</button>`; }).join("")}</div></div>`; }
+    if (S.step >= 4) body += `<div class="tl-step"><h3>4 · 💡 What is this puzzle really about?</h3>
+      <div class="tl-opts">${S.ideaOpts.map((k, i) => { const st = S.step > 4 ? (k === x.idea ? "ok" : S.idea === i ? "no" : "") : ""; return `<button type="button" class="tl-o ${st}" data-id="${i}" ${S.step > 4 ? "aria-disabled=\"true\"" : ""}>${esc(IDEA[k])}</button>`; }).join("")}</div></div>`;
+    if (S.step >= 5) body += result();
+    IN.innerHTML = `<div class="tl-top"><span style="font-size:2rem">${x.e}</span><h2 id="dlgT">${x.n}. ${esc(x.t)}</h2><button type="button" class="btn small x" data-close>✕ Close</button></div>
+      <div id="scene">${ThinkScene(x.scene)}</div>
+      <p class="tl-story">${esc(story)}</p>${trBlock(x.id, "story")}
+      <p class="tl-q">❓ ${esc(x.q)}</p>${trBlock(x.id, "q")}
+      <div id="gameBox"></div>${body}`;
+    if (S.egg) IN.querySelector("[data-egg]")?.classList.add("found");
+    if (S.step === 5) { const r = IN.querySelector("#res"); r && r.scrollIntoView({ block: "nearest" }); }
+  }
+  function points() { return (S.reasons.length ? 2 : 0) + (S.own.trim().length >= 15 ? 1 : 0) + (S.otherOk ? 3 : 0) + (S.ideaOk ? 2 : 0) + (S.egg ? 1 : 0) + (S.eggGood ? 1 : 0); }
+  function result() {
+    const x = S.x, st = STATS[x.id] || {}, tot = Object.values(st).reduce((a, b) => a + b, 0);
+    const others = tot ? `<div class="tl-others">${x.opts.map(o => { const n = st[o.k] || 0, p = Math.round(n / tot * 100); return `<div><span>${esc(o.t)}${o.k === S.choice ? " ← you" : ""}</span><i><b style="width:${p}%"></b></i><span>${p}%</span></div>`; }).join("")}<span class="tl-hint">${tot} thinker${tot === 1 ? "" : "s"} on EduNova so far</span></div>` : "";
+    let pair = "";
+    if (x.id === "footbridge" && MINE.trolley) { const pulled = MINE.trolley.choice === "pull", push = S.choice === "yes";
+      pair = `<p class="tl-said">🔗 In the Trolley Problem you said <b>${pulled ? "pull the lever" : "don't touch it"}</b>; here you said <b>${push ? "push" : "don't push"}</b>. ${pulled && !push ? "Like most people! The numbers are the same — so what is different? (Hint: look at your answer in step 3.)" : pulled && push ? "You are consistent: you judge by the result both times." : !pulled && !push ? "You are consistent: you don't want to cause harm either way." : "Interesting: most people do the opposite! What makes pushing better for you?"}</p>`; }
+    if (x.id === "trolley" && MINE.footbridge) pair = `<p class="tl-said">🔗 Compare with your Footbridge answer: <b>${MINE.footbridge.choice === "yes" ? "push" : "don't push"}</b>.</p>`;
+    const p = points();
+    return `<div class="tl-step" id="res"><h3>5 · 🏁 Your thinking score</h3><div class="tl-big">${p} / 10</div>
+      <div class="tl-pts"><div><span>🧭 Gave a reason</span><b>${S.reasons.length ? 2 : 0}/2</b></div><div><span>✏️ Own words (15+ letters)</span><b>${S.own.trim().length >= 15 ? 1 : 0}/1</b></div>
+      <div><span>⚖️ Saw the other side</span><b>${S.otherOk ? 3 : 0}/3</b></div><div><span>💡 Found the big idea</span><b>${S.ideaOk ? 2 : 0}/2</b></div>
+      <div><span>🥚 Found the hidden egg</span><b>${S.egg ? 1 : 0}/1</b></div><div><span>🎮 Did well in its game</span><b>${S.eggGood ? 1 : 0}/1</b></div></div>
+      ${S.egg ? "" : `<p class="tl-hint">🥚 Psst… there is an egg hidden somewhere in the picture. Find it for 2 more points!</p>`}
+      <p class="tl-said">📜 <b>What thinkers said:</b> ${esc(x.said)}</p>${pair}
+      ${others ? `<h3>👥 What others chose</h3>${others}` : ""}
+      <p class="tl-hint">${S.saved ? "✓ Saved" : "Saving…"}</p>
+      <div class="tg-row"><button type="button" class="btn" data-again>↺ Think again</button>${nextBtn()}</div></div>`;
+  }
+  const nextBtn = () => { const i = X.indexOf(S.x); return i < X.length - 1 ? `<button type="button" class="btn primary" data-open="${X[i + 1].id}">Next puzzle: ${X[i + 1].e} ${esc(X[i + 1].t)} →</button>` : ""; };
+  async function save() {
+    const x = S.x, row = { exp: x.id, version: ver, choice: S.choice, reasons: S.reasons, own_words: S.own.trim().slice(0, 600), other_ok: S.otherOk, idea_ok: S.ideaOk,
+      egg_found: S.egg, egg_good: S.eggGood, game: S.game, points: points(), seconds: Math.round((Date.now() - S.t0) / 1000) };
+    const { data, error } = await C.from("think_answers").insert(row).select("*").single();
+    if (error) { App.status("Couldn't save: " + error.message); return; }
+    MINE[x.id] = data; if (!best[x.id] || data.points >= best[x.id].points) best[x.id] = data;
+    const st = STATS[x.id] = STATS[x.id] || {}; if (!S.saved) st[S.choice] = (st[S.choice] || 0) + 1;
+    S.saved = true; profile(); grid(); if (dlg.open && S.x === x) draw();
+  }
+  IN.addEventListener("click", e => {
+    const t = e.target;
+    if (t.closest("[data-close]")) { dlg.close(); return; }
+    const op = t.closest("[data-open]"); if (op) { open(op.dataset.open); return; }
+    if (t.closest("[data-again]")) { open(S.x.id); return; }
+    const eg = t.closest("[data-egg]"); if (eg) { playEgg(); return; }
+    const sy = t.closest("[data-say]"); if (sy) { const [c, f] = sy.dataset.say.split("|"), L = Lang.mine().find(l => l.code === c), u = new SpeechSynthesisUtterance(tr(c, S.x.id, f)); u.lang = (L && L.tts_lang) || c; speechSynthesis.cancel(); speechSynthesis.speak(u); return; }
+    const ch = t.closest("[data-ch]"); if (ch && S.step === 1) { S.choice = ch.dataset.ch; S.step = 2; draw(); return; }
+    const rs = t.closest("[data-rs]"); if (rs && S.step === 2) { const r = S.x.why[S.choice][+rs.dataset.rs]; S.reasons = S.reasons.includes(r) ? S.reasons.filter(z => z !== r) : [...S.reasons, r]; S.own = IN.querySelector("[data-own]").value; draw(); return; }
+    const nx = t.closest("[data-next]"); if (nx && S.step === 2) { S.own = IN.querySelector("[data-own]").value;
+      const others = S.x.opts.filter(o => o.k !== S.choice), oth = others[Math.floor(Math.random() * others.length)]; S.otherK = oth.k;
+      S.otherRight = S.x.why[oth.k][Math.floor(Math.random() * S.x.why[oth.k].length)];
+      const mineR = S.x.why[S.choice].filter(r => !S.reasons.includes(r)); const decoy = (mineR.length ? mineR : S.x.why[S.choice])[0];
+      S.otherOpts = shuffle([S.otherRight, S.x.silly, decoy]); S.step = 3; draw(); return; }
+    const ot = t.closest("[data-ot]"); if (ot && S.step === 3) { S.other = +ot.dataset.ot; S.otherOk = S.otherOpts[S.other] === S.otherRight; S.step = 4; draw(); return; }
+    const id = t.closest("[data-id]"); if (id && S.step === 4) { S.idea = +id.dataset.id; S.ideaOk = S.ideaOpts[S.idea] === S.x.idea; S.step = 5; draw(); save(); return; }
+  });
+  IN.addEventListener("input", e => { if (e.target.matches("[data-own]")) { S.own = e.target.value; const b = IN.querySelector("[data-next]"); if (b) b.disabled = !(S.reasons.length || S.own.trim()); } });
+  IN.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-egg]")) { e.preventDefault(); playEgg(); } });
+  function playEgg() {
+    const box = IN.querySelector("#gameBox"); if (!box || box.dataset.on) return; box.dataset.on = 1;
+    IN.querySelector("[data-egg]")?.classList.add("found");
+    box.innerHTML = `<div class="tg-box"><h3>🥚 You found a hidden game!</h3><div id="gameIn"></div></div>`;
+    box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const ex = S.x; let once = false;
+    ThinkGames[ex.game](box.querySelector("#gameIn"), { choice: S.choice }, r => { if (once || S.x !== ex) return; once = true;
+      S.egg = true; S.eggGood = !!r.good; S.game = { ...(r.data || {}), note: r.note || "" };
+      box.querySelector(".tg-box").insertAdjacentHTML("beforeend", `<p class="tl-hint">🥚 +1${r.good ? " · 🎮 +1 for playing well" : ""}${S.step === 5 ? " — saved with your answer" : " — it counts when you finish the puzzle"}</p>`);
+      if (S.step === 5) { S.saved = false; save(); } });
+  }
+  dlg.addEventListener("close", () => { S = null; });
+
+  // ───────── parent / teacher: students' answers ─────────
+  async function students() {
+    if (P.role !== "teacher") return;
+    const { data } = await C.from("think_answers").select("*").neq("user_id", P.id).order("created_at", { ascending: false }).limit(300);
+    if (!data || !data.length) return;
+    const ids = [...new Set(data.map(r => r.user_id))], { data: ps } = await C.from("profiles").select("id,full_name").in("id", ids);
+    const nm = id => (ps || []).find(p => p.id === id)?.full_name || "Student";
+    document.getElementById("stu").hidden = false;
+    document.getElementById("stuBody").innerHTML = `<table><tr><th>When</th><th>Who</th><th>Puzzle</th><th>Answer and reasons</th><th>⚖️</th><th>💡</th><th>🥚 Game</th><th>Points</th></tr>${data.map(r => { const x = X.find(e => e.id === r.exp) || { t: r.exp, opts: [], e: "" }, o = x.opts.find(o => o.k === r.choice);
+      return `<tr><td>${new Date(r.created_at).toLocaleString()}</td><td>${esc(nm(r.user_id))}</td><td>${x.e} ${esc(x.t)}</td><td><b>${esc(o ? o.t : r.choice)}</b><br>${r.reasons.map(esc).join(" · ")}${r.own_words ? `<br>✏️ “${esc(r.own_words)}”` : ""}</td>
+        <td>${r.other_ok ? "✓" : "—"}</td><td>${r.idea_ok ? "✓" : "—"}</td><td>${r.egg_found ? esc(r.game.note || "🥚") : "—"}</td><td><b>${r.points}</b>/10</td></tr>`; }).join("")}</table>`;
+  }
+
+  document.getElementById("grid").onclick = e => { const c = e.target.closest("[data-open]"); if (c) open(c.dataset.open); };
+  switches(); if (window.Lang) { await Lang.load().catch(() => {}); Lang.picker(document.getElementById("langMount"), () => { grid(); if (S) draw(); }); }
+  await load(); profile(); grid(); students();
+  const q = new URLSearchParams(location.search).get("x"); if (q) open(q);
+})();
+</script>
+</body></html>

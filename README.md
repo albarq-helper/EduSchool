@@ -1,4 +1,4 @@
-# Helper Academy
+# EduNova — إيدونوفا
 
 A free learning website for schools and universities: every grade (KG to postgraduate) and every subject.
 
@@ -26,7 +26,7 @@ All scripts are safe to run again. Access rules (Row Level Security) are tested:
 
 ## Site configuration
 
-`js/config.js` holds the Supabase Project URL and the **publishable** key only. Never put a secret key or the database password in this site.
+The site lives in one folder with a random name (it changes when a new private link is made). Its `js/config.js` holds the Supabase Project URL and the **publishable** key only. Never put a secret key or the database password in this site.
 
 ## Pages
 

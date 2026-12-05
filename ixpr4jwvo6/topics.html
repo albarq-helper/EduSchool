@@ -1,0 +1,181 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Topics · EduNova</title><link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml"><link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E3A6B">
+<meta name="description" content="EduNova — Discover. Learn. Grow. Interactive lessons, practice, games and exams for every subject and grade."><meta property="og:site_name" content="EduNova"><meta property="og:image" content="https://edunova-academy.github.io/EduSchool/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/app.css?v=20261205n">
+<script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205n"></script>
+<script src="js/lang.js?v=20261205a"></script><script src="js/socialdata.js?v=20261202b"></script><script src="js/topics.js?v=20261202f"></script>
+<style>
+.tc-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:10px}.tc-head h1{margin:0}.tc-head p{margin:4px 0 0;color:var(--muted);max-width:68ch}
+.tc-tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.tc-tree{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.tc-root{background:var(--sheet);border:1.5px solid var(--rule);border-radius:16px;padding:12px;display:grid;gap:6px;align-content:start}
+.tc-root>a{font:800 1.1rem var(--f-display);color:var(--ink);text-decoration:none}.tc-root ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.tc-root li a{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:9px;background:var(--paper);color:var(--ink);text-decoration:none;font-weight:700}
+.tc-root li a:hover{background:var(--accent-soft)}.tc-n{font:800 .75rem var(--f-body);color:var(--muted)}.tc-d{font:800 .7rem var(--f-body);padding:0 6px;border-radius:999px;background:#FFF1C2;color:#7A5A00}
+.tc-sec{margin-top:22px}.tc-sec h2{margin:0 0 8px}
+.tc-crumb{font:700 .9rem var(--f-body);color:var(--muted)}.tc-crumb a{color:var(--accent)}
+.tc-big{display:flex;gap:12px;align-items:center}.tc-big>span{font-size:2.6rem}.tc-big h1{margin:0}
+.tc-kid{font:600 1.05rem/1.5 var(--f-body);margin:6px 0}
+.tc-subs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tc-q{background:#FFFBEA;border:1.5px solid #E0B84A;border-radius:14px;padding:12px;display:grid;gap:8px}
+.tc-q ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}.tc-q li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;background:#fff;border-radius:10px;padding:6px 8px}
+.tc-q li>ul{display:block}.tc-q li>ul>li{display:grid;grid-template-columns:1fr;padding:0;background:none}
+.tc-form{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--sheet);border:1.5px solid var(--rule);border-radius:12px;padding:10px}
+.tc-form input,.tc-form select{font:600 .9rem var(--f-body);padding:6px 8px;border:1.5px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}
+table.tc{width:100%;border-collapse:collapse;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+table.tc th,table.tc td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left;font-size:.9rem;vertical-align:middle}
+table.tc th{font:800 .74rem var(--f-body);color:var(--muted);text-transform:uppercase;background:var(--paper)}
+table.tc select{font:600 .85rem var(--f-body);padding:4px;border-radius:8px;border:1.5px solid var(--rule);max-width:260px}
+.tc-fall{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.tc-fall a{background:var(--sheet);border:1.5px solid var(--rule);border-radius:12px;padding:9px 11px;color:var(--ink);text-decoration:none;display:grid;gap:2px}.tc-fall a:hover{border-color:#E8A07A}
+.tc-fall small{color:var(--muted);font-weight:600}
+.tc-ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.tc-idea{background:var(--sheet);border:1.5px solid var(--rule);border-radius:14px;padding:11px 12px;color:var(--ink);text-decoration:none;display:grid;gap:4px}.tc-idea:hover{border-color:var(--accent)}
+.tc-said{font:800 .76rem var(--f-body);color:var(--muted)}.tc-fields{font-size:1.15rem;letter-spacing:2px}
+.tc-field{display:inline-block;font:800 .78rem var(--f-body);padding:2px 9px;border-radius:999px;background:#EAF6EE;color:#1E7F4F;margin:2px 0}
+.tc-vers{margin:12px 0;background:var(--sheet);border:1.5px solid var(--rule);border-radius:16px;padding:12px}.tc-vers h3{margin:0 0 8px}
+.tc-up{display:block;margin-bottom:8px;color:var(--ink);text-decoration:none;background:var(--paper);border-radius:10px;padding:7px 10px}
+.tc-vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.tc-vgrid a{background:var(--paper);border-radius:12px;padding:9px 10px;color:var(--ink);text-decoration:none;display:grid;gap:3px;border:1.5px solid transparent}.tc-vgrid a:hover{border-color:var(--accent)}
+.tc-vgrid small{color:var(--muted);font-weight:600}
+</style>
+</head><body>
+<div class="wrap" style="max-width:1100px">
+  <div class="tc-head"><div id="hd"></div><div id="langMount" style="flex:1 1 100%"></div></div>
+  <div id="main"></div>
+</div>
+<script>
+(async () => {
+  const P = await App.requireUser(), C = App.client, esc = App.esc;
+  const k = new URLSearchParams(location.search).get("k");
+  const CUR = await Topics.curator();
+  let TOP = [], CNT = new Map(), FLD = new Map();
+  async function loadTopics() {
+    const [t, c, f] = await Promise.all([C.from("topics").select("*").order("position").order("name"), C.rpc("topic_counts"), C.from("fields").select("*").order("position")]);
+    TOP = t.data || []; CNT = new Map((c.data || []).map(r => [r.topic, r])); FLD = new Map((f.data || []).map(x => [x.key, x]));
+  }
+  const byKey = k => TOP.find(x => x.key === k);
+  const isIdea = t => t && t.kind === "idea";
+  const chain = t => { const out = []; let p = t && byKey(t.parent), n = 0; while (p && n++ < 10) { out.unshift(p); p = byKey(p.parent); } return out; };
+  const fieldChip = (k, Tr) => { const f = FLD.get(k); return f ? `<span class="tc-field">${esc(f.icon)} ${esc(f.name)}${Tr ? Topics.trLines(Tr, "field", f.key, "name") : ""}</span>` : ""; };
+  const fieldOpts = sel => `<option value="">— no field (abstract) —</option>${[...FLD.values()].map(f => `<option value="${esc(f.key)}" ${f.key === sel ? "selected" : ""}>${esc(f.icon)} ${esc(f.name)}</option>`).join("")}`;
+  const descendants = key => { const out = []; const walk = (k, d) => kids(k).filter(isIdea).forEach(c => { out.push({ t: c, d }); if (d < 8) walk(c.key, d + 1); }); walk(key, 1); return out; };
+  async function said(key, el) { const { data } = await C.rpc("idea_sources", { p_topic: key }); const r = data && data[0]; if (!el || !r) return;
+    el.textContent = `said by ${r.sources} source${r.sources == 1 ? "" : "s"}${r.fields && r.levels ? ` · in ${r.fields} field${r.fields == 1 ? "" : "s"}` : ""}${r.levels ? ` · ${r.levels} version${r.levels == 1 ? "" : "s"}` : ""}`; }
+  const kids = key => TOP.filter(t => t.parent === key);
+  const T = () => Topics.trs();
+  const tname = async (t) => `${esc(t.name)}${Topics.trLines(await T(), "topic", t.key, "name")}`;
+  const cnt = key => { const c = CNT.get(key); return c ? `<span class="tc-n">${c.reviewed}${CUR && c.draft ? ` <span class="tc-d">${c.draft} draft</span>` : ""}</span>` : ""; };
+
+  // ---- the index ----------------------------------------------------------------------------------------------------
+  async function index() {
+    document.getElementById("hd").innerHTML = `<span class="eyebrow">Everything, connected</span><h1>🧩 Topics</h1>
+      <p>One topic gathers its idioms, wise words, Social Skills moments, story characters, videos, books and thinking traps. 💡 Shared ideas are said once, in plain words, and every book, post or quote that says the same thing is bound to it.</p>`;
+    const Tr = await T();
+    const roots = TOP.filter(t => !t.parent || !TOP.some(x => x.key === t.parent));
+    const tree = roots.filter(r => r.key !== "fallacies").map(r => `<div class="tc-root"><a href="?k=${esc(r.key)}">${esc(r.icon)} ${esc(r.name)}</a>${Topics.trLines(Tr, "topic", r.key, "name")}
+      <ul>${kids(r.key).map(c => `<li><a href="?k=${esc(c.key)}"><span>${esc(c.icon || (c.kind === "idea" ? "💡" : ""))} ${esc(c.name)}</span>${cnt(c.key)}</a>${kids(c.key).map(g => `<a href="?k=${esc(g.key)}" style="margin-left:14px"><span>${esc(g.icon)} ${esc(g.name)}</span>${cnt(g.key)}</a>`).join("")}</li>`).join("")}</ul></div>`).join("");
+    const F = [...(await Topics.fallacies()).values()];
+    let h = `${CUR ? `<div class="tc-tools"><a class="btn" href="import.html">📥 Import files</a><a class="btn" href="books.html">📚 Books</a><a class="btn" href="#tags">🏷️ Tag map</a><button class="btn" type="button" id="newT">＋ New topic</button></div><div id="newBox"></div>` : `<div class="tc-tools"><a class="btn" href="books.html">📚 Books</a></div>`}
+      <div class="tc-tree">${tree}</div>
+      <section class="tc-sec"><h2>💡 Shared ideas</h2><p style="color:var(--muted);margin:0 0 8px">One idea, said by many people in many fields. The top line is the idea in general; under it, the same idea for each field.</p>
+      <div class="tc-ideas">${TOP.filter(t => isIdea(t) && !isIdea(byKey(t.parent))).map(t => { const ds = descendants(t.key);
+        return `<a class="tc-idea" href="?k=${esc(t.key)}"><b>💡 ${esc(t.name)}</b>${Topics.trLines(Tr, "topic", t.key, "name")}<span class="tc-said" data-said="${esc(t.key)}"></span>
+          ${t.field ? fieldChip(t.field) : ""}${ds.length ? `<span class="tc-fields">${ds.map(d => d.t.field ? `<span title="${esc(d.t.name)}">${esc((FLD.get(d.t.field) || {}).icon || "•")}</span>` : "").join("")}</span>` : ""}</a>`; }).join("")}</div></section>
+      <section class="tc-sec"><h2>🪤 Thinking traps</h2><p class="im-note" style="color:var(--muted);margin:0 0 8px">Ways an argument can sound right but be wrong — and how to say it logically instead.</p>
+      <div class="tc-fall">${F.map(f => `<a href="?k=fallacy.${esc(f.key)}"><b>${esc(f.icon)} ${esc(f.name)}</b>${Topics.trLines(Tr, "fallacy", f.key, "name")}<small>${esc(f.kid_explain)}</small></a>`).join("")}</div></section>`;
+    if (CUR) h += `<section class="tc-sec" id="tags"><h2>🏷️ Tag map</h2><p style="color:var(--muted);margin:0 0 8px">Books arrive with tags. Point each tag at a topic once; then <b>Run tag matching</b> turns every tagged book item into a draft link for you to review.</p>
+      <div class="tc-tools"><button class="btn primary" type="button" id="match">🔗 Run tag matching</button><span id="matchMsg" style="font-weight:700;color:var(--muted)"></span></div><div id="tagT">Loading…</div></section>`;
+    document.getElementById("main").innerHTML = h;
+    document.querySelectorAll("[data-said]").forEach(el => said(el.dataset.said, el));
+    if (CUR) { tags(); document.getElementById("newT").onclick = () => newTopic(document.getElementById("newBox"), "");
+      document.getElementById("match").onclick = async () => { const m = document.getElementById("matchMsg"); m.textContent = "Matching…"; const { data, error } = await C.rpc("topic_match_tags"); m.textContent = error ? "⚠️ " + error.message : `✓ ${data} new draft links`; await loadTopics(); }; }
+    if (location.hash === "#tags") setTimeout(() => document.getElementById("tags")?.scrollIntoView(), 300);
+  }
+  const opts = (sel, none) => `${none ? `<option value="">${none}</option>` : ""}${[...TOP].sort((a, b) => a.key.localeCompare(b.key)).map(t => `<option value="${esc(t.key)}" ${t.key === sel ? "selected" : ""}>${esc(t.key)} — ${esc(t.name)}</option>`).join("")}`;
+  async function tags() {
+    const { data } = await C.rpc("topic_tag_counts"); const el = document.getElementById("tagT");
+    if (!data || !data.length) { el.innerHTML = `<p>No tags yet — they arrive with the books.</p>`; return; }
+    const un = data.filter(r => !r.topic).length;
+    el.innerHTML = `<p style="font-weight:700">${data.length} tags · ${un} not mapped yet</p><table class="tc"><tr><th>Tag</th><th>English</th><th>Arabic</th><th>Book items</th><th>Topic</th><th></th></tr>${data.map(r => `<tr>
+      <td><code>${esc(r.tag)}</code></td><td>${esc(r.en)}</td><td dir="rtl">${esc(r.ar)}</td><td>${r.items}</td>
+      <td><select data-tag="${esc(r.tag)}">${opts(r.topic, "— not mapped —")}</select></td><td>${r.topic ? "" : `<button class="btn small" type="button" data-mk="${esc(r.tag)}" data-en="${esc(r.en)}">＋ Make topic</button>`}</td></tr>`).join("")}</table>`;
+    el.onchange = async e => { const s = e.target.closest("select[data-tag]"); if (!s) return; const { error } = await C.from("topic_tags").update({ topic: s.value || null, updated_at: new Date().toISOString() }).eq("tag", s.dataset.tag); App.status(error ? error.message : "✓ Saved", !error); };
+    el.onclick = async e => { const b = e.target.closest("[data-mk]"); if (!b) return;
+      const key = b.dataset.mk.replace(/_/g, "-"), name = b.dataset.en || key;
+      const { error } = await C.from("topics").upsert({ key, name }, { onConflict: "key" }); if (error) { App.status(error.message); return; }
+      await C.from("topic_tags").update({ topic: key }).eq("tag", b.dataset.mk); await loadTopics(); tags(); };
+  }
+  function newTopic(box, parent) {
+    box.innerHTML = `<div class="tc-form"><input id="nk" placeholder="key, e.g. anger.calming-down or idea.be-patient" size="30"><input id="nn" placeholder="Name"><input id="ni" placeholder="Icon" size="4">
+      <select id="nkind"><option value="theme">🧩 Theme</option><option value="idea" ${String(parent).startsWith("idea.") ? "selected" : ""}>💡 Shared idea</option></select><select id="nfield">${fieldOpts("")}</select><select id="np">${opts(parent, "— no parent —")}</select><input id="nl" placeholder="One line a kid understands" size="36"><button class="btn primary small" type="button" id="ns">Save</button></div>`;
+    box.querySelector("#ns").onclick = async () => {
+      const row = { key: box.querySelector("#nk").value.trim().toLowerCase(), name: box.querySelector("#nn").value.trim(), icon: box.querySelector("#ni").value.trim(), kind: box.querySelector("#nkind").value, field: box.querySelector("#nfield").value || null, parent: box.querySelector("#np").value || null, kid_line: box.querySelector("#nl").value.trim() };
+      const { error } = await C.from("topics").insert(row); if (error) { App.status(error.message); return; }
+      location.href = "?k=" + encodeURIComponent(row.key);
+    };
+  }
+
+  // ---- one topic -----------------------------------------------------------------------------------------------------
+  async function one(key) {
+    const t = TOP.find(x => x.key === key);
+    if (!t) { document.getElementById("main").innerHTML = `<div class="card"><h2>Topic not found</h2><p><a href="topics.html">All topics</a></p></div>`; return; }
+    const Tr = await T(), par = TOP.find(x => x.key === t.parent);
+    document.getElementById("hd").innerHTML = `<div class="tc-crumb"><a href="topics.html">🧩 Topics</a>${chain(t).map(p => ` › <a href="?k=${esc(p.key)}">${isIdea(p) ? "💡 " : ""}${esc(p.name)}</a>`).join("")}</div>
+      ${isIdea(t) ? `<span class="eyebrow">💡 ${isIdea(par) ? "Field version of a shared idea" : "Shared idea"} · <span id="saidBy"></span></span>${t.field ? `<div>${fieldChip(t.field, Tr)}</div>` : ""}` : ""}
+      <div class="tc-big"><span>${esc(t.icon || "🧩")}</span><div><h1>${esc(t.name)}</h1>${Topics.trLines(Tr, "topic", t.key, "name")}</div></div>${t.kid_line ? `<p class="tc-kid">${esc(t.kid_line)}</p>` : ""}`;
+    if (isIdea(t)) said(key, document.getElementById("saidBy"));
+    const { data: links } = await C.from("topic_links").select("*").eq("topic", key).order("weight", { ascending: false });
+    const rows = (links || []), D = await Topics.resolve(rows);
+    const f = key.startsWith("fallacy.") ? (await Topics.fallacies()).get(key.slice(8)) : null;
+    const subs = kids(key);
+    let h = "";
+    if (f) h += await Topics.trapCard(f);
+    const vers = subs.filter(isIdea), others = subs.filter(x => !isIdea(x));
+    if (isIdea(t) && (vers.length || isIdea(par))) {
+      const sib = isIdea(par) ? kids(par.key).filter(x => isIdea(x) && x.key !== key) : [];
+      h += `<section class="tc-vers"><h3>🌐 The same idea in ${vers.length ? "each field" : "other fields"}</h3>
+        ${isIdea(par) ? `<a class="tc-up" href="?k=${esc(par.key)}">⬆️ In general: <b>${esc(par.name)}</b></a>` : ""}
+        <div class="tc-vgrid">${(vers.length ? vers : sib).map(v => `<a href="?k=${esc(v.key)}">${v.field ? fieldChip(v.field, Tr) : ""}<b>${esc(v.name)}</b>${Topics.trLines(Tr, "topic", v.key, "name")}<small>${esc(v.kid_line)}</small><span class="tc-said" data-said="${esc(v.key)}"></span></a>`).join("")}</div></section>`;
+    } else if (vers.length) h += `<div class="tc-subs">${vers.map(s => `<a class="tp-topic" href="?k=${esc(s.key)}">💡 ${esc(s.name)}</a>`).join("")}</div>`;
+    if (others.length) h += `<div class="tc-subs">${others.map(s => `<a class="tp-topic" href="?k=${esc(s.key)}">${esc(s.icon)} ${esc(s.name)}</a>`).join("")}</div>`;
+    const shown = rows.filter(r => r.status === "reviewed" || (CUR && r.status === "draft")).filter(r => !(f && r.item_type === "fallacy" && r.item_ref === f.key));
+    h += shown.length ? `<div class="tp-panel" style="margin-top:12px">${Topics.list(shown, D, Tr, 0)}</div>` : `<p style="color:var(--muted);font-weight:700">Nothing is linked to this topic yet.</p>`;
+    if (CUR) {
+      const dr = rows.filter(r => r.status === "draft");
+      h += `<section class="tc-sec"><h2>🗂️ Curator</h2>`;
+      if (dr.length) h += `<div class="tc-q"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${dr.length} draft link${dr.length === 1 ? "" : "s"} to review</b><button class="btn small primary" type="button" id="okAll">✓ Approve all</button></div>
+        <ul>${dr.map(r => `<li><ul>${Topics.itemHTML(r, D, Tr) || `<li>${esc(r.item_type)} ${esc(r.item_ref)}</li>`}</ul><span style="display:flex;gap:4px;flex-wrap:wrap"><span class="tc-n">${esc(Topics.ROLE_NAME[r.role] || r.role)} · ${esc(r.source)}${r.weight !== 1 ? " · " + Math.round(r.weight * 100) / 100 : ""}</span>
+          <button class="btn small" type="button" data-st="reviewed" data-r="${esc(JSON.stringify([r.item_type, r.item_ref, r.role]))}">✓</button><button class="btn small danger" type="button" data-st="hidden" data-r="${esc(JSON.stringify([r.item_type, r.item_ref, r.role]))}">✕</button></span></li>`).join("")}</ul></div>`;
+      const hid = rows.filter(r => r.status === "hidden").length;
+      h += `<p style="color:var(--muted);font-weight:700">${rows.filter(r => r.status === "reviewed").length} reviewed · ${dr.length} draft · ${hid} hidden</p>
+        <h3>＋ Link something to this topic</h3><div class="tc-form"><select id="lt">${["word", "social_move", "social_option", "think_exp", "story_line", "character", "fallacy", "book_item", "media", "trait", "condition", "sign", "root", "advice", "topic"].map(x => `<option>${x}</option>`).join("")}</select>
+        <input id="lr" placeholder="id or key, e.g. angry:o2 or a word id" size="34"><select id="lrole">${Topics.ROLES.map(([r, n]) => `<option value="${r}">${esc(n)}</option>`).join("")}</select><button class="btn primary small" type="button" id="ladd">Add</button></div>
+        <p style="color:var(--muted);font-size:.85rem">Social Skills: <code>move</code> (e.g. <code>angry</code>) or <code>move:oN</code> for an option, counted from 0. Words: the word's id. Books: the item's id from the book reader.</p>
+        <h3>✏️ Edit topic</h3><div class="tc-form"><input id="en" value="${esc(t.name)}"><input id="ei" value="${esc(t.icon)}" size="4"><select id="ef">${fieldOpts(t.field)}</select><select id="ep">${opts(t.parent, "— no parent —")}</select><input id="el" value="${esc(t.kid_line)}" size="40"><button class="btn small primary" type="button" id="es">Save</button><button class="btn small" type="button" id="sub">${isIdea(t) ? "＋ Field version" : "＋ Sub-topic"}</button></div><div id="subBox"></div></section>`;
+    }
+    document.getElementById("main").innerHTML = h;
+    document.querySelectorAll("#main [data-said]").forEach(el => said(el.dataset.said, el));
+    if (!CUR) return;
+    const M = document.getElementById("main");
+    M.onclick = async e => {
+      const b = e.target.closest("[data-st]");
+      if (b) { const [ty, rf, ro] = JSON.parse(b.dataset.r); const { error } = await C.from("topic_links").update({ status: b.dataset.st }).match({ topic: key, item_type: ty, item_ref: rf, role: ro }); if (error) App.status(error.message); else one(key); return; }
+      if (e.target.id === "okAll") { const { error } = await C.from("topic_links").update({ status: "reviewed" }).match({ topic: key, status: "draft" }); if (error) App.status(error.message); else { await loadTopics(); one(key); } return; }
+      if (e.target.id === "ladd") { const row = { topic: key, item_type: M.querySelector("#lt").value, item_ref: M.querySelector("#lr").value.trim(), role: M.querySelector("#lrole").value, status: "reviewed", source: "manual" };
+        if (!row.item_ref) return; const { error } = await C.from("topic_links").upsert(row, { onConflict: "topic,item_type,item_ref,role" }); if (error) App.status(error.message); else one(key); return; }
+      if (e.target.id === "es") { const { error } = await C.from("topics").update({ name: M.querySelector("#en").value.trim(), icon: M.querySelector("#ei").value.trim(), field: M.querySelector("#ef").value || null, parent: M.querySelector("#ep").value || null, kid_line: M.querySelector("#el").value.trim() }).eq("key", key);
+        if (error) App.status(error.message); else { await loadTopics(); one(key); } return; }
+      if (e.target.id === "sub") newTopic(M.querySelector("#subBox"), key);
+    };
+  }
+
+  await loadTopics();
+  const draw = () => k ? one(k) : index();
+  if (window.Lang) { await Lang.load().catch(() => {}); Lang.picker(document.getElementById("langMount"), draw); }
+  draw();
+})();
+</script>
+</body></html>

@@ -1,0 +1,262 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Verb home · EduNova</title><link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml"><link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1E3A6B">
+<meta name="description" content="EduNova — Discover. Learn. Grow. Interactive lessons, practice, games and exams for every subject and grade."><meta property="og:site_name" content="EduNova"><meta property="og:image" content="https://edunova-academy.github.io/EduSchool/og-image.png"><meta name="twitter:card" content="summary_large_image"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script src="js/vendor/supabase.js"></script><script src="js/config.js?v=20261128e"></script><script src="js/icons.js?v=20261128e"></script><script src="js/app.js?v=20261205n"></script><script src="js/sets.js?v=20261205s"></script><script src="js/scenes.js?v=20261129d"></script></head><body><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Naskh+Arabic:wght@600&display=swap">
+<style>
+:root{--paper:#F7F8FB;--sheet:#FFFFFF;--ink:#1B2333;--muted:#5E6A80;--rule:#DCE1EA;--accent:#2347C5;--accent-soft:#E6ECFB;--sun:#FFC94D;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;--f-body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;--f-ar:"Noto Naskh Arabic","Geeza Pro",Arial,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#11141B;--sheet:#181C25;--ink:#E7EAF1;--muted:#9AA4B8;--rule:#2B3140;--accent:#7D9BFF;--accent-soft:#1F2846;color-scheme:dark}}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--f-body);padding-inline:16px;padding-block:20px 56px}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font:800 clamp(1.6rem,4.5vw,2.3rem)/1.1 var(--f-display);margin:0}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+header{display:flex;flex-direction:column;gap:6px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.hint{color:var(--muted);font-size:.93rem;margin:0}
+.top{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.vchips{display:flex;gap:6px;flex-wrap:wrap}
+.vchip{font:800 1rem var(--f-display);padding:8px 14px;border-radius:999px;border:2px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+.vchip[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.vchip small{font:700 .72rem var(--f-body);opacity:.65;margin-left:4px}
+select{font:inherit;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--ink)}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{font:800 .9rem var(--f-body);padding:7px 14px;border:0;background:var(--sheet);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ---------- the house ---------- */
+.house{position:relative;display:flex;flex-direction:column;align-items:stretch}
+.roof{height:78px;background:linear-gradient(#D9573F,#B8402C);clip-path:polygon(50% 0,100% 100%,0 100%);margin-inline:-2%;display:flex;align-items:flex-end;justify-content:center;position:relative}
+.roof b{font:800 clamp(1.1rem,4vw,1.6rem) var(--f-display);color:#fff;padding-bottom:8px;letter-spacing:.02em;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.chimney{position:absolute;right:14%;top:-18px;width:26px;height:44px;background:#8E3323;border-radius:4px 4px 0 0}
+.chimney::after{content:"";position:absolute;left:4px;top:-26px;width:18px;height:18px;border-radius:50%;background:rgba(160,170,190,.5);animation:smoke 3s ease-out infinite}
+@keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:.8}100%{transform:translate(14px,-30px) scale(1.4);opacity:0}}
+.floors{border:3px solid var(--ink);border-top:0;background:var(--sheet);border-radius:0 0 14px 14px;overflow:hidden}
+.floor{display:grid;grid-template-columns:78px 1fr;border-top:3px solid var(--ink)}
+.floor:first-child{border-top:0}
+.floor .lab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:800 .72rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);padding:6px 4px;text-align:center}
+.floor .lab span{font-size:1.5rem}
+.floor .rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;padding:10px}
+.f-attic{background:#FFF1D6}.f-floor{background:#E5F3EA}.f-door{background:#E3EEFB}.f-cellar{background:#EADFF2}
+.room{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px 8px;border-radius:14px;border:2.5px solid var(--ink);background:var(--sheet);color:var(--ink);cursor:pointer;font:inherit;min-height:96px;transition:transform .12s,box-shadow .12s}
+.room .ico{font-size:2rem;line-height:1.1;display:block}
+.room .pn{font:800 1.05rem var(--f-display)}
+.room .nn{position:absolute;top:-8px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--accent);color:#fff;font:800 .75rem/22px var(--f-body);text-align:center;padding-inline:5px}
+.room:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.room.lit{box-shadow:0 0 0 4px rgba(255,201,77,.65),0 0 18px rgba(255,201,77,.6)}
+.room.on{background:var(--ink);color:var(--sheet);box-shadow:0 0 0 4px var(--sun)}
+.room:disabled{border:2px dashed var(--rule);background:transparent;color:var(--muted);opacity:.5;cursor:default}
+.room:disabled .ico{filter:grayscale(1);opacity:.6}
+.kid{position:absolute;left:50%;top:-18px;font-size:1.6rem;transform:translateX(-50%);animation:hop .7s ease-out}
+@keyframes hop{0%{transform:translate(-50%,-30px) scale(.4);opacity:0}60%{transform:translate(-50%,4px) scale(1.15)}100%{transform:translate(-50%,0)}}
+
+/* ---------- the wheel ---------- */
+.wheelbox{display:flex;justify-content:center}
+.wheel{position:relative;width:min(92vw,420px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--sheet) 0 33%,var(--accent-soft) 34% 100%);border:3px solid var(--ink)}
+.wheel .hub{position:absolute;inset:30%;border-radius:50%;background:var(--ink);color:var(--sheet);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:800 clamp(1.3rem,6vw,2rem)/1.05 var(--f-display);padding:6px}
+.wheel .hub small{font:700 .8rem var(--f-body);color:var(--sun);margin-top:2px}
+.wheel .sp{position:absolute;width:21%;aspect-ratio:1;margin:-10.5%;border-radius:50%;border:2.5px solid var(--ink);background:var(--sheet);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font:inherit;padding:0;line-height:1.05;transition:transform .15s}
+.wheel .sp .ico{font-size:clamp(1.1rem,5vw,1.6rem)}
+.wheel .sp b{font:800 clamp(.68rem,3vw,.9rem) var(--f-display)}
+.wheel .sp.lit{box-shadow:0 0 0 3px rgba(255,201,77,.8)}
+.wheel .sp.on{background:var(--sun);transform:scale(1.22);z-index:2}
+.wheel .sp:disabled{opacity:.3;border-style:dashed;cursor:default}
+.spin{align-self:center;font:800 .95rem var(--f-body);padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--sheet);color:var(--ink);cursor:pointer}
+
+/* ---------- the card: same look as a word on the Word list ---------- */
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:18px;padding:16px;display:grid;grid-template-columns:minmax(0,250px) 1fr;gap:16px;align-items:start;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 22px rgba(27,35,51,.06)}
+.card .pic{background:#fff;border:1px solid var(--rule);border-radius:14px;overflow:hidden;aspect-ratio:240/150;width:100%}
+.card .txt{display:flex;flex-direction:column;gap:8px;min-width:0}
+.card .w{font:800 clamp(1.5rem,5vw,1.9rem)/1.1 var(--f-display);margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card .round{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--rule);background:var(--sheet);color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;padding:0}
+.card .mean{font-size:1.1rem;margin:0;line-height:1.4}
+.card .ex{color:var(--muted);font-size:.95rem;margin:0}
+.card .ex b{color:var(--ink)}
+.card .ar{font:700 1.15rem var(--f-ar);direction:rtl;text-align:right;margin:2px 0 0}
+.card .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pill{font:800 .9rem var(--f-body);padding:7px 13px;border-radius:999px;border:1.5px solid #B9C4EE;background:#EEF1FF;color:#2f3fbf;cursor:pointer}
+.pill[aria-pressed="true"]{background:#2f3fbf;color:#fff;border-color:#2f3fbf}
+.dots{display:flex;gap:6px;align-items:center;margin-top:2px}
+.dots .eyebrow{margin-right:2px}
+.dot{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);background:var(--sheet);color:var(--ink);font:800 .82rem var(--f-body);cursor:pointer;padding:0}
+.dot.on{background:var(--ink);color:var(--sheet)}
+.empty{text-align:center;color:var(--muted);padding:22px}
+
+/* ---------- games ---------- */
+.gbar{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.gscore{font:800 1rem var(--f-display);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.gscore .st{font-size:1.2rem;letter-spacing:2px}
+.gboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:640px){.gboard{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gcard{border:2.5px solid var(--rule);background:var(--sheet);border-radius:16px;padding:6px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:6px;text-align:center}
+.gcard .pic{border-radius:11px;overflow:hidden;aspect-ratio:240/150;background:#fff;border:1px solid var(--rule)}
+.gcard .lab{min-height:2.7em;font:800 .95rem/1.2 var(--f-display);display:flex;flex-direction:column;justify-content:center;color:var(--muted)}
+.gcard .lab small{font:600 .74rem var(--f-body);color:var(--muted)}
+.gcard.sel{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.gcard.ok{border-color:#1E7F4F;background:#E3F4EA}.gcard.ok .lab{color:#1E7F4F}
+.gcard.no,.gchip.no{animation:shake .35s;border-color:#B8322A}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gtray{position:sticky;bottom:0;background:var(--sheet);border:1px solid var(--rule);border-radius:16px;padding:10px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;box-shadow:0 -6px 18px rgba(27,35,51,.08)}
+.gchip{font:800 1.02rem var(--f-display);padding:10px 16px;border-radius:999px;border:2px solid #E7B84A;background:#FFF3D6;color:var(--ink);cursor:pointer}
+.gchip.sel{outline:3px solid var(--accent);outline-offset:2px}
+.gchip:disabled{display:none}
+.qbox{display:flex;flex-direction:column;gap:12px;max-width:520px;margin-inline:auto}
+.qbox .pic{border-radius:16px;overflow:hidden;aspect-ratio:240/150;background:#fff;border:2px solid var(--ink)}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qopt{font:800 1.05rem var(--f-display);padding:14px 10px;border-radius:14px;border:2.5px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+.qopt.ok{border-color:#1E7F4F;background:#E3F4EA}.qopt.bad{border-color:#B8322A;background:#FBE7E5}
+.qfb{background:var(--accent-soft);border-radius:12px;padding:10px 14px}
+.qfb p{margin:0}.qfb .ar{font:700 1.05rem var(--f-ar);direction:rtl;text-align:right}
+.done{background:var(--sheet);border:2px solid var(--ink);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.done h3{font:800 1.5rem var(--f-display);margin:0}
+.done ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.done li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.95rem}.done li b{font-family:var(--f-display)}
+.done .miss b{color:#B8322A}
+@media (max-width:560px){.card{grid-template-columns:1fr}.floor{grid-template-columns:60px 1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow" id="setEyebrow">&nbsp;</span>
+    <h1>🏠 Verb home</h1>
+    <p class="hint">Every verb has a home. Pick a verb, then walk into a room to see what it means with <b>up</b>, <b>down</b>, <b>in</b>, <b>out</b>…</p>
+  </header>
+  <div class="top">
+    <div class="vchips" id="vchips" role="group" aria-label="Verb"></div>
+    <div class="seg" role="group" aria-label="View"><button type="button" id="mHouse" aria-pressed="true">🏠 House</button><button type="button" id="mWheel" aria-pressed="false">🎡 Wheel</button><button type="button" id="mPlay" aria-pressed="false">🎮 Play</button></div>
+  </div>
+  <select id="vmore" aria-label="More verbs" hidden></select>
+  <main id="stage"></main>
+  <section id="card" aria-live="polite"></section>
+</div>
+
+<script type="text/x-app">
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// one room for every little word; the floors say where it lives
+const FLOORS=[
+ {id:"attic",name:"Attic",e:"🪜",ps:["up","above","over","across","on","onto","upon"]},
+ {id:"floor",name:"Living floor",e:"🛋️",ps:["in","into","at","by","with","for","to","from","of","about","around","round","along","through","after","behind","before","against","between","past","together","apart"]},
+ {id:"door",name:"Door & garden",e:"🌳",ps:["out","off","away","back","forth","forward","ahead","towards"]},
+ {id:"cellar",name:"Cellar",e:"🕳️",ps:["down","under","below"]}];
+const EM={up:"⬆️",above:"☁️",over:"🌈",across:"🌉",on:"🔛",onto:"🔝",upon:"🔝",in:"🚪",into:"🏃",at:"🎯",by:"🌳",with:"🤝",for:"🎁",to:"🚩",from:"📍",of:"📎",about:"💬",around:"🔄",round:"🔄",along:"🛤️",through:"🚇",after:"🏃",behind:"🔙",before:"⏪",against:"🛡️",between:"↔️",past:"💨",together:"👫",apart:"🧩",out:"📤",off:"📴",away:"👋",back:"↩️",forth:"➡️",forward:"⏩",ahead:"⏩",towards:"🎯",down:"⬇️",under:"🛏️",below:"⬇️"};
+const CORE=["up","down","in","out","on","off"], FLOOR_OF={};FLOORS.forEach(f=>f.ps.forEach(p=>FLOOR_OF[p]=f.id));
+
+// every phrasal verb on the site (not only this set): V.get("make").by.get("up") -> Map("up for" -> [meanings])
+const V=new Map();
+function add(x){const t=String(x.term||"").toLowerCase().replace(/\(.*?\)/g,"").trim().split(/\s+/);if(t.length<2||t.length>4||!/^[a-z']+$/.test(t[0]))return;
+  const verb=t[0],key=t[1],part=t.slice(1).join(" ");if(!FLOOR_OF[key])return;
+  if(!V.has(verb))V.set(verb,{n:0,by:new Map()});const e=V.get(verb);e.n++;
+  if(!e.by.has(key))e.by.set(key,new Map());const ph=e.by.get(key);if(!ph.has(part))ph.set(part,[]);
+  ph.get(part).push({term:x.term,verb,part,key,meaning:x.meaning||"",example:x.example||"",ar:x.translation||""});}
+async function loadAll(){const seen=new Set();let got=0;
+  for(let from=0;from<6000;from+=1000){const r=await App.client.from("words").select("id,headword,sense,meaning,example,translation").contains("tags",["Phrasal verb"]).order("headword").order("sense").range(from,from+999);
+    const d=r.data||[];d.forEach(w=>{if(seen.has(w.id))return;seen.add(w.id);add({term:w.headword,meaning:w.meaning,example:w.example,translation:w.translation});got++;});if(d.length<1000)break;}
+  if(!got)(window.SET_ITEMS||[]).filter(x=>x.kind==="term").forEach(add);}
+let verbs=[];
+const ST={verb:null,room:null,part:null,idx:0,mode:(()=>{try{return localStorage.getItem("vh-mode")||"house"}catch(e){return"house"}})()};
+const phrasesOf=(verb,k)=>{const m=(V.get(verb)||{by:new Map()}).by.get(k);return m?[...m.entries()]:[]};   // [[part,[meanings]],...]
+const countOf=(verb,k)=>phrasesOf(verb,k).reduce((a,[,m])=>a+m.length,0);
+// the rooms to draw for this verb, floor by floor: its own little words, plus the basic six (dark when it doesn't use them)
+function roomsFor(verb){const have=[...V.get(verb).by.keys()];
+  return FLOORS.map(f=>({...f,rooms:[...f.ps.filter(p=>have.includes(p)||CORE.includes(p)),...(f.id==="floor"?have.filter(p=>!FLOOR_OF[p]):[])]})).filter(f=>f.rooms.length);}
+const litRooms=verb=>roomsFor(verb).flatMap(f=>f.rooms).filter(p=>countOf(verb,p)>0);
+
+function pickVerb(v){ST.verb=v;ST.room=null;ST.part=null;ST.idx=0;G.m=G.q=null;draw();}
+function pickRoom(k){ST.room=k;const ph=phrasesOf(ST.verb,k);ST.part=ph.length?ph[0][0]:null;ST.idx=0;draw();}
+function pickPart(p){ST.part=p;ST.idx=0;drawCard();}
+
+function chips(){const PIN=["make","get","take","go","put","give","look","turn","set","pick"],top=[...PIN.filter(v=>verbs.includes(v)),...verbs.filter(v=>!PIN.includes(v)).slice(0,6)];
+  $("#vchips").innerHTML=top.map(v=>`<button type="button" class="vchip" data-v="${v}" aria-pressed="${v===ST.verb}">${v}<small>${V.get(v).n}</small></button>`).join("");
+  const rest=verbs.filter(v=>!top.includes(v)),sel=$("#vmore");sel.hidden=!rest.length;if(rest.length)sel.innerHTML=`<option value="">More verbs…</option>`+rest.map(v=>`<option value="${v}">${v} (${V.get(v).n})</option>`).join("");
+  if(rest.length&&rest.includes(ST.verb))sel.value=ST.verb;}
+
+function house(){const v=ST.verb;
+  return `<div class="house"><div class="roof"><i class="chimney"></i><b>Home of “${esc(v)}”</b></div><div class="floors">`+
+  roomsFor(v).map(f=>`<div class="floor f-${f.id}"><div class="lab"><span>${f.e}</span>${f.name}</div><div class="rooms">`+f.rooms.map(k=>{const n=countOf(v,k);
+    return `<button type="button" class="room${n?" lit":""}${ST.room===k?" on":""}" data-r="${k}" ${n?"":"disabled"} aria-label="${esc(v)} ${k}${n?"":" (none)"}">${ST.room===k?'<span class="kid">🧒</span>':""}${n?`<i class="nn">${n}</i>`:""}<span class="ico">${EM[k]||"🧩"}</span><span class="pn">${k}</span></button>`;}).join("")+`</div></div>`).join("")+`</div></div>`;}
+
+function wheel(){const v=ST.verb,R=litRooms(v),N=R.length,cur=ST.room;
+  const pos=R.map((k,i)=>{const a=(i/N)*2*Math.PI-Math.PI/2,x=50+39*Math.cos(a),y=50+39*Math.sin(a);
+    return `<button type="button" class="sp lit${cur===k?" on":""}" data-r="${k}" style="left:${x}%;top:${y}%" aria-label="${esc(v)} ${k}"><span class="ico">${EM[k]||"🧩"}</span><b>${k}</b></button>`;}).join("");
+  return `<div class="wheelbox"><div class="wheel">${pos}<div class="hub">${esc(v)}<small>${cur?"+ "+cur:"tap a word"}</small></div></div></div><div style="display:flex;justify-content:center;margin-top:10px"><button type="button" class="spin" id="spin">🎲 Spin the wheel</button></div>`;}
+
+function drawCard(){const el=$("#card");if(!ST.room){el.innerHTML=`<div class="empty">${ST.mode==="house"?"Tap a lit room to walk in.":"Tap a word on the wheel."}</div>`;return;}
+  const ph=phrasesOf(ST.verb,ST.room);if(!ph.length){el.innerHTML="";return;}
+  const cur=ph.find(([p])=>p===ST.part)||ph[0],ms=cur[1],m=ms[Math.min(ST.idx,ms.length-1)],phrase=ST.verb+" "+cur[0];
+  const svg=(window.Scenes&&Scenes.get(phrase,m.meaning,ST.room))||"";
+  const ex=esc(m.example).replace(/\[(.+?)\]/g,"<b>$1</b>");
+  el.innerHTML=`<div class="card"><div class="pic">${svg}</div><div class="txt">
+   <h2 class="w"><span>${esc(m.term)}</span><button type="button" class="round" data-say="${esc(m.term)}" aria-label="Hear ${esc(m.term)}">🔊</button></h2>
+   <p class="mean">${esc(m.meaning)}</p>${m.example?`<p class="ex">${ex} <button type="button" class="round" style="width:26px;height:26px;font-size:.8rem" data-say="${esc(m.example.replace(/[\[\]]/g,""))}" aria-label="Hear the sentence">🔊</button></p>`:""}${m.ar?`<p class="ar" lang="ar">${esc(m.ar)}</p>`:""}
+   ${ms.length>1?`<div class="dots"><span class="eyebrow">Meaning</span>${ms.map((_,i)=>`<button type="button" class="dot${i===ST.idx?" on":""}" data-i="${i}" aria-label="Meaning ${i+1}">${i+1}</button>`).join("")}</div>`:""}
+   ${ph.length>1?`<div class="pills" role="group" aria-label="Phrases">${ph.map(([p])=>`<button type="button" class="pill" aria-pressed="${p===cur[0]}" data-p="${esc(p)}">${esc(ST.verb)} ${esc(p)}</button>`).join("")}</div>`:""}
+   </div></div>`;}
+
+function draw(){chips();["House","Wheel","Play"].forEach(n=>$("#m"+n).setAttribute("aria-pressed",ST.mode===n.toLowerCase()));if(ST.mode==="play"){if(!(G.m||G.q))newGame();else drawPlay();return;}$("#stage").innerHTML=ST.mode==="house"?house():wheel();drawCard();}
+
+
+// ---------- games: match the animated scenes with their words ----------
+const G={game:"match",scope:"verb",m:null,q:null};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function pool(scope){const out=[],seen=new Set(),pics=new Set();
+  (scope==="verb"?[ST.verb]:[...V.keys()]).forEach(v=>{const e=V.get(v);if(!e)return;e.by.forEach((parts,key)=>parts.forEach((ms,part)=>{const phrase=v+" "+part;if(seen.has(phrase))return;
+    for(const m of ms){const svg=Scenes.exact(phrase,m.meaning);if(svg&&!pics.has(svg)){pics.add(svg);seen.add(phrase);out.push({phrase,verb:v,key,meaning:m.meaning,ar:m.ar,example:m.example,svg});break;}}}));});return out;}
+const stars=n=>"⭐".repeat(n)+"☆".repeat(3-n);
+function saveRes(activity,score,total,answers){try{App.saveAttempt({activity,units:[],word_list:"Verb home",score,total,answers}).then(r=>{if(r&&!r.error&&r.id)App.status("Result saved",true);});}catch(e){}}
+function newGame(){let P=pool(G.scope),note="";if(G.scope==="verb"&&P.length<4){P=pool("all");note=`“${ST.verb}” has only ${pool("verb").length} pictures so far, so this round mixes verbs.`;}
+  G.note=note;
+  if(G.game==="match"){const pick=shuffle(P).slice(0,6);G.m={cards:pick,chips:shuffle(pick.map((_,i)=>i)),done:new Set(),sel:null,chip:null,mistakes:0,missed:new Set(),finished:false};}
+  else{const qs=shuffle(P).slice(0,8).map(p=>{const same=P.filter(x=>x.phrase!==p.phrase&&x.verb===p.verb),other=P.filter(x=>x.phrase!==p.phrase&&x.verb!==p.verb);
+      const d=shuffle(same).slice(0,3);while(d.length<3&&other.length){const x=shuffle(other).find(o=>!d.includes(o));if(!x)break;d.push(x);}
+      return {p,opts:shuffle([p,...d].map(x=>x.phrase)),got:null};});G.q={qs,i:0,right:0,missed:[],finished:false};}
+  drawPlay();}
+function playHTML(){const v=ST.verb,nv=pool("verb").length,na=pool("all").length;
+  const top=`<div class="gbar"><div class="seg" role="group" aria-label="Game"><button type="button" data-game="match" aria-pressed="${G.game==="match"}">🧩 Match</button><button type="button" data-game="pick" aria-pressed="${G.game==="pick"}">❓ Which one?</button></div>
+   <select id="gscope" aria-label="Which verbs"><option value="verb"${G.scope==="verb"?" selected":""}>Only “${esc(v)}” (${nv} pictures)</option><option value="all"${G.scope==="all"?" selected":""}>All verbs (${na} pictures)</option></select></div>`;
+  if(G.game==="match"){const m=G.m;if(!m)return top;
+    const left=m.cards.length-m.done.size;
+    return top+`${G.note?`<p class="hint">${esc(G.note)}</p>`:""}<div class="gbar"><span class="gscore"><span>${m.done.size}/${m.cards.length} matched</span><span>Mistakes: ${m.mistakes}</span></span><span class="hint">Tap a picture, then the words that go with it.</span></div>
+    <div class="gboard">${m.cards.map((c,i)=>{const ok=m.done.has(i);return `<button type="button" class="gcard${ok?" ok":""}${m.sel===i?" sel":""}" data-gc="${i}" ${ok?"disabled":""} aria-label="Picture ${i+1}"><div class="pic">${c.svg}</div><div class="lab">${ok?`${esc(c.phrase)}<small>${esc(c.meaning)}</small>`:"?"}</div></button>`}).join("")}</div>
+    ${left?`<div class="gtray" role="group" aria-label="Words">${m.chips.map(i=>`<button type="button" class="gchip${m.chip===i?" sel":""}" data-gw="${i}" ${m.done.has(i)?"disabled":""}>${esc(m.cards[i].phrase)}</button>`).join("")}</div>`:""}
+    ${m.finished?doneMatch():""}`;}
+  const q=G.q;if(!q)return top;
+  if(q.finished)return top+donePick();
+  const cur=q.qs[q.i],p=cur.p;
+  return top+`<div class="gbar"><span class="gscore"><span>Question ${q.i+1} of ${q.qs.length}</span><span>Right: ${q.right}</span></span></div>
+   <div class="qbox"><div class="pic">${p.svg}</div><p class="hint" style="text-align:center">What is happening?</p><div class="qopts">${cur.opts.map(o=>`<button type="button" class="qopt${cur.got!==null?(o===p.phrase?" ok":(o===cur.got?" bad":"")):""}" data-qo="${esc(o)}" ${cur.got!==null?"disabled":""}>${esc(o)}</button>`).join("")}</div>
+   ${cur.got!==null?`<div class="qfb"><p><b>${esc(p.phrase)}</b>: ${esc(p.meaning)}</p>${p.ar?`<p class="ar" lang="ar">${esc(p.ar)}</p>`:""}</div><button type="button" class="btn p" id="qnext" style="align-self:center;font:800 1rem var(--f-body);border-radius:999px;padding:10px 22px;border:0;background:var(--accent);color:#fff;cursor:pointer">${q.i+1<q.qs.length?"Next ➜":"See my score"}</button>`:""}</div>`;}
+function reviewList(items){return `<ul>${items.map(c=>`<li><button type="button" class="round" data-say="${esc(c.phrase)}" style="width:28px;height:28px;border-radius:50%;border:1.5px solid var(--rule);background:var(--sheet);cursor:pointer">🔊</button><b>${esc(c.phrase)}</b><span>${esc(c.meaning)}</span></li>`).join("")}</ul>`;}
+function doneMatch(){const m=G.m,n=m.mistakes===0?3:m.mistakes<=2?2:1,miss=[...m.missed].map(i=>m.cards[i]);
+  return `<div class="done"><h3>${stars(n)} ${m.mistakes===0?"Perfect!":"All matched!"}</h3><p style="margin:0">${m.mistakes} mistake${m.mistakes===1?"":"s"}.</p>${miss.length?`<div class="miss"><b>Look again at these:</b></div>${reviewList(miss)}`:reviewList(m.cards)}
+   <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pill" data-act="again">🔁 New round</button>${miss.length?`<button type="button" class="pill" data-act="missed">🎯 Practise the ones I missed</button>`:""}</div></div>`;}
+function donePick(){const q=G.q,n=q.right>=q.qs.length-0?3:q.right>=q.qs.length*.6?2:1;
+  return `<div class="done"><h3>${stars(n)} ${q.right} of ${q.qs.length}</h3>${q.missed.length?`<div class="miss"><b>Look again at these:</b></div>${reviewList(q.missed)}`:`<p style="margin:0">Every one right!</p>`}
+   <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pill" data-act="again">🔁 Play again</button></div></div>`;}
+function drawPlay(){$("#stage").innerHTML=playHTML();$("#card").innerHTML="";}
+function tryPair(){const m=G.m;if(m.sel===null||m.chip===null)return;const a=m.sel,b=m.chip,cardEl=document.querySelector(`[data-gc="${a}"]`),chipEl=document.querySelector(`[data-gw="${b}"]`);
+  if(a===b){m.done.add(a);m.sel=m.chip=null;Sets.speak(m.cards[a].phrase);if(m.done.size===m.cards.length){m.finished=true;saveRes("picture-match",m.cards.length-m.missed.size,m.cards.length,[...m.missed].map(i=>m.cards[i].phrase));}drawPlay();}
+  else{m.mistakes++;m.missed.add(a);m.missed.add(b);m.sel=m.chip=null;[cardEl,chipEl].forEach(el=>{if(el){el.classList.add("no");}});setTimeout(drawPlay,420);}}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t||ST.mode!=="play")return;
+  if(t.dataset.game){G.game=t.dataset.game;newGame();}
+  else if(t.dataset.gc!=null&&G.m){const i=+t.dataset.gc;G.m.sel=G.m.sel===i?null:i;drawPlay();tryPair();}
+  else if(t.dataset.gw!=null&&G.m){const i=+t.dataset.gw;G.m.chip=G.m.chip===i?null:i;if(G.m.chip!==null)Sets.speak(G.m.cards[i].phrase);drawPlay();tryPair();}
+  else if(t.dataset.qo!=null&&G.q){const cur=G.q.qs[G.q.i];if(cur.got!==null)return;cur.got=t.dataset.qo;if(cur.got===cur.p.phrase){G.q.right++;Sets.speak(cur.p.phrase);}else G.q.missed.push(cur.p);drawPlay();}
+  else if(t.id==="qnext"){const q=G.q;if(q.i+1<q.qs.length){q.i++;}else{q.finished=true;saveRes("picture-match",q.right,q.qs.length,q.missed.map(p=>p.phrase));}drawPlay();}
+  else if(t.dataset.act==="again")newGame();
+  else if(t.dataset.act==="missed"&&G.m){const m=G.m,P=[...m.missed].map(i=>m.cards[i]),rest=shuffle(pool(G.scope).filter(x=>!P.some(p=>p.phrase===x.phrase))).slice(0,Math.max(0,4-P.length)),pick=shuffle([...P,...rest]).slice(0,6);
+    G.m={cards:pick,chips:shuffle(pick.map((_,i)=>i)),done:new Set(),sel:null,chip:null,mistakes:0,missed:new Set(),finished:false};drawPlay();}});
+document.addEventListener("change",e=>{if(e.target.id==="gscope"){G.scope=e.target.value;newGame();}});
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(ST.mode==="play"&&!t.dataset.v&&!t.dataset.say&&!t.id.startsWith("m"))return;
+  if(t.dataset.v)pickVerb(t.dataset.v);
+  else if(t.dataset.r){pickRoom(t.dataset.r);const p=phrasesOf(ST.verb,ST.room);if(p.length)Sets.speak(ST.verb+" "+p[0][0]);setTimeout(()=>{const c=$("#card");if(c&&ST.mode==="house")c.scrollIntoView({behavior:"smooth",block:"nearest"});},60);}
+  else if(t.dataset.p){pickPart(t.dataset.p);}
+  else if(t.dataset.i!=null){ST.idx=+t.dataset.i;drawCard();}
+  else if(t.dataset.say)Sets.speak(t.dataset.say);
+  else if(t.id==="spin"){const ks=litRooms(ST.verb).filter(k=>k!==ST.room);if(ks.length){pickRoom(ks[Math.floor(Math.random()*ks.length)]);const p=phrasesOf(ST.verb,ST.room);Sets.speak(ST.verb+" "+p[0][0]);}}
+  else if(t.id==="mHouse"||t.id==="mWheel"||t.id==="mPlay"){ST.mode=t.id==="mHouse"?"house":t.id==="mWheel"?"wheel":"play";if(ST.mode==="play")G.m=G.q=null;try{localStorage.setItem("vh-mode",ST.mode)}catch(x){}draw();}});
+$("#vmore").addEventListener("change",e=>{if(e.target.value)pickVerb(e.target.value);});
+(async()=>{await loadAll();verbs=[...V.entries()].filter(([,e])=>e.by.size>=2).sort((a,b)=>b[1].n-a[1].n).map(([v])=>v);
+if(!verbs.length){$("#stage").innerHTML=`<div class="empty">No phrasal verbs to put in a house yet.</div>`;return;}
+const want=new URLSearchParams(location.search).get("verb");ST.verb=verbs.includes(want)?want:(verbs.includes("make")?"make":verbs[0]);
+const r0=new URLSearchParams(location.search).get("room");{const qp=new URLSearchParams(location.search);if(qp.get("play")){ST.mode="play";G.scope="all";G.game=qp.get("game")==="pick"?"pick":"match";}}draw();if(r0&&V.get(ST.verb).by.has(r0))pickRoom(r0);})();
+</script><script>Sets.boot({min:4})</script></body></html>
